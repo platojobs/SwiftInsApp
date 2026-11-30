@@ -1,0 +1,190 @@
+import Combine
+import SnapKit
+import UIKit
+
+final class PhotoListViewController: BaseViewController {
+
+    private let viewModel: PhotoListViewModel
+    private var cancellables = Set<AnyCancellable>()
+
+    private let collectionView = UICollectionView(
+        frame: .zero,
+        collectionViewLayout: PhotoListViewController.makeLayout()
+    )
+    private let refreshControl = UIRefreshControl()
+    private let overlayView = StateOverlayView()
+    private let footerSpinner = UIActivityIndicatorView(style: .medium)
+
+    init(viewModel: PhotoListViewModel? = nil) {
+        self.viewModel = viewModel ?? PhotoListViewModel()
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupNavigation()
+        setupViews()
+        bindViewModel()
+        viewModel.loadInitial()
+    }
+
+    private static func makeLayout() -> UICollectionViewCompositionalLayout {
+        let item = NSCollectionLayoutItem(
+            layoutSize: NSCollectionLayoutSize(
+                widthDimension: .fractionalWidth(0.5),
+                heightDimension: .fractionalHeight(1.0)
+            )
+        )
+        item.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 6)
+
+        let group = NSCollectionLayoutGroup.horizontal(
+            layoutSize: NSCollectionLayoutSize(
+                widthDimension: .fractionalWidth(1.0),
+                heightDimension: .fractionalWidth(0.72)
+            ),
+            subitems: [item]
+        )
+
+        let section = NSCollectionLayoutSection(group: group)
+        section.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 10, bottom: 24, trailing: 10)
+        return UICollectionViewCompositionalLayout(section: section)
+    }
+
+    private func setupNavigation() {
+        title = "图库"
+        navigationItem.largeTitleDisplayMode = .always
+    }
+
+    private func setupViews() {
+        collectionView.backgroundColor = .clear
+        collectionView.alwaysBounceVertical = true
+        collectionView.dataSource = self
+        collectionView.delegate = self
+        collectionView.register(PhotoCell.self, forCellWithReuseIdentifier: PhotoCell.reuseIdentifier)
+
+        refreshControl.tintColor = AppTheme.accent
+        refreshControl.addTarget(self, action: #selector(handleRefresh), for: .valueChanged)
+        collectionView.refreshControl = refreshControl
+
+        footerSpinner.hidesWhenStopped = true
+        footerSpinner.color = AppTheme.secondaryText
+
+        overlayView.onRetry = { [weak self] in
+            self?.viewModel.reload()
+        }
+
+        view.addSubview(collectionView)
+        view.addSubview(overlayView)
+        view.addSubview(footerSpinner)
+
+        collectionView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+
+        overlayView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+
+        footerSpinner.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).offset(-8)
+        }
+    }
+
+    private func bindViewModel() {
+        viewModel.$photos
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.collectionView.reloadData()
+            }
+            .store(in: &cancellables)
+
+        viewModel.$state
+            .receive(on: RunLoop.main)
+            .sink { [weak self] state in
+                self?.render(state)
+            }
+            .store(in: &cancellables)
+
+        viewModel.$isRefreshing
+            .receive(on: RunLoop.main)
+            .sink { [weak self] isRefreshing in
+                guard let self, !isRefreshing else { return }
+                self.refreshControl.endRefreshing()
+            }
+            .store(in: &cancellables)
+
+        viewModel.$isLoadingMore
+            .receive(on: RunLoop.main)
+            .sink { [weak self] isLoadingMore in
+                guard let self else { return }
+                if isLoadingMore {
+                    self.footerSpinner.startAnimating()
+                } else {
+                    self.footerSpinner.stopAnimating()
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    private func render(_ state: PhotoListViewModel.ViewState) {
+        switch state {
+        case .idle, .loading:
+            overlayView.showLoading()
+        case .loaded:
+            overlayView.hide()
+        case .empty:
+            overlayView.showEmpty(title: "暂无图片", message: "下拉可以重新加载")
+        case .failed(let message):
+            overlayView.showError(message: message)
+        }
+    }
+
+    @objc private func handleRefresh() {
+        Task { [weak self] in
+            await self?.viewModel.refresh()
+        }
+    }
+}
+
+extension PhotoListViewController: UICollectionViewDataSource {
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        viewModel.photos.count
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        cellForItemAt indexPath: IndexPath
+    ) -> UICollectionViewCell {
+        guard let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: PhotoCell.reuseIdentifier,
+            for: indexPath
+        ) as? PhotoCell else {
+            return UICollectionViewCell()
+        }
+        cell.configure(with: viewModel.photos[indexPath.item])
+        return cell
+    }
+}
+
+extension PhotoListViewController: UICollectionViewDelegate {
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        collectionView.deselectItem(at: indexPath, animated: true)
+        let photo = viewModel.photos[indexPath.item]
+        navigationController?.pushViewController(PhotoDetailViewController(photo: photo), animated: true)
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        willDisplay cell: UICollectionViewCell,
+        forItemAt indexPath: IndexPath
+    ) {
+        viewModel.loadMoreIfNeeded(at: indexPath.item)
+    }
+}
