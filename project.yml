@@ -1,0 +1,77 @@
+name: SwiftInsApp
+
+options:
+  bundleIdPrefix: com.platojobs
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: true
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+packages:
+  Kingfisher:
+    url: https://github.com/onevcat/Kingfisher
+    from: "8.17.0"
+  Moya:
+    url: https://github.com/Moya/Moya
+    from: "15.0.3"
+  SnapKit:
+    url: https://github.com/SnapKit/SnapKit
+    from: "5.7.1"
+
+targets:
+  SwiftInsApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: SwiftInsApp
+        excludes:
+          - "Resources/Info.plist"
+    dependencies:
+      - package: Kingfisher
+      - package: Moya
+      - package: SnapKit
+    info:
+      path: SwiftInsApp/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: SwiftIns
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).SceneDelegate"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSupportsIndirectInputEvents: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.platojobs.SwiftInsApp
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SUPPORTS_MACCATALYST: NO
+
+schemes:
+  SwiftInsApp:
+    build:
+      targets:
+        SwiftInsApp: all
+    run:
+      config: Debug
+    archive:
+      config: Release
