@@ -1,0 +1,106 @@
+import SnapKit
+import UIKit
+
+final class StateOverlayView: UIView {
+
+    var onRetry: (() -> Void)?
+
+    private let spinner = UIActivityIndicatorView(style: .large)
+    private let iconView = UIImageView()
+    private let titleLabel = UILabel()
+    private let messageLabel = UILabel()
+    private let actionButton = UIButton(type: .system)
+    private let contentStack = UIStackView()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setup()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func showLoading(_ title: String = "加载中…") {
+        spinner.startAnimating()
+        spinner.isHidden = false
+        contentStack.isHidden = true
+        isHidden = false
+    }
+
+    func showEmpty(title: String, message: String) {
+        spinner.stopAnimating()
+        spinner.isHidden = true
+        iconView.image = UIImage(systemName: "photo.on.rectangle.angled")
+        titleLabel.text = title
+        messageLabel.text = message
+        actionButton.isHidden = true
+        contentStack.isHidden = false
+        isHidden = false
+    }
+
+    func showError(title: String = "加载失败", message: String) {
+        spinner.stopAnimating()
+        spinner.isHidden = true
+        iconView.image = UIImage(systemName: "exclamationmark.triangle")
+        titleLabel.text = title
+        messageLabel.text = message
+        actionButton.setTitle("重试", for: .normal)
+        actionButton.isHidden = false
+        contentStack.isHidden = false
+        isHidden = false
+    }
+
+    func hide() {
+        spinner.stopAnimating()
+        spinner.isHidden = true
+        isHidden = true
+    }
+
+    private func setup() {
+        backgroundColor = AppTheme.background
+        isHidden = true
+
+        iconView.tintColor = AppTheme.tertiaryText
+        iconView.contentMode = .scaleAspectFit
+        iconView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 40, weight: .regular)
+
+        titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
+        titleLabel.textColor = AppTheme.primaryText
+        titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 0
+
+        messageLabel.font = .systemFont(ofSize: 14)
+        messageLabel.textColor = AppTheme.secondaryText
+        messageLabel.textAlignment = .center
+        messageLabel.numberOfLines = 0
+
+        actionButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        actionButton.setTitleColor(AppTheme.accent, for: .normal)
+        actionButton.addTarget(self, action: #selector(handleAction), for: .touchUpInside)
+        actionButton.isHidden = true
+
+        contentStack.axis = .vertical
+        contentStack.alignment = .center
+        contentStack.spacing = 10
+        contentStack.setCustomSpacing(18, after: messageLabel)
+        [iconView, titleLabel, messageLabel, actionButton].forEach(contentStack.addArrangedSubview)
+
+        addSubview(spinner)
+        addSubview(contentStack)
+
+        spinner.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+        }
+
+        contentStack.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+            make.leading.greaterThanOrEqualToSuperview().offset(32)
+            make.trailing.lessThanOrEqualToSuperview().offset(-32)
+        }
+    }
+
+    @objc private func handleAction() {
+        onRetry?()
+    }
+}
