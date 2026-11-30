@@ -1,0 +1,92 @@
+# SwiftInsApp
+
+A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering, Combine bindings, SPM-managed dependencies, and a working real photo feed.
+
+[中文文档](README.md)
+
+## Features
+
+- **Gallery**: fetches the public [picsum.photos](https://picsum.photos) API through Moya and renders a two-column grid; supports pull-to-refresh, pagination (20 items per page), and Kingfisher image loading/caching.
+- **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari.
+- **State handling**: loading, empty, and failure states with retry.
+- **About**: app version, architecture notes, dependency list, and repository link.
+
+## Tech stack
+
+| Item | Description |
+| --- | --- |
+| Language | Swift 5 |
+| UI | UIKit, programmatic, no Storyboards |
+| Architecture | MVVM + Repository |
+| Binding | Combine |
+| Concurrency | async/await + Task |
+| Dependency manager | Swift Package Manager |
+| Minimum OS | iOS 16.0 |
+
+SPM dependencies:
+
+- [Kingfisher](https://github.com/onevcat/Kingfisher) 8.17.0 — image loading and memory/disk caching
+- [Moya](https://github.com/Moya/Moya) 15.0.3 — networking abstraction and plugins (including request logging)
+- [SnapKit](https://github.com/SnapKit/SnapKit) 5.7.1 — programmatic Auto Layout
+
+## Project layout
+
+```
+SwiftInsApp/
+├── App/                    # AppDelegate, SceneDelegate, MainTabBarController
+├── Core/
+│   ├── Base/               # BaseViewController
+│   ├── Networking/         # PhotoAPI, NetworkClient, MoyaNetworkClient, NetworkError
+│   ├── Theme/              # AppTheme, UIColor+Hex
+│   └── UI/                 # CardView, StateOverlayView
+├── Features/
+│   ├── Photos/
+│   │   ├── Model/          # Photo
+│   │   ├── Service/        # PhotoServiceProtocol / PhotoService
+│   │   ├── ViewModel/      # PhotoListViewModel, PhotoDetailViewModel
+│   │   └── View/           # list, cell, detail
+│   └── About/              # AboutViewController
+└── Resources/              # Assets.xcassets, Info.plist
+```
+
+## Requirements
+
+- Xcode 16 or later
+- iOS 16.0 or later
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (only when regenerating the project from `project.yml`)
+
+## Build and run
+
+```bash
+# 1. Regenerate the project (SwiftInsApp.xcodeproj is committed, so this is optional)
+xcodegen generate
+
+# 2. Open the workspace
+open SwiftInsApp.xcodeproj
+```
+
+Command line build:
+
+```bash
+xcodebuild -project SwiftInsApp.xcodeproj \
+  -scheme SwiftInsApp \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  build
+```
+
+SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
+
+## Conventions
+
+- Put new files in the matching folder under `SwiftInsApp/`; run `xcodegen generate` if the project does not pick them up.
+- All networking goes through `NetworkClient` → `PhotoService`. ViewModels depend on the service protocol, which keeps implementations replaceable and testable.
+- Colors, corner radii, and spacing live in `AppTheme`.
+- `Info.plist` is generated from `project.yml`; do not edit it manually.
+
+## Data source
+
+Images and metadata come from the public [picsum.photos](https://picsum.photos) API for demonstration purposes only. The app ships no local mock data.
+
+## License
+
+[GPL-3.0](LICENSE)

@@ -1,2 +1,92 @@
 # SwiftInsApp
-swift+UIKIT
+
+一个纯 Swift 的 iOS App 骨架：UIKit 纯代码界面、MVVM + Repository 分层、Combine 绑定、SPM 管理三方依赖，内置可运行的真实图片流示例。
+
+[English](README.en.md)
+
+## 功能
+
+- **图库**：通过 Moya 请求 [picsum.photos](https://picsum.photos) 公开接口，双列瀑布流展示；支持下拉刷新、滚动分页（每页 20 张）、Kingfisher 图片加载与缓存。
+- **图片详情**：展示大图、作者、原始尺寸与 Picsum ID，可在 Safari 中打开原图。
+- **状态处理**：加载中、空数据、请求失败（含重试）三种状态视图。
+- **关于**：展示版本号、架构说明、依赖清单与仓库入口。
+
+## 技术栈
+
+| 项目 | 说明 |
+| --- | --- |
+| 语言 | Swift 5 |
+| UI | UIKit，纯代码，无 Storyboard |
+| 架构 | MVVM + Repository |
+| 数据绑定 | Combine |
+| 并发 | async/await + Task |
+| 依赖管理 | Swift Package Manager |
+| 最低系统 | iOS 16.0 |
+
+三方依赖（SPM）：
+
+- [Kingfisher](https://github.com/onevcat/Kingfisher) 8.17.0 — 图片加载与内存 / 磁盘缓存
+- [Moya](https://github.com/Moya/Moya) 15.0.3 — 网络请求抽象与插件（含请求日志）
+- [SnapKit](https://github.com/SnapKit/SnapKit) 5.7.1 — 纯代码 Auto Layout
+
+## 目录结构
+
+```
+SwiftInsApp/
+├── App/                    # AppDelegate、SceneDelegate、MainTabBarController
+├── Core/
+│   ├── Base/               # BaseViewController
+│   ├── Networking/         # PhotoAPI、NetworkClient、MoyaNetworkClient、NetworkError
+│   ├── Theme/              # AppTheme、UIColor+Hex
+│   └── UI/                 # CardView、StateOverlayView
+├── Features/
+│   ├── Photos/
+│   │   ├── Model/          # Photo
+│   │   ├── Service/        # PhotoServiceProtocol / PhotoService
+│   │   ├── ViewModel/      # PhotoListViewModel、PhotoDetailViewModel
+│   │   └── View/           # 列表、Cell、详情
+│   └── About/              # AboutViewController
+└── Resources/              # Assets.xcassets、Info.plist
+```
+
+## 环境要求
+
+- Xcode 16 及以上
+- iOS 16.0 及以上
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen)（仅在修改 `project.yml` 后重新生成工程时需要）
+
+## 构建与运行
+
+```bash
+# 1. 生成工程（仓库中已提交 SwiftInsApp.xcodeproj，可直接跳过）
+xcodegen generate
+
+# 2. 打开工程
+open SwiftInsApp.xcodeproj
+```
+
+命令行构建：
+
+```bash
+xcodebuild -project SwiftInsApp.xcodeproj \
+  -scheme SwiftInsApp \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  build
+```
+
+SPM 依赖会在首次构建时自动解析；`SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` 已提交以固定版本。
+
+## 工程约定
+
+- 新增文件放入 `SwiftInsApp/` 对应目录后，如工程未自动包含，执行 `xcodegen generate` 重新生成。
+- 网络请求统一走 `NetworkClient` → `PhotoService`，ViewModel 只依赖 Service 协议，便于替换实现与测试。
+- 界面颜色、圆角、间距统一收敛在 `AppTheme`。
+- `Info.plist` 由 `project.yml` 生成，不手工编辑。
+
+## 数据来源
+
+图片与元数据来自 [picsum.photos](https://picsum.photos) 公开 API，仅用于演示；应用不包含本地假数据。
+
+## 许可证
+
+[GPL-3.0](LICENSE)
