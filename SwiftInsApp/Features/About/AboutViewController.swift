@@ -1,3 +1,4 @@
+import Kingfisher
 import SnapKit
 import UIKit
 
@@ -5,6 +6,9 @@ final class AboutViewController: BaseViewController {
 
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
+    private let cacheSizeLabel = UILabel()
+    private let cacheFeedbackLabel = UILabel()
+    private var feedbackHideWorkItem: DispatchWorkItem?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -12,6 +16,7 @@ final class AboutViewController: BaseViewController {
         navigationItem.largeTitleDisplayMode = .always
         setupViews()
         buildContent()
+        refreshCacheSize()
     }
 
     private var versionText: String {
@@ -50,6 +55,8 @@ final class AboutViewController: BaseViewController {
         let header = makeHeader()
         contentStack.addArrangedSubview(header)
         contentStack.setCustomSpacing(28, after: header)
+
+        contentStack.addArrangedSubview(makeCacheCard())
 
         contentStack.addArrangedSubview(makeCard(title: localized("about.architecture"), rows: [
             (localized("about.architectureMode"), "MVVM + Repository"),
@@ -127,6 +134,129 @@ final class AboutViewController: BaseViewController {
         }
 
         return container
+    }
+
+    private func makeCacheCard() -> UIView {
+        let card = CardView()
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 12
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("about.storage")
+        titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.textColor = AppTheme.primaryText
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.setCustomSpacing(14, after: titleLabel)
+
+        let row = UIStackView()
+        row.axis = .horizontal
+        row.alignment = .firstBaseline
+        row.spacing = 12
+
+        let keyLabel = UILabel()
+        keyLabel.text = localized("about.cacheUsage")
+        keyLabel.font = .systemFont(ofSize: 14)
+        keyLabel.textColor = AppTheme.secondaryText
+        keyLabel.setContentHuggingPriority(.required, for: .horizontal)
+        keyLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        cacheSizeLabel.text = localized("about.cacheCalculating")
+        cacheSizeLabel.font = .systemFont(ofSize: 14, weight: .medium)
+        cacheSizeLabel.textColor = AppTheme.primaryText
+        cacheSizeLabel.textAlignment = .right
+        cacheSizeLabel.accessibilityIdentifier = "cacheSizeLabel"
+
+        row.addArrangedSubview(keyLabel)
+        row.addArrangedSubview(cacheSizeLabel)
+        cardStack.addArrangedSubview(row)
+
+        let clearButton = makeClearCacheButton()
+        cardStack.addArrangedSubview(clearButton)
+        clearButton.snp.makeConstraints { make in
+            make.height.equalTo(44)
+        }
+
+        cacheFeedbackLabel.text = localized("about.clearCache.done")
+        cacheFeedbackLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        cacheFeedbackLabel.textColor = AppTheme.accent
+        cacheFeedbackLabel.isHidden = true
+        cacheFeedbackLabel.accessibilityIdentifier = "cacheClearedFeedback"
+        cardStack.addArrangedSubview(cacheFeedbackLabel)
+
+        card.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+
+        return card
+    }
+
+    private func makeClearCacheButton() -> UIButton {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.title = localized("about.clearCache")
+        configuration.image = UIImage(systemName: "trash")
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.cornerStyle = .medium
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .systemFont(ofSize: 15, weight: .semibold)
+            return outgoing
+        }
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+
+        let button = UIButton(configuration: configuration)
+        button.accessibilityIdentifier = "clearCache"
+        button.addTarget(self, action: #selector(confirmClearCache), for: .touchUpInside)
+        return button
+    }
+
+    private func refreshCacheSize() {
+        cacheSizeLabel.text = localized("about.cacheCalculating")
+        ImageCache.default.calculateDiskStorageSize { [weak self] result in
+            let bytes = (try? result.get()) ?? 0
+            let text = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+            DispatchQueue.main.async {
+                self?.cacheSizeLabel.text = text
+            }
+        }
+    }
+
+    @objc private func confirmClearCache() {
+        let alert = UIAlertController(
+            title: localized("about.clearCache.confirmTitle"),
+            message: localized("about.clearCache.confirmMessage"),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: localized("about.clearCache.confirm"), style: .destructive) { [weak self] _ in
+            self?.clearCache()
+        })
+        present(alert, animated: true)
+    }
+
+    private func clearCache() {
+        ImageCache.default.clearMemoryCache()
+        ImageCache.default.clearDiskCache { [weak self] in
+            DispatchQueue.main.async {
+                self?.refreshCacheSize()
+                self?.showCacheClearedFeedback()
+            }
+        }
+    }
+
+    private func showCacheClearedFeedback() {
+        feedbackHideWorkItem?.cancel()
+        cacheFeedbackLabel.isHidden = false
+
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.cacheFeedbackLabel.isHidden = true
+        }
+        feedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
     }
 
     private func makeCard(title: String, rows: [(String, String)]) -> UIView {

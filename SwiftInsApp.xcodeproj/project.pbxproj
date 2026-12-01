@@ -10,6 +10,7 @@
 		0647664F518EDBEFC82A9CE8 /* UIColor+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0A9482A1C6B47509B5A5FB /* UIColor+Hex.swift */; };
 		07BA54A88792AF530E9CC005 /* PhotoSearchHistoryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EDC2F93F66696BD3C33E442 /* PhotoSearchHistoryUITests.swift */; };
 		0837535F17B1E68105B97216 /* PhotoGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8333FF53E0FD30E171B5887 /* PhotoGridLayout.swift */; };
+		08EE04C89A5DF51D3B0C1312 /* CacheManagementUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D259F105ABED3A3ABA1A92 /* CacheManagementUITests.swift */; };
 		0D5D1051D5B0DBD8A516ADDA /* MoyaNetworkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0BEC54EBFE80EE31002B75 /* MoyaNetworkClient.swift */; };
 		151365DE88DEDF7EEC3992A2 /* FavoritesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68E549F33B2D16AEE204A9B9 /* FavoritesViewController.swift */; };
 		153D2247FB35E17542DA001A /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 0EF9220C43B75F18EA3F6752 /* Kingfisher */; };
@@ -79,6 +80,7 @@
 		668E0C7F8AD53BF373519ABA /* PhotoCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCell.swift; sourceTree = "<group>"; };
 		68E549F33B2D16AEE204A9B9 /* FavoritesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesViewController.swift; sourceTree = "<group>"; };
 		6D87A1C18A1CCF46ABD9B5EB /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		71D259F105ABED3A3ABA1A92 /* CacheManagementUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheManagementUITests.swift; sourceTree = "<group>"; };
 		7623700B555D94CDA85AE59B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7AA1831EF8967750A1A20AAF /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		7D9CCFDADF009AE5473A790C /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabBarController.swift; sourceTree = "<group>"; };
@@ -198,6 +200,7 @@
 		46384C53AE4C793FB7AE3685 /* SwiftInsAppUITests */ = {
 			isa = PBXGroup;
 			children = (
+				71D259F105ABED3A3ABA1A92 /* CacheManagementUITests.swift */,
 				DD73E1DC9A05666F6F87D129 /* FavoritesBatchUITests.swift */,
 				8485276B180D88A1084313B4 /* PhotoAuthorUITests.swift */,
 				9E811DC1B1CB31F60B2EF2F7 /* PhotoExportUITests.swift */,
@@ -498,6 +501,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				08EE04C89A5DF51D3B0C1312 /* CacheManagementUITests.swift in Sources */,
 				1AFABCFB04B03DBF9AA5CA54 /* FavoritesBatchUITests.swift in Sources */,
 				D93D9907A33909BEDD9A3099 /* PhotoAuthorUITests.swift in Sources */,
 				FF1FAF67ADFE4DC6F08B7DAA /* PhotoExportUITests.swift in Sources */,

@@ -83,3 +83,11 @@
 "about.export.value" = "保存到相册、系统分享";
 "about.version" = "版本 %@ · Swift & UIKit";
 "about.repository" = "查看 GitHub 仓库";
+"about.storage" = "存储";
+"about.cacheUsage" = "缓存占用";
+"about.cacheCalculating" = "计算中…";
+"about.clearCache" = "清理缓存";
+"about.clearCache.confirmTitle" = "清理缓存";
+"about.clearCache.confirmMessage" = "将删除已缓存的图片，重新浏览时会再次下载。";
+"about.clearCache.confirm" = "清理";
+"about.clearCache.done" = "已清理缓存";

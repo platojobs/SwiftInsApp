@@ -83,3 +83,11 @@
 "about.export.value" = "Save to library and system share";
 "about.version" = "Version %@ · Swift & UIKit";
 "about.repository" = "View GitHub Repository";
+"about.storage" = "Storage";
+"about.cacheUsage" = "Cache Usage";
+"about.cacheCalculating" = "Calculating…";
+"about.clearCache" = "Clear Cache";
+"about.clearCache.confirmTitle" = "Clear Cache";
+"about.clearCache.confirmMessage" = "Cached images will be removed and downloaded again when needed.";
+"about.clearCache.confirm" = "Clear";
+"about.clearCache.done" = "Cache Cleared";
