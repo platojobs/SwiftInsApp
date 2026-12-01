@@ -7,6 +7,7 @@ final class PhotoSearchViewController: BaseViewController {
 
     private let viewModel: PhotoSearchViewModel
     private let favoritesStore: any FavoritesStoring
+    private let historyStore: any SearchHistoryStoring
     private var cancellables = Set<AnyCancellable>()
 
     private let collectionView = UICollectionView(
@@ -14,14 +15,17 @@ final class PhotoSearchViewController: BaseViewController {
         collectionViewLayout: PhotoGridLayout.make()
     )
     private let overlayView = StateOverlayView()
+    private let historyView = SearchHistoryView()
     private let searchController = UISearchController(searchResultsController: nil)
 
     init(
         viewModel: PhotoSearchViewModel? = nil,
-        favoritesStore: any FavoritesStoring = FavoritesStore.shared
+        favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        historyStore: any SearchHistoryStoring = SearchHistoryStore.shared
     ) {
         self.viewModel = viewModel ?? PhotoSearchViewModel()
         self.favoritesStore = favoritesStore
+        self.historyStore = historyStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -35,6 +39,7 @@ final class PhotoSearchViewController: BaseViewController {
         setupViews()
         bindViewModel()
         bindFavorites()
+        bindHistory()
         render(viewModel.state)
         viewModel.prepareCatalog()
     }
@@ -44,6 +49,7 @@ final class PhotoSearchViewController: BaseViewController {
         navigationItem.largeTitleDisplayMode = .always
 
         searchController.searchResultsUpdater = self
+        searchController.searchBar.delegate = self
         searchController.obscuresBackgroundDuringPresentation = false
         searchController.searchBar.placeholder = "搜索作者或 Picsum ID"
         searchController.searchBar.autocapitalizationType = .none
@@ -67,8 +73,17 @@ final class PhotoSearchViewController: BaseViewController {
             self?.viewModel.retry()
         }
 
+        historyView.onSelect = { [weak self] keyword in
+            self?.applyHistoryKeyword(keyword)
+        }
+
+        historyView.onClear = { [weak self] in
+            self?.historyStore.clear()
+        }
+
         view.addSubview(collectionView)
         view.addSubview(overlayView)
+        view.addSubview(historyView)
 
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -77,6 +92,18 @@ final class PhotoSearchViewController: BaseViewController {
         overlayView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
+
+        historyView.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide).offset(8)
+            make.leading.trailing.equalToSuperview()
+        }
+    }
+
+    private func applyHistoryKeyword(_ keyword: String) {
+        searchController.searchBar.text = keyword
+        historyStore.record(keyword)
+        viewModel.updateQuery(keyword)
+        searchController.searchBar.resignFirstResponder()
     }
 
     private func bindViewModel() {
@@ -104,6 +131,19 @@ final class PhotoSearchViewController: BaseViewController {
             .store(in: &cancellables)
     }
 
+    private func bindHistory() {
+        historyStore.historyPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] history in
+                guard let self else { return }
+                self.historyView.update(history: history)
+                if self.viewModel.state == .idle {
+                    self.render(.idle)
+                }
+            }
+            .store(in: &cancellables)
+    }
+
     private func refreshVisibleFavoriteStates() {
         for indexPath in collectionView.indexPathsForVisibleItems {
             guard
@@ -117,22 +157,32 @@ final class PhotoSearchViewController: BaseViewController {
     private func render(_ state: PhotoSearchViewModel.ViewState) {
         switch state {
         case .idle:
-            overlayView.showEmpty(
-                title: "搜索图片",
-                message: "输入作者名字或 Picsum ID，从 Picsum 全部图片中查找",
-                icon: "magnifyingglass"
-            )
+            if historyStore.history.isEmpty {
+                historyView.isHidden = true
+                overlayView.showEmpty(
+                    title: "搜索图片",
+                    message: "输入作者名字或 Picsum ID，从 Picsum 全部图片中查找",
+                    icon: "magnifyingglass"
+                )
+            } else {
+                overlayView.hide()
+                historyView.update(history: historyStore.history)
+            }
         case .loading:
+            historyView.isHidden = true
             overlayView.showLoading()
         case .loaded:
+            historyView.isHidden = true
             overlayView.hide()
         case .empty:
+            historyView.isHidden = true
             overlayView.showEmpty(
                 title: "没有找到相关图片",
                 message: "换一个作者名字或 Picsum ID 再试试",
                 icon: "magnifyingglass"
             )
         case .failed(let message):
+            historyView.isHidden = true
             overlayView.showError(message: message)
         }
     }
@@ -142,6 +192,17 @@ extension PhotoSearchViewController: UISearchResultsUpdating {
 
     func updateSearchResults(for searchController: UISearchController) {
         viewModel.updateQuery(searchController.searchBar.text ?? "")
+    }
+}
+
+extension PhotoSearchViewController: UISearchBarDelegate {
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        let keyword = (searchBar.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !keyword.isEmpty else { return }
+        historyStore.record(keyword)
+        viewModel.updateQuery(keyword)
+        searchBar.resignFirstResponder()
     }
 }
 
@@ -176,6 +237,7 @@ extension PhotoSearchViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
+        historyStore.record(searchController.searchBar.text ?? "")
         let photo = viewModel.results[indexPath.item]
         navigationController?.pushViewController(
             PhotoDetailViewController(photo: photo, favoritesStore: favoritesStore),
