@@ -8,6 +8,7 @@ final class PhotoSearchViewController: BaseViewController {
     private let viewModel: PhotoSearchViewModel
     private let favoritesStore: any FavoritesStoring
     private let historyStore: any SearchHistoryStoring
+    private let initialQuery: String?
     private var cancellables = Set<AnyCancellable>()
 
     private let collectionView = UICollectionView(
@@ -21,11 +22,13 @@ final class PhotoSearchViewController: BaseViewController {
     init(
         viewModel: PhotoSearchViewModel? = nil,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
-        historyStore: any SearchHistoryStoring = SearchHistoryStore.shared
+        historyStore: any SearchHistoryStoring = SearchHistoryStore.shared,
+        initialQuery: String? = nil
     ) {
         self.viewModel = viewModel ?? PhotoSearchViewModel()
         self.favoritesStore = favoritesStore
         self.historyStore = historyStore
+        self.initialQuery = initialQuery
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -42,10 +45,11 @@ final class PhotoSearchViewController: BaseViewController {
         bindHistory()
         render(viewModel.state)
         viewModel.prepareCatalog()
+        applyInitialQueryIfNeeded()
     }
 
     private func setupNavigation() {
-        title = localized("tab.search")
+        title = initialQuery ?? localized("tab.search")
         navigationItem.largeTitleDisplayMode = .always
 
         searchController.searchResultsUpdater = self
@@ -59,6 +63,12 @@ final class PhotoSearchViewController: BaseViewController {
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
         definesPresentationContext = true
+    }
+
+    private func applyInitialQueryIfNeeded() {
+        guard let initialQuery, !initialQuery.isEmpty else { return }
+        searchController.searchBar.text = initialQuery
+        viewModel.updateQuery(initialQuery)
     }
 
     private func setupViews() {

@@ -14,7 +14,7 @@ final class PhotoDetailViewController: BaseViewController {
 
     private let imageView = UIImageView()
     private let infoCard = CardView()
-    private let authorLabel = UILabel()
+    private let authorButton = UIButton(type: .system)
     private let metaLabel = UILabel()
     private let statusLabel = UILabel()
     private let saveButton = UIButton(type: .system)
@@ -104,9 +104,25 @@ final class PhotoDetailViewController: BaseViewController {
         imageView.layer.cornerCurve = .continuous
         imageView.kf.indicatorType = .activity
 
-        authorLabel.font = .systemFont(ofSize: 20, weight: .semibold)
-        authorLabel.textColor = AppTheme.primaryText
-        authorLabel.numberOfLines = 0
+        var authorConfiguration = UIButton.Configuration.plain()
+        authorConfiguration.baseForegroundColor = AppTheme.primaryText
+        authorConfiguration.contentInsets = .zero
+        authorConfiguration.image = UIImage(
+            systemName: "chevron.right",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
+        )
+        authorConfiguration.imagePlacement = .trailing
+        authorConfiguration.imagePadding = 8
+        authorConfiguration.titleAlignment = .leading
+        authorConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .systemFont(ofSize: 20, weight: .semibold)
+            return outgoing
+        }
+        authorButton.configuration = authorConfiguration
+        authorButton.contentHorizontalAlignment = .leading
+        authorButton.accessibilityIdentifier = "authorLink"
+        authorButton.addTarget(self, action: #selector(openAuthorPhotos), for: .touchUpInside)
 
         metaLabel.font = .systemFont(ofSize: 14)
         metaLabel.textColor = AppTheme.secondaryText
@@ -175,7 +191,7 @@ final class PhotoDetailViewController: BaseViewController {
         feedbackLabel.numberOfLines = 0
         feedbackLabel.isHidden = true
 
-        let infoStack = UIStackView(arrangedSubviews: [authorLabel, metaLabel, statusLabel])
+        let infoStack = UIStackView(arrangedSubviews: [authorButton, metaLabel, statusLabel])
         infoStack.axis = .vertical
         infoStack.spacing = 8
         infoCard.addSubview(infoStack)
@@ -245,7 +261,7 @@ final class PhotoDetailViewController: BaseViewController {
     }
 
     private func render(_ photo: Photo) {
-        authorLabel.text = photo.author
+        authorButton.configuration?.title = photo.author
         metaLabel.text = localized("detail.metaFormat", photo.resolutionText, photo.id)
         imageView.kf.setImage(
             with: photo.previewURL,
@@ -257,6 +273,14 @@ final class PhotoDetailViewController: BaseViewController {
         let safari = SFSafariViewController(url: viewModel.photo.downloadUrl)
         safari.preferredControlTintColor = AppTheme.accent
         present(safari, animated: true)
+    }
+
+    @objc private func openAuthorPhotos() {
+        let controller = PhotoSearchViewController(
+            favoritesStore: favoritesStore,
+            initialQuery: viewModel.photo.author
+        )
+        navigationController?.pushViewController(controller, animated: true)
     }
 
     @objc private func openViewer() {
