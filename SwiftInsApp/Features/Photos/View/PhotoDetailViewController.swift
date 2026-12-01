@@ -19,6 +19,9 @@ final class PhotoDetailViewController: BaseViewController {
     private let statusLabel = UILabel()
     private let saveButton = UIButton(type: .system)
     private let openButton = UIButton(type: .system)
+    private let expandButton = UIButton(type: .custom)
+    private let expandBadge = UIView()
+    private let expandIcon = UIImageView()
     private let feedbackLabel = UILabel()
     private lazy var favoriteButton = UIBarButtonItem(
         image: UIImage(systemName: "heart"),
@@ -112,6 +115,21 @@ final class PhotoDetailViewController: BaseViewController {
         statusLabel.numberOfLines = 0
         statusLabel.isHidden = true
 
+        expandButton.accessibilityLabel = "全屏查看"
+        expandButton.addTarget(self, action: #selector(openViewer), for: .touchUpInside)
+
+        expandBadge.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        expandBadge.layer.cornerRadius = 15
+        expandBadge.layer.cornerCurve = .continuous
+        expandBadge.isUserInteractionEnabled = false
+
+        expandIcon.image = UIImage(systemName: "arrow.up.left.and.arrow.down.right")
+        expandIcon.tintColor = .white
+        expandIcon.contentMode = .scaleAspectFit
+
+        expandBadge.addSubview(expandIcon)
+        expandButton.addSubview(expandBadge)
+
         var saveConfiguration = UIButton.Configuration.filled()
         saveConfiguration.title = "保存到相册"
         saveConfiguration.image = UIImage(systemName: "square.and.arrow.down")
@@ -161,6 +179,7 @@ final class PhotoDetailViewController: BaseViewController {
         infoCard.addSubview(infoStack)
 
         view.addSubview(imageView)
+        view.addSubview(expandButton)
         view.addSubview(infoCard)
         view.addSubview(actionStack)
         view.addSubview(feedbackLabel)
@@ -169,6 +188,20 @@ final class PhotoDetailViewController: BaseViewController {
             make.top.equalTo(view.safeAreaLayoutGuide).offset(12)
             make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
             make.height.equalTo(imageView.snp.width).multipliedBy(0.68)
+        }
+
+        expandButton.snp.makeConstraints { make in
+            make.edges.equalTo(imageView)
+        }
+
+        expandBadge.snp.makeConstraints { make in
+            make.trailing.bottom.equalToSuperview().inset(10)
+            make.width.height.equalTo(30)
+        }
+
+        expandIcon.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+            make.width.height.equalTo(15)
         }
 
         infoStack.snp.makeConstraints { make in
@@ -222,6 +255,13 @@ final class PhotoDetailViewController: BaseViewController {
         let safari = SFSafariViewController(url: viewModel.photo.downloadUrl)
         safari.preferredControlTintColor = AppTheme.accent
         present(safari, animated: true)
+    }
+
+    @objc private func openViewer() {
+        let viewer = PhotoViewerViewController(photo: viewModel.photo)
+        viewer.modalPresentationStyle = .fullScreen
+        viewer.modalTransitionStyle = .crossDissolve
+        present(viewer, animated: true)
     }
 
     @objc private func saveToLibrary() {
