@@ -13,6 +13,7 @@
 - **导出**：详情页可把原图保存到系统相册（首次使用请求「仅添加照片」权限，失败时引导去设置），也可通过系统分享面板分享；保存过程有加载态与结果反馈。
 - **状态处理**：加载中、空数据、请求失败（含重试）三种状态视图。
 - **关于**：展示版本号、架构说明、依赖清单与仓库入口。
+- **外观**：自适应系统深色模式，统一主题色，并内置 App 图标。
 
 ## 技术栈
 
@@ -84,7 +85,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM 依赖会在首次构建时自动解析；`SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` 已提交以固定版本。
 
-运行 UI 测试（真实启动 App，覆盖搜索与保存到相册两条链路）：
+运行 UI 测试（真实启动 App，覆盖搜索、保存到相册、全屏查看三条链路）：
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \

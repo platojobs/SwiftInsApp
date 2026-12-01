@@ -13,6 +13,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 - **Export**: save the original to the system photo library from the detail screen (the first save asks for add-only photo access and links to Settings if denied), or share it through the system share sheet. The save flow shows progress and a result confirmation.
 - **State handling**: loading, empty, and failure states with retry.
 - **About**: app version, architecture notes, dependency list, and repository link.
+- **Appearance**: adapts to system Dark Mode, with a consistent accent color and a bundled app icon.
 
 ## Tech stack
 
@@ -84,7 +85,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI tests (launch the app and exercise search and save-to-library):
+Run the UI tests (launch the app and exercise search, save-to-library, and full-screen viewing):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
