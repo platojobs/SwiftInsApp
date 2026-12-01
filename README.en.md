@@ -10,6 +10,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 - **Search**: builds the full Picsum catalog (about 1,000 photos) in the background and filters it by author name or Picsum ID. Input is debounced by 250 ms, and results reuse the gallery grid, favorites, and detail flow.
 - **Favorites**: save or remove photos from the grid card and the detail screen, browse them in a dedicated tab with long-press removal. Entries persist as a local JSON file across launches, with no account or backend required.
 - **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari.
+- **Export**: save the original to the system photo library from the detail screen (the first save asks for add-only photo access and links to Settings if denied), or share it through the system share sheet. The save flow shows progress and a result confirmation.
 - **State handling**: loading, empty, and failure states with retry.
 - **About**: app version, architecture notes, dependency list, and repository link.
 
@@ -45,7 +46,7 @@ SwiftInsApp/
 ├── Features/
 │   ├── Photos/
 │   │   ├── Model/          # Photo
-│   │   ├── Service/        # PhotoServiceProtocol / PhotoService
+│   │   ├── Service/        # PhotoService (list/detail), PhotoExportService (download + library save)
 │   │   ├── ViewModel/      # PhotoListViewModel, PhotoDetailViewModel
 │   │   └── View/           # list, cell, detail
 │   ├── Favorites/          # favorites screen
@@ -83,7 +84,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI test (launches the app and exercises the search flow):
+Run the UI tests (launch the app and exercise search and save-to-library):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \

@@ -69,7 +69,8 @@ final class AboutViewController: BaseViewController {
         contentStack.addArrangedSubview(makeCard(title: "数据来源", rows: [
             ("图片 API", "picsum.photos"),
             ("分页策略", "每页 20 张，滚动加载更多"),
-            ("缓存策略", "Kingfisher 默认缓存")
+            ("缓存策略", "Kingfisher 默认缓存"),
+            ("图片导出", "保存到相册、系统分享")
         ]))
 
         let repoButton = makeRepositoryButton()

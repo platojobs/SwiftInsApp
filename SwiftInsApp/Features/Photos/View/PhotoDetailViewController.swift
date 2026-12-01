@@ -8,24 +8,39 @@ final class PhotoDetailViewController: BaseViewController {
 
     private let viewModel: PhotoDetailViewModel
     private let favoritesStore: any FavoritesStoring
+    private let exportService: any PhotoExporting
     private var cancellables = Set<AnyCancellable>()
+    private var isExporting = false
 
     private let imageView = UIImageView()
     private let infoCard = CardView()
     private let authorLabel = UILabel()
     private let metaLabel = UILabel()
     private let statusLabel = UILabel()
+    private let saveButton = UIButton(type: .system)
     private let openButton = UIButton(type: .system)
+    private let feedbackLabel = UILabel()
     private lazy var favoriteButton = UIBarButtonItem(
         image: UIImage(systemName: "heart"),
         style: .plain,
         target: self,
         action: #selector(toggleFavorite)
     )
+    private lazy var shareButton = UIBarButtonItem(
+        image: UIImage(systemName: "square.and.arrow.up"),
+        style: .plain,
+        target: self,
+        action: #selector(sharePhoto)
+    )
 
-    init(photo: Photo, favoritesStore: any FavoritesStoring = FavoritesStore.shared) {
+    init(
+        photo: Photo,
+        favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        exportService: any PhotoExporting = PhotoExportService()
+    ) {
         self.viewModel = PhotoDetailViewModel(photo: photo)
         self.favoritesStore = favoritesStore
+        self.exportService = exportService
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -36,7 +51,7 @@ final class PhotoDetailViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "图片详情"
-        setupFavoriteButton()
+        setupNavigationItems()
         setupViews()
         bindViewModel()
         bindFavorites()
@@ -47,8 +62,9 @@ final class PhotoDetailViewController: BaseViewController {
         }
     }
 
-    private func setupFavoriteButton() {
-        navigationItem.rightBarButtonItem = favoriteButton
+    private func setupNavigationItems() {
+        shareButton.accessibilityLabel = "分享"
+        navigationItem.rightBarButtonItems = [favoriteButton, shareButton]
         updateFavoriteAppearance()
     }
 
@@ -96,21 +112,48 @@ final class PhotoDetailViewController: BaseViewController {
         statusLabel.numberOfLines = 0
         statusLabel.isHidden = true
 
-        var configuration = UIButton.Configuration.filled()
-        configuration.title = "查看原图"
-        configuration.image = UIImage(systemName: "safari")
-        configuration.imagePlacement = .leading
-        configuration.imagePadding = 8
-        configuration.baseBackgroundColor = AppTheme.accent
-        configuration.cornerStyle = .large
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+        var saveConfiguration = UIButton.Configuration.filled()
+        saveConfiguration.title = "保存到相册"
+        saveConfiguration.image = UIImage(systemName: "square.and.arrow.down")
+        saveConfiguration.imagePlacement = .leading
+        saveConfiguration.imagePadding = 6
+        saveConfiguration.baseBackgroundColor = AppTheme.accent
+        saveConfiguration.cornerStyle = .large
+        saveConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
             outgoing.font = .systemFont(ofSize: 16, weight: .semibold)
             return outgoing
         }
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
-        openButton.configuration = configuration
+        saveConfiguration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)
+        saveButton.configuration = saveConfiguration
+        saveButton.addTarget(self, action: #selector(saveToLibrary), for: .touchUpInside)
+
+        var openConfiguration = UIButton.Configuration.tinted()
+        openConfiguration.title = "查看原图"
+        openConfiguration.image = UIImage(systemName: "safari")
+        openConfiguration.imagePlacement = .leading
+        openConfiguration.imagePadding = 6
+        openConfiguration.baseForegroundColor = AppTheme.accent
+        openConfiguration.cornerStyle = .large
+        openConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .systemFont(ofSize: 16, weight: .semibold)
+            return outgoing
+        }
+        openConfiguration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)
+        openButton.configuration = openConfiguration
         openButton.addTarget(self, action: #selector(openOriginal), for: .touchUpInside)
+
+        let actionStack = UIStackView(arrangedSubviews: [saveButton, openButton])
+        actionStack.axis = .horizontal
+        actionStack.distribution = .fillEqually
+        actionStack.spacing = 12
+
+        feedbackLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        feedbackLabel.textColor = .systemGreen
+        feedbackLabel.textAlignment = .center
+        feedbackLabel.numberOfLines = 0
+        feedbackLabel.isHidden = true
 
         let infoStack = UIStackView(arrangedSubviews: [authorLabel, metaLabel, statusLabel])
         infoStack.axis = .vertical
@@ -119,7 +162,8 @@ final class PhotoDetailViewController: BaseViewController {
 
         view.addSubview(imageView)
         view.addSubview(infoCard)
-        view.addSubview(openButton)
+        view.addSubview(actionStack)
+        view.addSubview(feedbackLabel)
 
         imageView.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide).offset(12)
@@ -136,10 +180,15 @@ final class PhotoDetailViewController: BaseViewController {
             make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
         }
 
-        openButton.snp.makeConstraints { make in
+        actionStack.snp.makeConstraints { make in
             make.top.equalTo(infoCard.snp.bottom).offset(20)
             make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
             make.height.equalTo(50)
+        }
+
+        feedbackLabel.snp.makeConstraints { make in
+            make.top.equalTo(actionStack.snp.bottom).offset(12)
+            make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
         }
     }
 
@@ -173,5 +222,93 @@ final class PhotoDetailViewController: BaseViewController {
         let safari = SFSafariViewController(url: viewModel.photo.downloadUrl)
         safari.preferredControlTintColor = AppTheme.accent
         present(safari, animated: true)
+    }
+
+    @objc private func saveToLibrary() {
+        guard beginExport() else { return }
+
+        feedbackLabel.isHidden = true
+        var configuration = saveButton.configuration
+        configuration?.showsActivityIndicator = true
+        configuration?.title = "保存中…"
+        saveButton.configuration = configuration
+        saveButton.isEnabled = false
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.finishExport() }
+
+            do {
+                let image = try await exportService.downloadOriginal(for: viewModel.photo)
+                try await exportService.saveToPhotoLibrary(image)
+                feedbackLabel.text = "已保存到相册"
+                feedbackLabel.isHidden = false
+            } catch {
+                presentExportError(error)
+            }
+        }
+    }
+
+    @objc private func sharePhoto() {
+        guard beginExport() else { return }
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { endExport() }
+
+            do {
+                let image = try await exportService.downloadOriginal(for: viewModel.photo)
+                presentShareSheet(with: image)
+            } catch {
+                presentExportError(error)
+            }
+        }
+    }
+
+    private func beginExport() -> Bool {
+        guard !isExporting else { return false }
+        isExporting = true
+        shareButton.isEnabled = false
+        return true
+    }
+
+    private func endExport() {
+        isExporting = false
+        shareButton.isEnabled = true
+    }
+
+    private func finishExport() {
+        endExport()
+
+        var configuration = saveButton.configuration
+        configuration?.showsActivityIndicator = false
+        configuration?.title = "保存到相册"
+        saveButton.configuration = configuration
+        saveButton.isEnabled = true
+    }
+
+    private func presentShareSheet(with image: UIImage) {
+        let activityViewController = UIActivityViewController(
+            activityItems: [image],
+            applicationActivities: nil
+        )
+        activityViewController.popoverPresentationController?.sourceView = view
+        activityViewController.popoverPresentationController?.sourceRect = view.bounds
+        present(activityViewController, animated: true)
+    }
+
+    private func presentExportError(_ error: Error) {
+        let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        let alert = UIAlertController(title: "操作失败", message: message, preferredStyle: .alert)
+
+        if let exportError = error as? PhotoExportError, case .permissionDenied = exportError {
+            alert.addAction(UIAlertAction(title: "去设置", style: .default) { _ in
+                guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+                UIApplication.shared.open(url)
+            })
+        }
+
+        alert.addAction(UIAlertAction(title: "好", style: .cancel))
+        present(alert, animated: true)
     }
 }
