@@ -7,6 +7,7 @@
 ## 功能
 
 - **图库**：通过 Moya 请求 [picsum.photos](https://picsum.photos) 公开接口，双列网格展示；支持下拉刷新、滚动分页（每页 20 张）、Kingfisher 图片加载与缓存。
+- **搜索**：进入搜索页后在后台拉取 Picsum 全量图片目录（约 1000 张），按作者名或 Picsum ID 检索；输入防抖 250ms，结果复用图库网格，可直接收藏与进入详情。
 - **收藏**：列表卡片右上角与详情页均可收藏 / 取消收藏，收藏页集中查看、长按可移除，数据写入本地 JSON 文件，重启后保留，无需登录与后端。
 - **图片详情**：展示大图、作者、原始尺寸与 Picsum ID，可在 Safari 中打开原图。
 - **状态处理**：加载中、空数据、请求失败（含重试）三种状态视图。
@@ -48,8 +49,11 @@ SwiftInsApp/
 │   │   ├── ViewModel/      # PhotoListViewModel、PhotoDetailViewModel
 │   │   └── View/           # 列表、Cell、详情
 │   ├── Favorites/          # 收藏页
+│   ├── Search/             # 搜索页（ViewModel 负责目录索引与过滤）
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets、Info.plist
+
+SwiftInsAppUITests/         # XCUITest，覆盖搜索页真实链路
 ```
 
 ## 环境要求
@@ -78,6 +82,15 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 ```
 
 SPM 依赖会在首次构建时自动解析；`SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` 已提交以固定版本。
+
+运行 UI 测试（真实启动 App 并走搜索链路）：
+
+```bash
+xcodebuild test -project SwiftInsApp.xcodeproj \
+  -scheme SwiftInsApp \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  -only-testing:SwiftInsAppUITests
+```
 
 ## 工程约定
 

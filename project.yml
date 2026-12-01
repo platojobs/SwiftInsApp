@@ -65,13 +65,31 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SUPPORTS_MACCATALYST: NO
+  SwiftInsAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: SwiftInsAppUITests
+    dependencies:
+      - target: SwiftInsApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.platojobs.SwiftInsAppUITests
+        TEST_TARGET_NAME: SwiftInsApp
+        GENERATE_INFOPLIST_FILE: YES
 
 schemes:
   SwiftInsApp:
     build:
       targets:
         SwiftInsApp: all
+        SwiftInsAppUITests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - SwiftInsAppUITests
     archive:
       config: Release

@@ -7,6 +7,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 ## Features
 
 - **Gallery**: fetches the public [picsum.photos](https://picsum.photos) API through Moya and renders a two-column grid; supports pull-to-refresh, pagination (20 items per page), and Kingfisher image loading/caching.
+- **Search**: builds the full Picsum catalog (about 1,000 photos) in the background and filters it by author name or Picsum ID. Input is debounced by 250 ms, and results reuse the gallery grid, favorites, and detail flow.
 - **Favorites**: save or remove photos from the grid card and the detail screen, browse them in a dedicated tab with long-press removal. Entries persist as a local JSON file across launches, with no account or backend required.
 - **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari.
 - **State handling**: loading, empty, and failure states with retry.
@@ -48,8 +49,11 @@ SwiftInsApp/
 │   │   ├── ViewModel/      # PhotoListViewModel, PhotoDetailViewModel
 │   │   └── View/           # list, cell, detail
 │   ├── Favorites/          # favorites screen
+│   ├── Search/             # search screen (ViewModel indexes the catalog and filters it)
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets, Info.plist
+
+SwiftInsAppUITests/         # XCUITest covering the search flow end to end
 ```
 
 ## Requirements
@@ -78,6 +82,15 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 ```
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
+
+Run the UI test (launches the app and exercises the search flow):
+
+```bash
+xcodebuild test -project SwiftInsApp.xcodeproj \
+  -scheme SwiftInsApp \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  -only-testing:SwiftInsAppUITests
+```
 
 ## Conventions
 

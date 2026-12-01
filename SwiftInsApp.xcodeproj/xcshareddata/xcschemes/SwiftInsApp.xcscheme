@@ -22,6 +22,20 @@
                ReferencedContainer = "container:SwiftInsApp.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5D1407694D9E43913176AEB5"
+               BuildableName = "SwiftInsAppUITests.xctest"
+               BlueprintName = "SwiftInsAppUITests"
+               ReferencedContainer = "container:SwiftInsApp.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -40,7 +54,20 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5D1407694D9E43913176AEB5"
+               BuildableName = "SwiftInsAppUITests.xctest"
+               BlueprintName = "SwiftInsAppUITests"
+               ReferencedContainer = "container:SwiftInsApp.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
+      <CommandLineArguments>
+      </CommandLineArguments>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

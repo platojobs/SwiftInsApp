@@ -4,6 +4,7 @@ import UIKit
 final class MainTabBarController: UITabBarController {
 
     private let favoritesStore: any FavoritesStoring
+    private weak var favoritesNavigationController: UINavigationController?
     private var cancellables = Set<AnyCancellable>()
 
     init(favoritesStore: any FavoritesStoring = FavoritesStore.shared) {
@@ -18,7 +19,7 @@ final class MainTabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         configureAppearance()
-        viewControllers = [makePhotosTab(), makeFavoritesTab(), makeAboutTab()]
+        viewControllers = [makePhotosTab(), makeSearchTab(), makeFavoritesTab(), makeAboutTab()]
         selectedIndex = 0
         bindFavoritesBadge()
     }
@@ -36,6 +37,19 @@ final class MainTabBarController: UITabBarController {
         return navigationController
     }
 
+    private func makeSearchTab() -> UIViewController {
+        let navigationController = UINavigationController(
+            rootViewController: PhotoSearchViewController(favoritesStore: favoritesStore)
+        )
+        navigationController.navigationBar.prefersLargeTitles = true
+        navigationController.tabBarItem = UITabBarItem(
+            title: "搜索",
+            image: UIImage(systemName: "magnifyingglass"),
+            selectedImage: nil
+        )
+        return navigationController
+    }
+
     private func makeFavoritesTab() -> UIViewController {
         let navigationController = UINavigationController(
             rootViewController: FavoritesViewController(store: favoritesStore)
@@ -46,6 +60,7 @@ final class MainTabBarController: UITabBarController {
             image: UIImage(systemName: "heart"),
             selectedImage: UIImage(systemName: "heart.fill")
         )
+        favoritesNavigationController = navigationController
         return navigationController
     }
 
@@ -72,8 +87,7 @@ final class MainTabBarController: UITabBarController {
     }
 
     private func updateFavoritesBadge(count: Int) {
-        guard let items = viewControllers, items.count > 1 else { return }
-        items[1].tabBarItem.badgeValue = count > 0 ? "\(count)" : nil
+        favoritesNavigationController?.tabBarItem.badgeValue = count > 0 ? "\(count)" : nil
     }
 
     private func configureAppearance() {
