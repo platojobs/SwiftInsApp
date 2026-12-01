@@ -7,6 +7,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 ## Features
 
 - **Gallery**: fetches the public [picsum.photos](https://picsum.photos) API through Moya and renders a two-column grid; supports pull-to-refresh, pagination (20 items per page), and Kingfisher image loading/caching.
+- **Favorites**: save or remove photos from the grid card and the detail screen, browse them in a dedicated tab with long-press removal. Entries persist as a local JSON file across launches, with no account or backend required.
 - **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari.
 - **State handling**: loading, empty, and failure states with retry.
 - **About**: app version, architecture notes, dependency list, and repository link.
@@ -37,14 +38,16 @@ SwiftInsApp/
 ├── Core/
 │   ├── Base/               # BaseViewController
 │   ├── Networking/         # PhotoAPI, NetworkClient, MoyaNetworkClient, NetworkError
+│   ├── Storage/            # FavoritesStore (local favorites persistence)
 │   ├── Theme/              # AppTheme, UIColor+Hex
-│   └── UI/                 # CardView, StateOverlayView
+│   └── UI/                 # CardView, StateOverlayView, PhotoGridLayout
 ├── Features/
 │   ├── Photos/
 │   │   ├── Model/          # Photo
 │   │   ├── Service/        # PhotoServiceProtocol / PhotoService
 │   │   ├── ViewModel/      # PhotoListViewModel, PhotoDetailViewModel
 │   │   └── View/           # list, cell, detail
+│   ├── Favorites/          # favorites screen
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets, Info.plist
 ```

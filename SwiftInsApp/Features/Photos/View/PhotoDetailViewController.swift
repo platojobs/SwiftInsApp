@@ -7,6 +7,7 @@ import UIKit
 final class PhotoDetailViewController: BaseViewController {
 
     private let viewModel: PhotoDetailViewModel
+    private let favoritesStore: any FavoritesStoring
     private var cancellables = Set<AnyCancellable>()
 
     private let imageView = UIImageView()
@@ -15,9 +16,16 @@ final class PhotoDetailViewController: BaseViewController {
     private let metaLabel = UILabel()
     private let statusLabel = UILabel()
     private let openButton = UIButton(type: .system)
+    private lazy var favoriteButton = UIBarButtonItem(
+        image: UIImage(systemName: "heart"),
+        style: .plain,
+        target: self,
+        action: #selector(toggleFavorite)
+    )
 
-    init(photo: Photo) {
+    init(photo: Photo, favoritesStore: any FavoritesStoring = FavoritesStore.shared) {
         self.viewModel = PhotoDetailViewModel(photo: photo)
+        self.favoritesStore = favoritesStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -28,13 +36,43 @@ final class PhotoDetailViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "图片详情"
+        setupFavoriteButton()
         setupViews()
         bindViewModel()
+        bindFavorites()
         render(viewModel.photo)
 
         Task { [weak self] in
             await self?.viewModel.load()
         }
+    }
+
+    private func setupFavoriteButton() {
+        navigationItem.rightBarButtonItem = favoriteButton
+        updateFavoriteAppearance()
+    }
+
+    private func bindFavorites() {
+        favoritesStore.favoritesPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateFavoriteAppearance()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func updateFavoriteAppearance() {
+        let isFavorite = favoritesStore.isFavorite(viewModel.photo.id)
+        let configuration = UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+        let symbol = isFavorite ? "heart.fill" : "heart"
+        favoriteButton.image = UIImage(systemName: symbol, withConfiguration: configuration)
+        favoriteButton.tintColor = isFavorite ? .systemPink : AppTheme.secondaryText
+        favoriteButton.accessibilityLabel = isFavorite ? "取消收藏" : "收藏"
+    }
+
+    @objc private func toggleFavorite() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        favoritesStore.toggle(viewModel.photo)
     }
 
     private func setupViews() {

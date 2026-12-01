@@ -6,10 +6,16 @@ final class PhotoCell: UICollectionViewCell {
 
     static let reuseIdentifier = "PhotoCell"
 
+    /// 点击右上角心形按钮时回调，由列表负责真正的收藏 / 取消收藏。
+    var onFavoriteTapped: ((Photo) -> Void)?
+
+    private var photo: Photo?
+
     private let imageView = UIImageView()
     private let overlayView = UIView()
     private let gradientLayer = CAGradientLayer()
     private let authorLabel = UILabel()
+    private let favoriteButton = UIButton(type: .system)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -27,17 +33,45 @@ final class PhotoCell: UICollectionViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
+        photo = nil
         imageView.kf.cancelDownloadTask()
         imageView.image = nil
         authorLabel.text = nil
+        favoriteButton.transform = .identity
     }
 
-    func configure(with photo: Photo) {
+    func configure(with photo: Photo, isFavorite: Bool) {
+        self.photo = photo
         authorLabel.text = photo.author
         imageView.kf.setImage(
             with: photo.thumbnailURL,
             options: [.transition(.fade(0.25)), .cacheOriginalImage]
         )
+        applyFavoriteState(isFavorite)
+    }
+
+    func applyFavoriteState(_ isFavorite: Bool) {
+        let configuration = UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)
+        let symbol = isFavorite ? "heart.fill" : "heart"
+        favoriteButton.setImage(
+            UIImage(systemName: symbol, withConfiguration: configuration),
+            for: .normal
+        )
+        favoriteButton.tintColor = isFavorite ? .systemPink : .white
+        favoriteButton.accessibilityLabel = isFavorite ? "取消收藏" : "收藏"
+        favoriteButton.accessibilityValue = photo?.author
+    }
+
+    @objc private func handleFavoriteTapped() {
+        guard let photo else { return }
+        UIView.animate(withDuration: 0.12) {
+            self.favoriteButton.transform = CGAffineTransform(scaleX: 0.82, y: 0.82)
+        } completion: { _ in
+            UIView.animate(withDuration: 0.18) {
+                self.favoriteButton.transform = .identity
+            }
+        }
+        onFavoriteTapped?(photo)
     }
 
     private func setup() {
@@ -66,6 +100,12 @@ final class PhotoCell: UICollectionViewCell {
         authorLabel.numberOfLines = 1
         overlayView.addSubview(authorLabel)
 
+        favoriteButton.backgroundColor = UIColor.black.withAlphaComponent(0.32)
+        favoriteButton.layer.cornerRadius = 15
+        favoriteButton.layer.cornerCurve = .continuous
+        favoriteButton.addTarget(self, action: #selector(handleFavoriteTapped), for: .touchUpInside)
+        contentView.addSubview(favoriteButton)
+
         imageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -78,6 +118,11 @@ final class PhotoCell: UICollectionViewCell {
         authorLabel.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview().inset(10)
             make.bottom.equalToSuperview().inset(10)
+        }
+
+        favoriteButton.snp.makeConstraints { make in
+            make.top.trailing.equalToSuperview().inset(8)
+            make.size.equalTo(30)
         }
     }
 }

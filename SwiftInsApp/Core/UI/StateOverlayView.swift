@@ -28,10 +28,14 @@ final class StateOverlayView: UIView {
         isHidden = false
     }
 
-    func showEmpty(title: String, message: String) {
+    func showEmpty(
+        title: String,
+        message: String,
+        icon: String = "photo.on.rectangle.angled"
+    ) {
         spinner.stopAnimating()
         spinner.isHidden = true
-        iconView.image = UIImage(systemName: "photo.on.rectangle.angled")
+        iconView.image = UIImage(systemName: icon)
         titleLabel.text = title
         messageLabel.text = message
         actionButton.isHidden = true

@@ -8,12 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		0647664F518EDBEFC82A9CE8 /* UIColor+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0A9482A1C6B47509B5A5FB /* UIColor+Hex.swift */; };
+		0837535F17B1E68105B97216 /* PhotoGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8333FF53E0FD30E171B5887 /* PhotoGridLayout.swift */; };
 		0D5D1051D5B0DBD8A516ADDA /* MoyaNetworkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0BEC54EBFE80EE31002B75 /* MoyaNetworkClient.swift */; };
+		151365DE88DEDF7EEC3992A2 /* FavoritesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68E549F33B2D16AEE204A9B9 /* FavoritesViewController.swift */; };
 		153D2247FB35E17542DA001A /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 0EF9220C43B75F18EA3F6752 /* Kingfisher */; };
 		24BA7A71F3D90A123567CF28 /* PhotoAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A73B533F4CE1D9A311465E51 /* PhotoAPI.swift */; };
 		26049842B40CE9EBE5F03D99 /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9CCFDADF009AE5473A790C /* MainTabBarController.swift */; };
 		2876431B414B19DB83828452 /* PhotoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668E0C7F8AD53BF373519ABA /* PhotoCell.swift */; };
 		2B19EE8EEB2EE89B1705F693 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91D3C3E4EFE73400E474C0E /* AppTheme.swift */; };
+		357E6E362F88F2C9AC018BA6 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C573102371FB0BD03C940E /* FavoritesStore.swift */; };
 		59741ED86FED43B8BCD09710 /* AboutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD605EEFD3CC0E4E482CD74 /* AboutViewController.swift */; };
 		5ECDFFDC70123C589B8E4746 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B49ED3C75FAD1B15BFFB15E /* Assets.xcassets */; };
 		61BCB5F24316D6E0B3E86758 /* Moya in Frameworks */ = {isa = PBXBuildFile; productRef = D1F143029E848477ECF432CB /* Moya */; };
@@ -36,11 +39,13 @@
 /* Begin PBXFileReference section */
 		347E298BEBC280D2862A40C9 /* NetworkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkClient.swift; sourceTree = "<group>"; };
 		3536317837D44E7F591B37C0 /* BaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseViewController.swift; sourceTree = "<group>"; };
+		36C573102371FB0BD03C940E /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		38467066B73A1F26250ABD18 /* PhotoDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoDetailViewModel.swift; sourceTree = "<group>"; };
 		41CE3542E64C2B3B46C717E0 /* StateOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateOverlayView.swift; sourceTree = "<group>"; };
 		454DF1A22FC42A126DF64E12 /* PhotoListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoListViewController.swift; sourceTree = "<group>"; };
 		5E383BC2135D0619CBC4242D /* SwiftInsApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SwiftInsApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		668E0C7F8AD53BF373519ABA /* PhotoCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCell.swift; sourceTree = "<group>"; };
+		68E549F33B2D16AEE204A9B9 /* FavoritesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesViewController.swift; sourceTree = "<group>"; };
 		7623700B555D94CDA85AE59B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7D9CCFDADF009AE5473A790C /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabBarController.swift; sourceTree = "<group>"; };
 		861CA5F1D3A688861083C8D7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -51,6 +56,7 @@
 		A73B533F4CE1D9A311465E51 /* PhotoAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAPI.swift; sourceTree = "<group>"; };
 		AC57D00D40A87CC3931E022B /* PhotoListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoListViewModel.swift; sourceTree = "<group>"; };
 		CA151EC2C0C203AF24E440DE /* NetworkError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkError.swift; sourceTree = "<group>"; };
+		D8333FF53E0FD30E171B5887 /* PhotoGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoGridLayout.swift; sourceTree = "<group>"; };
 		DB0A9482A1C6B47509B5A5FB /* UIColor+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIColor+Hex.swift"; sourceTree = "<group>"; };
 		DD0BEC54EBFE80EE31002B75 /* MoyaNetworkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoyaNetworkClient.swift; sourceTree = "<group>"; };
 		E91D3C3E4EFE73400E474C0E /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
@@ -96,6 +102,7 @@
 			children = (
 				30B71F9A0C54D61BDE20CE25 /* Base */,
 				49FC8783D77FA72AA6C7EF04 /* Networking */,
+				4BE8EE17D0885FC97A8278DD /* Storage */,
 				6551FBEDD725930945A12E04 /* Theme */,
 				92389527E8CB421EDC2FEE9E /* UI */,
 			);
@@ -127,6 +134,14 @@
 			path = Base;
 			sourceTree = "<group>";
 		};
+		439D7547CD836BD17C069542 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				68E549F33B2D16AEE204A9B9 /* FavoritesViewController.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
 		49FC8783D77FA72AA6C7EF04 /* Networking */ = {
 			isa = PBXGroup;
 			children = (
@@ -136,6 +151,14 @@
 				A73B533F4CE1D9A311465E51 /* PhotoAPI.swift */,
 			);
 			path = Networking;
+			sourceTree = "<group>";
+		};
+		4BE8EE17D0885FC97A8278DD /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				36C573102371FB0BD03C940E /* FavoritesStore.swift */,
+			);
+			path = Storage;
 			sourceTree = "<group>";
 		};
 		4D4ED226ED032E8BEDBCE744 /* Photos */ = {
@@ -162,6 +185,7 @@
 			isa = PBXGroup;
 			children = (
 				F47B1CCC300D588B73778EDC /* CardView.swift */,
+				D8333FF53E0FD30E171B5887 /* PhotoGridLayout.swift */,
 				41CE3542E64C2B3B46C717E0 /* StateOverlayView.swift */,
 			);
 			path = UI;
@@ -185,10 +209,19 @@
 			path = About;
 			sourceTree = "<group>";
 		};
+		B9D9334BD0B3F1BDD8D4AD07 /* Favorites */ = {
+			isa = PBXGroup;
+			children = (
+				439D7547CD836BD17C069542 /* View */,
+			);
+			path = Favorites;
+			sourceTree = "<group>";
+		};
 		CB223A8AAA9197117D17664E /* Features */ = {
 			isa = PBXGroup;
 			children = (
 				9E71B59BC0B1CD32FFD9D81C /* About */,
+				B9D9334BD0B3F1BDD8D4AD07 /* Favorites */,
 				4D4ED226ED032E8BEDBCE744 /* Photos */,
 			);
 			path = Features;
@@ -309,6 +342,8 @@
 				2B19EE8EEB2EE89B1705F693 /* AppTheme.swift in Sources */,
 				A3A6CFD979ADD286A7596B1D /* BaseViewController.swift in Sources */,
 				DDDEB4BE70EBA95248F87D57 /* CardView.swift in Sources */,
+				357E6E362F88F2C9AC018BA6 /* FavoritesStore.swift in Sources */,
+				151365DE88DEDF7EEC3992A2 /* FavoritesViewController.swift in Sources */,
 				26049842B40CE9EBE5F03D99 /* MainTabBarController.swift in Sources */,
 				0D5D1051D5B0DBD8A516ADDA /* MoyaNetworkClient.swift in Sources */,
 				78D72BA7B76C512BE9412DFA /* NetworkClient.swift in Sources */,
@@ -318,6 +353,7 @@
 				2876431B414B19DB83828452 /* PhotoCell.swift in Sources */,
 				88B3243DB9DD60E9B1AACA41 /* PhotoDetailViewController.swift in Sources */,
 				A439A5312618ACF039D6A614 /* PhotoDetailViewModel.swift in Sources */,
+				0837535F17B1E68105B97216 /* PhotoGridLayout.swift in Sources */,
 				B39847F29D32786022371D91 /* PhotoListViewController.swift in Sources */,
 				F74B3C477B81C3E012466730 /* PhotoListViewModel.swift in Sources */,
 				E57CE16DAE2A873FE0F755D3 /* PhotoService.swift in Sources */,

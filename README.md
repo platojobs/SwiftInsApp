@@ -6,7 +6,8 @@
 
 ## 功能
 
-- **图库**：通过 Moya 请求 [picsum.photos](https://picsum.photos) 公开接口，双列瀑布流展示；支持下拉刷新、滚动分页（每页 20 张）、Kingfisher 图片加载与缓存。
+- **图库**：通过 Moya 请求 [picsum.photos](https://picsum.photos) 公开接口，双列网格展示；支持下拉刷新、滚动分页（每页 20 张）、Kingfisher 图片加载与缓存。
+- **收藏**：列表卡片右上角与详情页均可收藏 / 取消收藏，收藏页集中查看、长按可移除，数据写入本地 JSON 文件，重启后保留，无需登录与后端。
 - **图片详情**：展示大图、作者、原始尺寸与 Picsum ID，可在 Safari 中打开原图。
 - **状态处理**：加载中、空数据、请求失败（含重试）三种状态视图。
 - **关于**：展示版本号、架构说明、依赖清单与仓库入口。
@@ -37,14 +38,16 @@ SwiftInsApp/
 ├── Core/
 │   ├── Base/               # BaseViewController
 │   ├── Networking/         # PhotoAPI、NetworkClient、MoyaNetworkClient、NetworkError
+│   ├── Storage/            # FavoritesStore（收藏的本地持久化）
 │   ├── Theme/              # AppTheme、UIColor+Hex
-│   └── UI/                 # CardView、StateOverlayView
+│   └── UI/                 # CardView、StateOverlayView、PhotoGridLayout
 ├── Features/
 │   ├── Photos/
 │   │   ├── Model/          # Photo
 │   │   ├── Service/        # PhotoServiceProtocol / PhotoService
 │   │   ├── ViewModel/      # PhotoListViewModel、PhotoDetailViewModel
 │   │   └── View/           # 列表、Cell、详情
+│   ├── Favorites/          # 收藏页
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets、Info.plist
 ```

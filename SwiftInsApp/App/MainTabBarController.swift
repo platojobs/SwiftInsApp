@@ -1,21 +1,50 @@
+import Combine
 import UIKit
 
 final class MainTabBarController: UITabBarController {
 
+    private let favoritesStore: any FavoritesStoring
+    private var cancellables = Set<AnyCancellable>()
+
+    init(favoritesStore: any FavoritesStoring = FavoritesStore.shared) {
+        self.favoritesStore = favoritesStore
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         configureAppearance()
-        viewControllers = [makePhotosTab(), makeAboutTab()]
+        viewControllers = [makePhotosTab(), makeFavoritesTab(), makeAboutTab()]
         selectedIndex = 0
+        bindFavoritesBadge()
     }
 
     private func makePhotosTab() -> UIViewController {
-        let navigationController = UINavigationController(rootViewController: PhotoListViewController())
+        let navigationController = UINavigationController(
+            rootViewController: PhotoListViewController(favoritesStore: favoritesStore)
+        )
         navigationController.navigationBar.prefersLargeTitles = true
         navigationController.tabBarItem = UITabBarItem(
             title: "图库",
             image: UIImage(systemName: "photo.on.rectangle"),
             selectedImage: UIImage(systemName: "photo.on.rectangle.fill")
+        )
+        return navigationController
+    }
+
+    private func makeFavoritesTab() -> UIViewController {
+        let navigationController = UINavigationController(
+            rootViewController: FavoritesViewController(store: favoritesStore)
+        )
+        navigationController.navigationBar.prefersLargeTitles = true
+        navigationController.tabBarItem = UITabBarItem(
+            title: "收藏",
+            image: UIImage(systemName: "heart"),
+            selectedImage: UIImage(systemName: "heart.fill")
         )
         return navigationController
     }
@@ -29,6 +58,22 @@ final class MainTabBarController: UITabBarController {
             selectedImage: UIImage(systemName: "info.circle.fill")
         )
         return navigationController
+    }
+
+    private func bindFavoritesBadge() {
+        favoritesStore.favoritesPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] photos in
+                self?.updateFavoritesBadge(count: photos.count)
+            }
+            .store(in: &cancellables)
+
+        updateFavoritesBadge(count: favoritesStore.favorites.count)
+    }
+
+    private func updateFavoritesBadge(count: Int) {
+        guard let items = viewControllers, items.count > 1 else { return }
+        items[1].tabBarItem.badgeValue = count > 0 ? "\(count)" : nil
     }
 
     private func configureAppearance() {

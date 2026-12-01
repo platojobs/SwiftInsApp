@@ -5,18 +5,23 @@ import UIKit
 final class PhotoListViewController: BaseViewController {
 
     private let viewModel: PhotoListViewModel
+    private let favoritesStore: any FavoritesStoring
     private var cancellables = Set<AnyCancellable>()
 
     private let collectionView = UICollectionView(
         frame: .zero,
-        collectionViewLayout: PhotoListViewController.makeLayout()
+        collectionViewLayout: PhotoGridLayout.make()
     )
     private let refreshControl = UIRefreshControl()
     private let overlayView = StateOverlayView()
     private let footerSpinner = UIActivityIndicatorView(style: .medium)
 
-    init(viewModel: PhotoListViewModel? = nil) {
+    init(
+        viewModel: PhotoListViewModel? = nil,
+        favoritesStore: any FavoritesStoring = FavoritesStore.shared
+    ) {
         self.viewModel = viewModel ?? PhotoListViewModel()
+        self.favoritesStore = favoritesStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -29,29 +34,8 @@ final class PhotoListViewController: BaseViewController {
         setupNavigation()
         setupViews()
         bindViewModel()
+        bindFavorites()
         viewModel.loadInitial()
-    }
-
-    private static func makeLayout() -> UICollectionViewCompositionalLayout {
-        let item = NSCollectionLayoutItem(
-            layoutSize: NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(0.5),
-                heightDimension: .fractionalHeight(1.0)
-            )
-        )
-        item.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 6)
-
-        let group = NSCollectionLayoutGroup.horizontal(
-            layoutSize: NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(1.0),
-                heightDimension: .fractionalWidth(0.72)
-            ),
-            subitems: [item]
-        )
-
-        let section = NSCollectionLayoutSection(group: group)
-        section.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 10, bottom: 24, trailing: 10)
-        return UICollectionViewCompositionalLayout(section: section)
     }
 
     private func setupNavigation() {
@@ -144,6 +128,30 @@ final class PhotoListViewController: BaseViewController {
         }
     }
 
+    private func bindFavorites() {
+        favoritesStore.favoritesPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.refreshVisibleFavoriteStates()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func refreshVisibleFavoriteStates() {
+        for indexPath in collectionView.indexPathsForVisibleItems {
+            guard
+                indexPath.item < viewModel.photos.count,
+                let cell = collectionView.cellForItem(at: indexPath) as? PhotoCell
+            else { continue }
+            cell.applyFavoriteState(favoritesStore.isFavorite(viewModel.photos[indexPath.item].id))
+        }
+    }
+
+    private func toggleFavorite(_ photo: Photo) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        favoritesStore.toggle(photo)
+    }
+
     @objc private func handleRefresh() {
         Task { [weak self] in
             await self?.viewModel.refresh()
@@ -167,7 +175,13 @@ extension PhotoListViewController: UICollectionViewDataSource {
         ) as? PhotoCell else {
             return UICollectionViewCell()
         }
-        cell.configure(with: viewModel.photos[indexPath.item])
+        cell.configure(
+            with: viewModel.photos[indexPath.item],
+            isFavorite: favoritesStore.isFavorite(viewModel.photos[indexPath.item].id)
+        )
+        cell.onFavoriteTapped = { [weak self] photo in
+            self?.toggleFavorite(photo)
+        }
         return cell
     }
 }
@@ -177,7 +191,10 @@ extension PhotoListViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
         let photo = viewModel.photos[indexPath.item]
-        navigationController?.pushViewController(PhotoDetailViewController(photo: photo), animated: true)
+        navigationController?.pushViewController(
+            PhotoDetailViewController(photo: photo, favoritesStore: favoritesStore),
+            animated: true
+        )
     }
 
     func collectionView(
