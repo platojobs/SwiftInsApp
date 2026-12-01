@@ -11,11 +11,11 @@ enum PhotoExportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .downloadFailed:
-            return "图片下载失败，请检查网络后重试"
+            return localized("export.downloadFailed")
         case .permissionDenied:
-            return "没有相册写入权限，请在设置中允许 SwiftIns 添加照片"
+            return localized("export.permissionDenied")
         case .saveFailed:
-            return "保存到相册失败，请稍后重试"
+            return localized("export.saveFailed")
         }
     }
 }

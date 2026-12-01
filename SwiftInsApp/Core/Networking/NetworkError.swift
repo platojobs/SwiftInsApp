@@ -9,13 +9,13 @@ enum NetworkError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidStatusCode(let code):
-            return "服务返回异常状态码：\(code)"
+            return localized("network.statusCode", code)
         case .emptyData:
-            return "服务返回了空数据"
+            return localized("network.emptyData")
         case .decodingFailed:
-            return "数据解析失败，请稍后重试"
+            return localized("network.decoding")
         case .underlying(let error):
-            return "网络请求失败：\(error.localizedDescription)"
+            return localized("network.failed", error.localizedDescription)
         }
     }
 }

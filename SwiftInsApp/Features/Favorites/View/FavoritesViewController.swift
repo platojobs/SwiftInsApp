@@ -19,13 +19,13 @@ final class FavoritesViewController: BaseViewController {
     private let overlayView = StateOverlayView()
 
     private lazy var selectButton = UIBarButtonItem(
-        title: "选择",
+        title: localized("common.select"),
         style: .plain,
         target: self,
         action: #selector(toggleSelectionMode)
     )
     private lazy var cancelButton = UIBarButtonItem(
-        title: "取消",
+        title: localized("common.cancel"),
         style: .plain,
         target: self,
         action: #selector(toggleSelectionMode)
@@ -46,7 +46,7 @@ final class FavoritesViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "收藏"
+        title = localized("tab.favorites")
         navigationItem.largeTitleDisplayMode = .always
         setupNavigation()
         setupViews()
@@ -69,13 +69,13 @@ final class FavoritesViewController: BaseViewController {
         divider.backgroundColor = AppTheme.separator
         selectionBar.addSubview(divider)
 
-        selectAllButton.setTitle("全选", for: .normal)
+        selectAllButton.setTitle(localized("common.selectAll"), for: .normal)
         selectAllButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         selectAllButton.setTitleColor(AppTheme.accent, for: .normal)
         selectAllButton.accessibilityIdentifier = "selectAllFavorites"
         selectAllButton.addTarget(self, action: #selector(toggleSelectAll), for: .touchUpInside)
 
-        deleteButton.setTitle("删除", for: .normal)
+        deleteButton.setTitle(localized("common.delete"), for: .normal)
         deleteButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         deleteButton.setTitleColor(.systemRed, for: .normal)
         deleteButton.setTitleColor(.systemGray3, for: .disabled)
@@ -151,8 +151,8 @@ final class FavoritesViewController: BaseViewController {
 
         if photos.isEmpty {
             overlayView.showEmpty(
-                title: "还没有收藏",
-                message: "在图库里点按图片右上角的心形，收藏的图片会出现在这里",
+                title: localized("favorites.empty.title"),
+                message: localized("favorites.empty.message"),
                 icon: "heart"
             )
         } else {
@@ -166,9 +166,14 @@ final class FavoritesViewController: BaseViewController {
 
     private func updateSelectionControls() {
         let isAllSelected = !photos.isEmpty && selectedIDs.count == photos.count
-        selectAllButton.setTitle(isAllSelected ? "取消全选" : "全选", for: .normal)
+        selectAllButton.setTitle(
+            localized(isAllSelected ? "common.deselectAll" : "common.selectAll"),
+            for: .normal
+        )
         deleteButton.setTitle(
-            selectedIDs.isEmpty ? "删除" : "删除(\(selectedIDs.count))",
+            selectedIDs.isEmpty
+                ? localized("common.delete")
+                : localized("favorites.deleteCount", selectedIDs.count),
             for: .normal
         )
         deleteButton.isEnabled = !selectedIDs.isEmpty
@@ -277,7 +282,7 @@ extension FavoritesViewController: UICollectionViewDelegate {
         let photo = photos[indexPath.item]
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             let remove = UIAction(
-                title: "取消收藏",
+                title: localized("common.unfavorite"),
                 image: UIImage(systemName: "heart.slash"),
                 attributes: .destructive
             ) { _ in

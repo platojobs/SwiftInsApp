@@ -78,7 +78,7 @@ final class PhotoViewerViewController: UIViewController {
         configuration.baseForegroundColor = .white
         configuration.cornerStyle = .capsule
         closeButton.configuration = configuration
-        closeButton.accessibilityLabel = "关闭"
+        closeButton.accessibilityLabel = localized("common.close")
         closeButton.addTarget(self, action: #selector(handleClose), for: .touchUpInside)
 
         view.addSubview(closeButton)

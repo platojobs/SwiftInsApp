@@ -8,7 +8,7 @@ final class AboutViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "关于"
+        title = localized("tab.about")
         navigationItem.largeTitleDisplayMode = .always
         setupViews()
         buildContent()
@@ -51,26 +51,26 @@ final class AboutViewController: BaseViewController {
         contentStack.addArrangedSubview(header)
         contentStack.setCustomSpacing(28, after: header)
 
-        contentStack.addArrangedSubview(makeCard(title: "架构", rows: [
-            ("架构模式", "MVVM + Repository"),
-            ("界面实现", "UIKit 纯代码，无 Storyboard"),
-            ("数据绑定", "Combine"),
-            ("依赖管理", "Swift Package Manager"),
-            ("最低系统", "iOS 16.0")
+        contentStack.addArrangedSubview(makeCard(title: localized("about.architecture"), rows: [
+            (localized("about.architectureMode"), "MVVM + Repository"),
+            (localized("about.uiImplementation"), localized("about.uiImplementation.value")),
+            (localized("about.dataBinding"), "Combine"),
+            (localized("about.dependencyManagement"), "Swift Package Manager"),
+            (localized("about.minimumOS"), "iOS 16.0")
         ]))
 
-        contentStack.addArrangedSubview(makeCard(title: "依赖与工具", rows: [
-            ("Kingfisher", "图片加载与内存 / 磁盘缓存"),
-            ("Moya", "网络请求抽象与插件"),
-            ("SnapKit", "纯代码 Auto Layout"),
-            ("Combine", "ViewModel 与 View 绑定")
+        contentStack.addArrangedSubview(makeCard(title: localized("about.tools"), rows: [
+            ("Kingfisher", localized("about.kingfisher.desc")),
+            ("Moya", localized("about.moya.desc")),
+            ("SnapKit", localized("about.snapkit.desc")),
+            ("Combine", localized("about.combine.desc"))
         ]))
 
-        contentStack.addArrangedSubview(makeCard(title: "数据来源", rows: [
-            ("图片 API", "picsum.photos"),
-            ("分页策略", "每页 20 张，滚动加载更多"),
-            ("缓存策略", "Kingfisher 默认缓存"),
-            ("图片导出", "保存到相册、系统分享")
+        contentStack.addArrangedSubview(makeCard(title: localized("about.dataSource"), rows: [
+            (localized("about.imageAPI"), "picsum.photos"),
+            (localized("about.pagination"), localized("about.pagination.value")),
+            (localized("about.cache"), localized("about.cache.value")),
+            (localized("about.export"), localized("about.export.value"))
         ]))
 
         let repoButton = makeRepositoryButton()
@@ -99,7 +99,7 @@ final class AboutViewController: BaseViewController {
         nameLabel.textAlignment = .center
 
         let subtitleLabel = UILabel()
-        subtitleLabel.text = "版本 \(versionText) · Swift & UIKit"
+        subtitleLabel.text = localized("about.version", versionText)
         subtitleLabel.font = .systemFont(ofSize: 13)
         subtitleLabel.textColor = AppTheme.secondaryText
         subtitleLabel.textAlignment = .center
@@ -178,7 +178,7 @@ final class AboutViewController: BaseViewController {
 
     private func makeRepositoryButton() -> UIButton {
         var configuration = UIButton.Configuration.tinted()
-        configuration.title = "查看 GitHub 仓库"
+        configuration.title = localized("about.repository")
         configuration.image = UIImage(systemName: "link")
         configuration.imagePlacement = .leading
         configuration.imagePadding = 8

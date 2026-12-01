@@ -32,11 +32,11 @@ final class SearchHistoryView: UIView {
     private func setup() {
         isHidden = true
 
-        titleLabel.text = "最近搜索"
+        titleLabel.text = localized("search.history.title")
         titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         titleLabel.textColor = AppTheme.secondaryText
 
-        clearButton.setTitle("清空", for: .normal)
+        clearButton.setTitle(localized("search.history.clear"), for: .normal)
         clearButton.titleLabel?.font = .systemFont(ofSize: 13, weight: .medium)
         clearButton.setTitleColor(AppTheme.accent, for: .normal)
         clearButton.accessibilityIdentifier = "searchHistoryClear"

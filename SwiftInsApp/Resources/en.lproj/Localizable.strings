@@ -1,0 +1,85 @@
+/* Common */
+"common.loading" = "Loading…";
+"common.loadFailed" = "Failed to Load";
+"common.retry" = "Retry";
+"common.ok" = "OK";
+"common.select" = "Select";
+"common.cancel" = "Cancel";
+"common.delete" = "Delete";
+"common.selectAll" = "Select All";
+"common.deselectAll" = "Deselect All";
+"common.favorite" = "Favorite";
+"common.unfavorite" = "Remove Favorite";
+"common.close" = "Close";
+"common.share" = "Share";
+"common.settings" = "Go to Settings";
+"common.actionFailed" = "Something Went Wrong";
+
+/* Tabs */
+"tab.gallery" = "Gallery";
+"tab.search" = "Search";
+"tab.favorites" = "Favorites";
+"tab.about" = "About";
+
+/* Gallery */
+"photos.empty.title" = "No Photos";
+"photos.empty.message" = "Pull down to reload";
+
+/* Search */
+"search.placeholder" = "Search by author or Picsum ID";
+"search.idle.title" = "Search Photos";
+"search.idle.message" = "Enter an author name or Picsum ID to search the whole Picsum catalog";
+"search.empty.title" = "No Matching Photos";
+"search.empty.message" = "Try another author name or Picsum ID";
+"search.history.title" = "Recent Searches";
+"search.history.clear" = "Clear";
+
+/* Favorites */
+"favorites.empty.title" = "No Favorites Yet";
+"favorites.empty.message" = "Tap the heart on a photo in Gallery to save it here";
+"favorites.deleteCount" = "Delete (%ld)";
+
+/* Photo Details */
+"detail.title" = "Photo Details";
+"detail.metaFormat" = "Original size %@  ·  Picsum ID %@";
+"detail.save" = "Save to Library";
+"detail.saving" = "Saving…";
+"detail.saved" = "Saved to Library";
+"detail.viewOriginal" = "View Original";
+"detail.fullScreen" = "Full Screen";
+"detail.loadFallback" = "Couldn't load details. Showing information from the list.";
+
+/* Photo Export */
+"export.downloadFailed" = "Couldn't download the image. Check your connection and try again.";
+"export.permissionDenied" = "SwiftIns doesn't have permission to add photos. Allow it in Settings.";
+"export.saveFailed" = "Couldn't save to your library. Try again later.";
+
+/* Networking */
+"network.statusCode" = "The server returned an unexpected status code: %ld";
+"network.emptyData" = "The server returned no data";
+"network.decoding" = "Couldn't parse the response. Try again later.";
+"network.failed" = "Network request failed: %@";
+
+/* About */
+"about.architecture" = "Architecture";
+"about.architectureMode" = "Architecture Pattern";
+"about.uiImplementation" = "UI Implementation";
+"about.uiImplementation.value" = "UIKit, fully programmatic, no Storyboards";
+"about.dataBinding" = "Data Binding";
+"about.dependencyManagement" = "Dependency Management";
+"about.minimumOS" = "Minimum OS";
+"about.tools" = "Dependencies & Tools";
+"about.kingfisher.desc" = "Image loading with memory and disk caching";
+"about.moya.desc" = "Networking abstraction and plugins";
+"about.snapkit.desc" = "Programmatic Auto Layout";
+"about.combine.desc" = "ViewModel-to-View binding";
+"about.dataSource" = "Data Source";
+"about.imageAPI" = "Image API";
+"about.pagination" = "Pagination";
+"about.pagination.value" = "20 photos per page, infinite scroll";
+"about.cache" = "Caching";
+"about.cache.value" = "Kingfisher default cache";
+"about.export" = "Image Export";
+"about.export.value" = "Save to library and system share";
+"about.version" = "Version %@ · Swift & UIKit";
+"about.repository" = "View GitHub Repository";

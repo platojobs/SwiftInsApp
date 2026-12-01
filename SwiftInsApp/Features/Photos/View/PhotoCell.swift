@@ -75,7 +75,9 @@ final class PhotoCell: UICollectionViewCell {
             for: .normal
         )
         favoriteButton.tintColor = isFavorite ? .systemPink : .white
-        favoriteButton.accessibilityLabel = isFavorite ? "取消收藏" : "收藏"
+        favoriteButton.accessibilityLabel = localized(
+            isFavorite ? "common.unfavorite" : "common.favorite"
+        )
         favoriteButton.accessibilityValue = photo?.author
     }
 

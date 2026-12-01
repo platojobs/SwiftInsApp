@@ -53,7 +53,7 @@ final class PhotoDetailViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "图片详情"
+        title = localized("detail.title")
         setupNavigationItems()
         setupViews()
         bindViewModel()
@@ -66,7 +66,7 @@ final class PhotoDetailViewController: BaseViewController {
     }
 
     private func setupNavigationItems() {
-        shareButton.accessibilityLabel = "分享"
+        shareButton.accessibilityLabel = localized("common.share")
         navigationItem.rightBarButtonItems = [favoriteButton, shareButton]
         updateFavoriteAppearance()
     }
@@ -86,7 +86,9 @@ final class PhotoDetailViewController: BaseViewController {
         let symbol = isFavorite ? "heart.fill" : "heart"
         favoriteButton.image = UIImage(systemName: symbol, withConfiguration: configuration)
         favoriteButton.tintColor = isFavorite ? .systemPink : AppTheme.secondaryText
-        favoriteButton.accessibilityLabel = isFavorite ? "取消收藏" : "收藏"
+        favoriteButton.accessibilityLabel = localized(
+            isFavorite ? "common.unfavorite" : "common.favorite"
+        )
     }
 
     @objc private func toggleFavorite() {
@@ -115,7 +117,7 @@ final class PhotoDetailViewController: BaseViewController {
         statusLabel.numberOfLines = 0
         statusLabel.isHidden = true
 
-        expandButton.accessibilityLabel = "全屏查看"
+        expandButton.accessibilityLabel = localized("detail.fullScreen")
         expandButton.addTarget(self, action: #selector(openViewer), for: .touchUpInside)
 
         expandBadge.backgroundColor = UIColor.black.withAlphaComponent(0.35)
@@ -131,7 +133,7 @@ final class PhotoDetailViewController: BaseViewController {
         expandButton.addSubview(expandBadge)
 
         var saveConfiguration = UIButton.Configuration.filled()
-        saveConfiguration.title = "保存到相册"
+        saveConfiguration.title = localized("detail.save")
         saveConfiguration.image = UIImage(systemName: "square.and.arrow.down")
         saveConfiguration.imagePlacement = .leading
         saveConfiguration.imagePadding = 6
@@ -147,7 +149,7 @@ final class PhotoDetailViewController: BaseViewController {
         saveButton.addTarget(self, action: #selector(saveToLibrary), for: .touchUpInside)
 
         var openConfiguration = UIButton.Configuration.tinted()
-        openConfiguration.title = "查看原图"
+        openConfiguration.title = localized("detail.viewOriginal")
         openConfiguration.image = UIImage(systemName: "safari")
         openConfiguration.imagePlacement = .leading
         openConfiguration.imagePadding = 6
@@ -244,7 +246,7 @@ final class PhotoDetailViewController: BaseViewController {
 
     private func render(_ photo: Photo) {
         authorLabel.text = photo.author
-        metaLabel.text = "原始尺寸 \(photo.resolutionText)  ·  Picsum ID \(photo.id)"
+        metaLabel.text = localized("detail.metaFormat", photo.resolutionText, photo.id)
         imageView.kf.setImage(
             with: photo.previewURL,
             options: [.transition(.fade(0.25))]
@@ -270,7 +272,7 @@ final class PhotoDetailViewController: BaseViewController {
         feedbackLabel.isHidden = true
         var configuration = saveButton.configuration
         configuration?.showsActivityIndicator = true
-        configuration?.title = "保存中…"
+        configuration?.title = localized("detail.saving")
         saveButton.configuration = configuration
         saveButton.isEnabled = false
 
@@ -281,7 +283,7 @@ final class PhotoDetailViewController: BaseViewController {
             do {
                 let image = try await exportService.downloadOriginal(for: viewModel.photo)
                 try await exportService.saveToPhotoLibrary(image)
-                feedbackLabel.text = "已保存到相册"
+                feedbackLabel.text = localized("detail.saved")
                 feedbackLabel.isHidden = false
             } catch {
                 presentExportError(error)
@@ -322,7 +324,7 @@ final class PhotoDetailViewController: BaseViewController {
 
         var configuration = saveButton.configuration
         configuration?.showsActivityIndicator = false
-        configuration?.title = "保存到相册"
+        configuration?.title = localized("detail.save")
         saveButton.configuration = configuration
         saveButton.isEnabled = true
     }
@@ -339,16 +341,20 @@ final class PhotoDetailViewController: BaseViewController {
 
     private func presentExportError(_ error: Error) {
         let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-        let alert = UIAlertController(title: "操作失败", message: message, preferredStyle: .alert)
+        let alert = UIAlertController(
+            title: localized("common.actionFailed"),
+            message: message,
+            preferredStyle: .alert
+        )
 
         if let exportError = error as? PhotoExportError, case .permissionDenied = exportError {
-            alert.addAction(UIAlertAction(title: "去设置", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: localized("common.settings"), style: .default) { _ in
                 guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
                 UIApplication.shared.open(url)
             })
         }
 
-        alert.addAction(UIAlertAction(title: "好", style: .cancel))
+        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
         present(alert, animated: true)
     }
 }

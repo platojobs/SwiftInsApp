@@ -1,0 +1,85 @@
+/* 通用 */
+"common.loading" = "加载中…";
+"common.loadFailed" = "加载失败";
+"common.retry" = "重试";
+"common.ok" = "好";
+"common.select" = "选择";
+"common.cancel" = "取消";
+"common.delete" = "删除";
+"common.selectAll" = "全选";
+"common.deselectAll" = "取消全选";
+"common.favorite" = "收藏";
+"common.unfavorite" = "取消收藏";
+"common.close" = "关闭";
+"common.share" = "分享";
+"common.settings" = "去设置";
+"common.actionFailed" = "操作失败";
+
+/* 标签页 */
+"tab.gallery" = "图库";
+"tab.search" = "搜索";
+"tab.favorites" = "收藏";
+"tab.about" = "关于";
+
+/* 图库 */
+"photos.empty.title" = "暂无图片";
+"photos.empty.message" = "下拉可以重新加载";
+
+/* 搜索 */
+"search.placeholder" = "搜索作者或 Picsum ID";
+"search.idle.title" = "搜索图片";
+"search.idle.message" = "输入作者名字或 Picsum ID，从 Picsum 全部图片中查找";
+"search.empty.title" = "没有找到相关图片";
+"search.empty.message" = "换一个作者名字或 Picsum ID 再试试";
+"search.history.title" = "最近搜索";
+"search.history.clear" = "清空";
+
+/* 收藏 */
+"favorites.empty.title" = "还没有收藏";
+"favorites.empty.message" = "在图库里点按图片右上角的心形，收藏的图片会出现在这里";
+"favorites.deleteCount" = "删除(%ld)";
+
+/* 图片详情 */
+"detail.title" = "图片详情";
+"detail.metaFormat" = "原始尺寸 %@  ·  Picsum ID %@";
+"detail.save" = "保存到相册";
+"detail.saving" = "保存中…";
+"detail.saved" = "已保存到相册";
+"detail.viewOriginal" = "查看原图";
+"detail.fullScreen" = "全屏查看";
+"detail.loadFallback" = "详情加载失败，当前展示列表中的信息";
+
+/* 图片导出 */
+"export.downloadFailed" = "图片下载失败，请检查网络后重试";
+"export.permissionDenied" = "没有相册写入权限，请在设置中允许 SwiftIns 添加照片";
+"export.saveFailed" = "保存到相册失败，请稍后重试";
+
+/* 网络 */
+"network.statusCode" = "服务返回异常状态码：%ld";
+"network.emptyData" = "服务返回了空数据";
+"network.decoding" = "数据解析失败，请稍后重试";
+"network.failed" = "网络请求失败：%@";
+
+/* 关于 */
+"about.architecture" = "架构";
+"about.architectureMode" = "架构模式";
+"about.uiImplementation" = "界面实现";
+"about.uiImplementation.value" = "UIKit 纯代码，无 Storyboard";
+"about.dataBinding" = "数据绑定";
+"about.dependencyManagement" = "依赖管理";
+"about.minimumOS" = "最低系统";
+"about.tools" = "依赖与工具";
+"about.kingfisher.desc" = "图片加载与内存 / 磁盘缓存";
+"about.moya.desc" = "网络请求抽象与插件";
+"about.snapkit.desc" = "纯代码 Auto Layout";
+"about.combine.desc" = "ViewModel 与 View 绑定";
+"about.dataSource" = "数据来源";
+"about.imageAPI" = "图片 API";
+"about.pagination" = "分页策略";
+"about.pagination.value" = "每页 20 张，滚动加载更多";
+"about.cache" = "缓存策略";
+"about.cache.value" = "Kingfisher 默认缓存";
+"about.export" = "图片导出";
+"about.export.value" = "保存到相册、系统分享";
+"about.version" = "版本 %@ · Swift & UIKit";
+"about.repository" = "查看 GitHub 仓库";

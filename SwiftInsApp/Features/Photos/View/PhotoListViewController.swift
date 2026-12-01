@@ -39,7 +39,7 @@ final class PhotoListViewController: BaseViewController {
     }
 
     private func setupNavigation() {
-        title = "图库"
+        title = localized("tab.gallery")
         navigationItem.largeTitleDisplayMode = .always
     }
 
@@ -122,7 +122,10 @@ final class PhotoListViewController: BaseViewController {
         case .loaded:
             overlayView.hide()
         case .empty:
-            overlayView.showEmpty(title: "暂无图片", message: "下拉可以重新加载")
+            overlayView.showEmpty(
+                title: localized("photos.empty.title"),
+                message: localized("photos.empty.message")
+            )
         case .failed(let message):
             overlayView.showError(message: message)
         }

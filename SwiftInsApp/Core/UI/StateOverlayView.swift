@@ -21,7 +21,7 @@ final class StateOverlayView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func showLoading(_ title: String = "加载中…") {
+    func showLoading(_ title: String = localized("common.loading")) {
         spinner.startAnimating()
         spinner.isHidden = false
         contentStack.isHidden = true
@@ -43,13 +43,13 @@ final class StateOverlayView: UIView {
         isHidden = false
     }
 
-    func showError(title: String = "加载失败", message: String) {
+    func showError(title: String = localized("common.loadFailed"), message: String) {
         spinner.stopAnimating()
         spinner.isHidden = true
         iconView.image = UIImage(systemName: "exclamationmark.triangle")
         titleLabel.text = title
         messageLabel.text = message
-        actionButton.setTitle("重试", for: .normal)
+        actionButton.setTitle(localized("common.retry"), for: .normal)
         actionButton.isHidden = false
         contentStack.isHidden = false
         isHidden = false

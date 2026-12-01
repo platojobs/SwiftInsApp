@@ -25,7 +25,7 @@ final class PhotoDetailViewModel {
         do {
             photo = try await service.fetchPhotoDetail(id: photoID)
         } catch {
-            errorMessage = "详情加载失败，当前展示列表中的信息"
+            errorMessage = localized("detail.loadFallback")
         }
 
         isLoading = false

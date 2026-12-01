@@ -45,13 +45,13 @@ final class PhotoSearchViewController: BaseViewController {
     }
 
     private func setupNavigation() {
-        title = "搜索"
+        title = localized("tab.search")
         navigationItem.largeTitleDisplayMode = .always
 
         searchController.searchResultsUpdater = self
         searchController.searchBar.delegate = self
         searchController.obscuresBackgroundDuringPresentation = false
-        searchController.searchBar.placeholder = "搜索作者或 Picsum ID"
+        searchController.searchBar.placeholder = localized("search.placeholder")
         searchController.searchBar.autocapitalizationType = .none
         searchController.searchBar.autocorrectionType = .no
         searchController.searchBar.searchTextField.returnKeyType = .search
@@ -160,8 +160,8 @@ final class PhotoSearchViewController: BaseViewController {
             if historyStore.history.isEmpty {
                 historyView.isHidden = true
                 overlayView.showEmpty(
-                    title: "搜索图片",
-                    message: "输入作者名字或 Picsum ID，从 Picsum 全部图片中查找",
+                    title: localized("search.idle.title"),
+                    message: localized("search.idle.message"),
                     icon: "magnifyingglass"
                 )
             } else {
@@ -177,8 +177,8 @@ final class PhotoSearchViewController: BaseViewController {
         case .empty:
             historyView.isHidden = true
             overlayView.showEmpty(
-                title: "没有找到相关图片",
-                message: "换一个作者名字或 Picsum ID 再试试",
+                title: localized("search.empty.title"),
+                message: localized("search.empty.message"),
                 icon: "magnifyingglass"
             )
         case .failed(let message):

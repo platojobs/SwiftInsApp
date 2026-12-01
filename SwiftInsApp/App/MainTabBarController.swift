@@ -30,7 +30,7 @@ final class MainTabBarController: UITabBarController {
         )
         navigationController.navigationBar.prefersLargeTitles = true
         navigationController.tabBarItem = UITabBarItem(
-            title: "图库",
+            title: localized("tab.gallery"),
             image: UIImage(systemName: "photo.on.rectangle"),
             selectedImage: UIImage(systemName: "photo.on.rectangle.fill")
         )
@@ -43,7 +43,7 @@ final class MainTabBarController: UITabBarController {
         )
         navigationController.navigationBar.prefersLargeTitles = true
         navigationController.tabBarItem = UITabBarItem(
-            title: "搜索",
+            title: localized("tab.search"),
             image: UIImage(systemName: "magnifyingglass"),
             selectedImage: nil
         )
@@ -56,7 +56,7 @@ final class MainTabBarController: UITabBarController {
         )
         navigationController.navigationBar.prefersLargeTitles = true
         navigationController.tabBarItem = UITabBarItem(
-            title: "收藏",
+            title: localized("tab.favorites"),
             image: UIImage(systemName: "heart"),
             selectedImage: UIImage(systemName: "heart.fill")
         )
@@ -68,7 +68,7 @@ final class MainTabBarController: UITabBarController {
         let navigationController = UINavigationController(rootViewController: AboutViewController())
         navigationController.navigationBar.prefersLargeTitles = true
         navigationController.tabBarItem = UITabBarItem(
-            title: "关于",
+            title: localized("tab.about"),
             image: UIImage(systemName: "info.circle"),
             selectedImage: UIImage(systemName: "info.circle.fill")
         )
