@@ -2,18 +2,38 @@ import Combine
 import SnapKit
 import UIKit
 
-/// 收藏页：展示本地保存的图片，支持取消收藏与进入详情。
+/// 收藏页：展示本地保存的图片，支持取消收藏、进入详情以及多选批量删除。
 final class FavoritesViewController: BaseViewController {
 
     private let store: any FavoritesStoring
     private var cancellables = Set<AnyCancellable>()
     private var photos: [Photo] = []
 
+    private var isSelecting = false
+    private var selectedIDs: Set<String> = []
+
     private let collectionView = UICollectionView(
         frame: .zero,
         collectionViewLayout: PhotoGridLayout.make()
     )
     private let overlayView = StateOverlayView()
+
+    private lazy var selectButton = UIBarButtonItem(
+        title: "选择",
+        style: .plain,
+        target: self,
+        action: #selector(toggleSelectionMode)
+    )
+    private lazy var cancelButton = UIBarButtonItem(
+        title: "取消",
+        style: .plain,
+        target: self,
+        action: #selector(toggleSelectionMode)
+    )
+
+    private let selectionBar = UIView()
+    private let selectAllButton = UIButton(type: .system)
+    private let deleteButton = UIButton(type: .system)
 
     init(store: any FavoritesStoring = FavoritesStore.shared) {
         self.store = store
@@ -28,9 +48,64 @@ final class FavoritesViewController: BaseViewController {
         super.viewDidLoad()
         title = "收藏"
         navigationItem.largeTitleDisplayMode = .always
+        setupNavigation()
         setupViews()
+        setupSelectionBar()
         bindStore()
         render(store.favorites)
+    }
+
+    private func setupNavigation() {
+        selectButton.accessibilityIdentifier = "selectFavorites"
+        cancelButton.accessibilityIdentifier = "cancelSelection"
+        updateNavigationItems()
+    }
+
+    private func setupSelectionBar() {
+        selectionBar.backgroundColor = AppTheme.cardBackground
+        selectionBar.isHidden = true
+
+        let divider = UIView()
+        divider.backgroundColor = AppTheme.separator
+        selectionBar.addSubview(divider)
+
+        selectAllButton.setTitle("全选", for: .normal)
+        selectAllButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        selectAllButton.setTitleColor(AppTheme.accent, for: .normal)
+        selectAllButton.accessibilityIdentifier = "selectAllFavorites"
+        selectAllButton.addTarget(self, action: #selector(toggleSelectAll), for: .touchUpInside)
+
+        deleteButton.setTitle("删除", for: .normal)
+        deleteButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        deleteButton.setTitleColor(.systemRed, for: .normal)
+        deleteButton.setTitleColor(.systemGray3, for: .disabled)
+        deleteButton.accessibilityIdentifier = "deleteSelected"
+        deleteButton.addTarget(self, action: #selector(deleteSelected), for: .touchUpInside)
+
+        selectionBar.addSubview(selectAllButton)
+        selectionBar.addSubview(deleteButton)
+        view.addSubview(selectionBar)
+
+        divider.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.height.equalTo(1 / UIScreen.main.scale)
+        }
+
+        selectionBar.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide)
+            make.height.equalTo(56)
+        }
+
+        selectAllButton.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(20)
+            make.centerY.equalToSuperview()
+        }
+
+        deleteButton.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().offset(-20)
+            make.centerY.equalToSuperview()
+        }
     }
 
     private func setupViews() {
@@ -63,7 +138,16 @@ final class FavoritesViewController: BaseViewController {
 
     private func render(_ photos: [Photo]) {
         self.photos = photos
+
+        if photos.isEmpty && isSelecting {
+            isSelecting = false
+        }
+        selectedIDs.formIntersection(Set(photos.map(\.id)))
+
         collectionView.reloadData()
+        updateNavigationItems()
+        updateSelectionControls()
+        updateSelectionBar()
 
         if photos.isEmpty {
             overlayView.showEmpty(
@@ -74,6 +158,68 @@ final class FavoritesViewController: BaseViewController {
         } else {
             overlayView.hide()
         }
+    }
+
+    private func updateNavigationItems() {
+        navigationItem.rightBarButtonItem = isSelecting ? cancelButton : (photos.isEmpty ? nil : selectButton)
+    }
+
+    private func updateSelectionControls() {
+        let isAllSelected = !photos.isEmpty && selectedIDs.count == photos.count
+        selectAllButton.setTitle(isAllSelected ? "取消全选" : "全选", for: .normal)
+        deleteButton.setTitle(
+            selectedIDs.isEmpty ? "删除" : "删除(\(selectedIDs.count))",
+            for: .normal
+        )
+        deleteButton.isEnabled = !selectedIDs.isEmpty
+    }
+
+    private func updateSelectionBar() {
+        selectionBar.isHidden = !isSelecting
+        let bottomInset: CGFloat = isSelecting ? 56 : 0
+        collectionView.contentInset.bottom = bottomInset
+        collectionView.verticalScrollIndicatorInsets.bottom = bottomInset
+    }
+
+    @objc private func toggleSelectionMode() {
+        isSelecting.toggle()
+        selectedIDs.removeAll()
+        collectionView.reloadData()
+        updateNavigationItems()
+        updateSelectionControls()
+        updateSelectionBar()
+    }
+
+    @objc private func toggleSelectAll() {
+        if selectedIDs.count == photos.count {
+            selectedIDs.removeAll()
+        } else {
+            selectedIDs = Set(photos.map(\.id))
+        }
+        collectionView.reloadData()
+        updateSelectionControls()
+    }
+
+    @objc private func deleteSelected() {
+        guard !selectedIDs.isEmpty else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        let ids = selectedIDs
+        selectedIDs.removeAll()
+        store.remove(ids: ids)
+    }
+
+    private func toggleSelection(of photo: Photo) {
+        if selectedIDs.contains(photo.id) {
+            selectedIDs.remove(photo.id)
+        } else {
+            selectedIDs.insert(photo.id)
+        }
+        UISelectionFeedbackGenerator().selectionChanged()
+
+        if let index = photos.firstIndex(where: { $0.id == photo.id }) {
+            collectionView.reloadItems(at: [IndexPath(item: index, section: 0)])
+        }
+        updateSelectionControls()
     }
 }
 
@@ -94,7 +240,9 @@ extension FavoritesViewController: UICollectionViewDataSource {
             return UICollectionViewCell()
         }
 
-        cell.configure(with: photos[indexPath.item], isFavorite: true)
+        let photo = photos[indexPath.item]
+        cell.configure(with: photo, isFavorite: true)
+        cell.setSelecting(isSelecting, selected: selectedIDs.contains(photo.id))
         cell.onFavoriteTapped = { [weak self] photo in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             self?.store.remove(photo.id)
@@ -106,11 +254,17 @@ extension FavoritesViewController: UICollectionViewDataSource {
 extension FavoritesViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        collectionView.deselectItem(at: indexPath, animated: true)
-        navigationController?.pushViewController(
-            PhotoDetailViewController(photo: photos[indexPath.item], favoritesStore: store),
-            animated: true
-        )
+        collectionView.deselectItem(at: indexPath, animated: false)
+        let photo = photos[indexPath.item]
+
+        if isSelecting {
+            toggleSelection(of: photo)
+        } else {
+            navigationController?.pushViewController(
+                PhotoDetailViewController(photo: photo, favoritesStore: store),
+                animated: true
+            )
+        }
     }
 
     func collectionView(
@@ -118,6 +272,8 @@ extension FavoritesViewController: UICollectionViewDelegate {
         contextMenuConfigurationForItemAt indexPath: IndexPath,
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
+        guard !isSelecting else { return nil }
+
         let photo = photos[indexPath.item]
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             let remove = UIAction(

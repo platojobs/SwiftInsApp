@@ -16,6 +16,8 @@ final class PhotoCell: UICollectionViewCell {
     private let gradientLayer = CAGradientLayer()
     private let authorLabel = UILabel()
     private let favoriteButton = UIButton(type: .system)
+    private let dimView = UIView()
+    private let selectionBadge = UIImageView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -38,6 +40,9 @@ final class PhotoCell: UICollectionViewCell {
         imageView.image = nil
         authorLabel.text = nil
         favoriteButton.transform = .identity
+        favoriteButton.isHidden = false
+        dimView.isHidden = true
+        selectionBadge.isHidden = true
     }
 
     func configure(with photo: Photo, isFavorite: Bool) {
@@ -48,6 +53,18 @@ final class PhotoCell: UICollectionViewCell {
             options: [.transition(.fade(0.25)), .cacheOriginalImage]
         )
         applyFavoriteState(isFavorite)
+    }
+
+    /// 切换收藏页的选择模式：选择模式下隐藏心形按钮，左上角展示勾选标记。
+    func setSelecting(_ selecting: Bool, selected: Bool) {
+        favoriteButton.isHidden = selecting
+        selectionBadge.isHidden = !selecting
+        dimView.isHidden = !(selecting && selected)
+        selectionBadge.image = UIImage(
+            systemName: selected ? "checkmark.circle.fill" : "circle",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
+        )
+        selectionBadge.tintColor = selected ? AppTheme.accent : .white
     }
 
     func applyFavoriteState(_ isFavorite: Bool) {
@@ -95,6 +112,11 @@ final class PhotoCell: UICollectionViewCell {
         overlayView.isUserInteractionEnabled = false
         contentView.addSubview(overlayView)
 
+        dimView.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        dimView.isUserInteractionEnabled = false
+        dimView.isHidden = true
+        contentView.addSubview(dimView)
+
         authorLabel.font = .systemFont(ofSize: 12, weight: .medium)
         authorLabel.textColor = .white
         authorLabel.numberOfLines = 1
@@ -106,6 +128,13 @@ final class PhotoCell: UICollectionViewCell {
         favoriteButton.addTarget(self, action: #selector(handleFavoriteTapped), for: .touchUpInside)
         contentView.addSubview(favoriteButton)
 
+        selectionBadge.isHidden = true
+        selectionBadge.layer.shadowColor = UIColor.black.cgColor
+        selectionBadge.layer.shadowOpacity = 0.3
+        selectionBadge.layer.shadowRadius = 2
+        selectionBadge.layer.shadowOffset = CGSize(width: 0, height: 1)
+        contentView.addSubview(selectionBadge)
+
         imageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -113,6 +142,10 @@ final class PhotoCell: UICollectionViewCell {
         overlayView.snp.makeConstraints { make in
             make.leading.trailing.bottom.equalToSuperview()
             make.height.equalToSuperview().multipliedBy(0.45)
+        }
+
+        dimView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
         }
 
         authorLabel.snp.makeConstraints { make in
@@ -123,6 +156,11 @@ final class PhotoCell: UICollectionViewCell {
         favoriteButton.snp.makeConstraints { make in
             make.top.trailing.equalToSuperview().inset(8)
             make.size.equalTo(30)
+        }
+
+        selectionBadge.snp.makeConstraints { make in
+            make.top.leading.equalToSuperview().inset(8)
+            make.size.equalTo(26)
         }
     }
 }

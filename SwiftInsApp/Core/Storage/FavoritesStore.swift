@@ -13,6 +13,8 @@ protocol FavoritesStoring: AnyObject {
     func toggle(_ photo: Photo)
 
     func remove(_ photoID: String)
+
+    func remove(ids: Set<String>)
 }
 
 /// 收藏的本地存储：内存中维护一份有序列表，写入 Application Support 下的 JSON 文件。
@@ -61,6 +63,12 @@ final class FavoritesStore: FavoritesStoring {
     func remove(_ photoID: String) {
         guard favoriteIDs.contains(photoID) else { return }
         apply(favorites.filter { $0.id != photoID })
+    }
+
+    func remove(ids: Set<String>) {
+        let remaining = favorites.filter { !ids.contains($0.id) }
+        guard remaining.count != favorites.count else { return }
+        apply(remaining)
     }
 
     // MARK: - Private
