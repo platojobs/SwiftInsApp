@@ -25,6 +25,7 @@ final class PhotoViewerViewController: UIViewController {
     private let shareButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
     private var feedbackHideWorkItem: DispatchWorkItem?
+    private var isChromeHidden = false
 
     init(
         photos: [Photo],
@@ -332,7 +333,32 @@ final class PhotoViewerViewController: UIViewController {
 
     private func makePage(at index: Int) -> PhotoViewerPageViewController? {
         guard photos.indices.contains(index) else { return nil }
-        return PhotoViewerPageViewController(photo: photos[index])
+        let page = PhotoViewerPageViewController(photo: photos[index])
+        page.onSingleTap = { [weak self] in
+            self?.toggleChrome()
+        }
+        return page
+    }
+
+    /// 单击画面隐藏 / 恢复页码、关闭与操作按钮，获得更沉浸的查看体验。
+    private func toggleChrome() {
+        isChromeHidden.toggle()
+        let hidden = isChromeHidden
+        let chromeViews: [UIView] = [closeButton, pageLabel, actionBar]
+        chromeViews.forEach { $0.isUserInteractionEnabled = !hidden }
+
+        if hidden {
+            feedbackHideWorkItem?.cancel()
+            feedbackLabel.isHidden = true
+        }
+
+        UIView.animate(withDuration: 0.2, animations: {
+            chromeViews.forEach { $0.alpha = hidden ? 0 : 1 }
+        }, completion: { _ in
+            self.closeButton.isHidden = hidden
+            self.pageLabel.isHidden = hidden || self.photos.count <= 1
+            self.actionBar.isHidden = hidden
+        })
     }
 
     @objc private func handleClose() {
@@ -406,6 +432,7 @@ extension PhotoViewerViewController: UIGestureRecognizerDelegate {
 private final class PhotoViewerPageViewController: UIViewController {
 
     let photo: Photo
+    var onSingleTap: (() -> Void)?
 
     private let scrollView = UIScrollView()
     private let imageView = UIImageView()
@@ -459,6 +486,14 @@ private final class PhotoViewerPageViewController: UIViewController {
         let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
         doubleTap.numberOfTapsRequired = 2
         scrollView.addGestureRecognizer(doubleTap)
+
+        let singleTap = UITapGestureRecognizer(target: self, action: #selector(handleSingleTap))
+        singleTap.require(toFail: doubleTap)
+        scrollView.addGestureRecognizer(singleTap)
+    }
+
+    @objc private func handleSingleTap() {
+        onSingleTap?()
     }
 
     private func loadImage() {

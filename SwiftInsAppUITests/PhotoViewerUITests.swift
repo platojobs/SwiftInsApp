@@ -18,6 +18,20 @@ final class PhotoViewerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["保存到相册"].waitForExistence(timeout: 10), "关闭后应回到详情页")
     }
 
+    func testTapTogglesViewerChrome() {
+        let app = launchToDetail()
+
+        app.buttons["全屏查看"].tap()
+        let closeButton = app.buttons["关闭"]
+        XCTAssertTrue(closeButton.waitForExistence(timeout: 15), "应打开全屏查看页")
+
+        app.tap()
+        waitForDisappearance(of: closeButton, message: "单击后应隐藏控件")
+
+        app.tap()
+        XCTAssertTrue(closeButton.waitForExistence(timeout: 10), "再次单击应重新显示控件")
+    }
+
     func testSwipeDownDismissesViewer() {
         let app = launchToDetail()
 
@@ -26,6 +40,12 @@ final class PhotoViewerUITests: XCTestCase {
 
         app.swipeDown()
         XCTAssertTrue(app.buttons["保存到相册"].waitForExistence(timeout: 10), "下滑后应回到详情页")
+    }
+
+    private func waitForDisappearance(of element: XCUIElement, message: String) {
+        let predicate = NSPredicate(format: "exists == false")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed, message)
     }
 
     private func launchToDetail() -> XCUIApplication {
