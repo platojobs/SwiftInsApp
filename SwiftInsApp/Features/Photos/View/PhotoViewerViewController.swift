@@ -123,7 +123,13 @@ final class PhotoViewerViewController: UIViewController {
     }
 
     private func setupPageLabel() {
-        pageLabel.font = .systemFont(ofSize: 14, weight: .semibold)
+        pageLabel.font = .appFont(
+            size: 14,
+            weight: .semibold,
+            textStyle: .subheadline,
+            maximumPointSize: 18
+        )
+        pageLabel.adjustsFontForContentSizeCategory = true
         pageLabel.textColor = .white
         pageLabel.textAlignment = .center
         pageLabel.backgroundColor = UIColor.black.withAlphaComponent(0.45)
@@ -171,7 +177,13 @@ final class PhotoViewerViewController: UIViewController {
         actionBar.spacing = 20
         [favoriteButton, saveButton, shareButton].forEach(actionBar.addArrangedSubview)
 
-        feedbackLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        feedbackLabel.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        feedbackLabel.adjustsFontForContentSizeCategory = true
         feedbackLabel.textColor = .white
         feedbackLabel.textAlignment = .center
         feedbackLabel.layer.shadowColor = UIColor.black.cgColor

@@ -42,6 +42,31 @@ final class PhotoViewerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["保存到相册"].waitForExistence(timeout: 10), "下滑后应回到详情页")
     }
 
+    /// 系统辅助功能大字号下，图库、详情与查看器的关键控件仍应可见可点。
+    func testCoreFlowAtAccessibilityTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXL"
+        ]
+        app.launch()
+
+        let firstPhoto = app.collectionViews.cells.element(boundBy: 0)
+        XCTAssertTrue(firstPhoto.waitForExistence(timeout: 60), "大字号下图库应正常加载")
+        firstPhoto.tap()
+
+        let fullScreenButton = app.buttons["全屏查看"]
+        XCTAssertTrue(fullScreenButton.waitForExistence(timeout: 15), "大字号下详情页应可进入全屏查看")
+        XCTAssertTrue(fullScreenButton.isHittable, "大字号下全屏按钮应可点击")
+
+        fullScreenButton.tap()
+        let closeButton = app.buttons["关闭"]
+        XCTAssertTrue(closeButton.waitForExistence(timeout: 15), "大字号下查看器应正常打开")
+        closeButton.tap()
+
+        XCTAssertTrue(app.buttons["保存到相册"].waitForExistence(timeout: 10), "大字号下应能返回详情页")
+    }
+
     private func waitForDisappearance(of element: XCUIElement, message: String) {
         let predicate = NSPredicate(format: "exists == false")
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)

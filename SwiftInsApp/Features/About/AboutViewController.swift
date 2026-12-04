@@ -101,13 +101,24 @@ final class AboutViewController: BaseViewController {
 
         let nameLabel = UILabel()
         nameLabel.text = "SwiftIns"
-        nameLabel.font = .systemFont(ofSize: 24, weight: .bold)
+        nameLabel.font = .appFont(
+            size: 24,
+            weight: .bold,
+            textStyle: .title2,
+            maximumPointSize: 32
+        )
+        nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textColor = AppTheme.primaryText
         nameLabel.textAlignment = .center
 
         let subtitleLabel = UILabel()
         subtitleLabel.text = localized("about.version", versionText)
-        subtitleLabel.font = .systemFont(ofSize: 13)
+        subtitleLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.textColor = AppTheme.secondaryText
         subtitleLabel.textAlignment = .center
 
@@ -145,7 +156,13 @@ final class AboutViewController: BaseViewController {
 
         let titleLabel = UILabel()
         titleLabel.text = localized("about.storage")
-        titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = AppTheme.primaryText
         cardStack.addArrangedSubview(titleLabel)
         cardStack.setCustomSpacing(14, after: titleLabel)
@@ -157,13 +174,24 @@ final class AboutViewController: BaseViewController {
 
         let keyLabel = UILabel()
         keyLabel.text = localized("about.cacheUsage")
-        keyLabel.font = .systemFont(ofSize: 14)
+        keyLabel.font = .appFont(
+            size: 14,
+            textStyle: .subheadline,
+            maximumPointSize: 20
+        )
+        keyLabel.adjustsFontForContentSizeCategory = true
         keyLabel.textColor = AppTheme.secondaryText
         keyLabel.setContentHuggingPriority(.required, for: .horizontal)
         keyLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         cacheSizeLabel.text = localized("about.cacheCalculating")
-        cacheSizeLabel.font = .systemFont(ofSize: 14, weight: .medium)
+        cacheSizeLabel.font = .appFont(
+            size: 14,
+            weight: .medium,
+            textStyle: .subheadline,
+            maximumPointSize: 20
+        )
+        cacheSizeLabel.adjustsFontForContentSizeCategory = true
         cacheSizeLabel.textColor = AppTheme.primaryText
         cacheSizeLabel.textAlignment = .right
         cacheSizeLabel.accessibilityIdentifier = "cacheSizeLabel"
@@ -179,7 +207,13 @@ final class AboutViewController: BaseViewController {
         }
 
         cacheFeedbackLabel.text = localized("about.clearCache.done")
-        cacheFeedbackLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        cacheFeedbackLabel.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        cacheFeedbackLabel.adjustsFontForContentSizeCategory = true
         cacheFeedbackLabel.textColor = AppTheme.accent
         cacheFeedbackLabel.isHidden = true
         cacheFeedbackLabel.accessibilityIdentifier = "cacheClearedFeedback"
@@ -203,7 +237,12 @@ final class AboutViewController: BaseViewController {
         configuration.cornerStyle = .medium
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .systemFont(ofSize: 15, weight: .semibold)
+            outgoing.font = .appFont(
+                size: 15,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
             return outgoing
         }
         configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
@@ -268,7 +307,13 @@ final class AboutViewController: BaseViewController {
 
         let titleLabel = UILabel()
         titleLabel.text = title
-        titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = AppTheme.primaryText
         cardStack.addArrangedSubview(titleLabel)
         cardStack.setCustomSpacing(14, after: titleLabel)
@@ -281,14 +326,25 @@ final class AboutViewController: BaseViewController {
 
             let keyLabel = UILabel()
             keyLabel.text = key
-            keyLabel.font = .systemFont(ofSize: 14)
+            keyLabel.font = .appFont(
+                size: 14,
+                textStyle: .subheadline,
+                maximumPointSize: 20
+            )
+            keyLabel.adjustsFontForContentSizeCategory = true
             keyLabel.textColor = AppTheme.secondaryText
             keyLabel.setContentHuggingPriority(.required, for: .horizontal)
             keyLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
             let valueLabel = UILabel()
             valueLabel.text = value
-            valueLabel.font = .systemFont(ofSize: 14, weight: .medium)
+            valueLabel.font = .appFont(
+                size: 14,
+                weight: .medium,
+                textStyle: .subheadline,
+                maximumPointSize: 20
+            )
+            valueLabel.adjustsFontForContentSizeCategory = true
             valueLabel.textColor = AppTheme.primaryText
             valueLabel.textAlignment = .right
             valueLabel.numberOfLines = 0
@@ -316,7 +372,12 @@ final class AboutViewController: BaseViewController {
         configuration.cornerStyle = .large
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .systemFont(ofSize: 16, weight: .semibold)
+            outgoing.font = .appFont(
+                size: 16,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
             return outgoing
         }
         configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)

@@ -33,11 +33,23 @@ final class SearchHistoryView: UIView {
         isHidden = true
 
         titleLabel.text = localized("search.history.title")
-        titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        titleLabel.font = .appFont(
+            size: 13,
+            weight: .semibold,
+            textStyle: .footnote,
+            maximumPointSize: 17
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = AppTheme.secondaryText
 
         clearButton.setTitle(localized("search.history.clear"), for: .normal)
-        clearButton.titleLabel?.font = .systemFont(ofSize: 13, weight: .medium)
+        clearButton.titleLabel?.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 17
+        )
+        clearButton.titleLabel?.adjustsFontForContentSizeCategory = true
         clearButton.setTitleColor(AppTheme.accent, for: .normal)
         clearButton.accessibilityIdentifier = "searchHistoryClear"
         clearButton.addAction(
@@ -84,7 +96,12 @@ final class SearchHistoryView: UIView {
     private func makeChip(_ keyword: String) -> UIButton {
         var config = UIButton.Configuration.gray()
         var title = AttributedString(keyword)
-        title.font = .systemFont(ofSize: 14, weight: .medium)
+        title.font = .appFont(
+            size: 14,
+            weight: .medium,
+            textStyle: .callout,
+            maximumPointSize: 17
+        )
         config.attributedTitle = title
         config.image = UIImage(systemName: "clock.arrow.circlepath")
         config.imagePadding = 6

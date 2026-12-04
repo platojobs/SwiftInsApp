@@ -70,13 +70,25 @@ final class FavoritesViewController: BaseViewController {
         selectionBar.addSubview(divider)
 
         selectAllButton.setTitle(localized("common.selectAll"), for: .normal)
-        selectAllButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        selectAllButton.titleLabel?.font = .appFont(
+            size: 15,
+            weight: .semibold,
+            textStyle: .body,
+            maximumPointSize: 20
+        )
+        selectAllButton.titleLabel?.adjustsFontForContentSizeCategory = true
         selectAllButton.setTitleColor(AppTheme.accent, for: .normal)
         selectAllButton.accessibilityIdentifier = "selectAllFavorites"
         selectAllButton.addTarget(self, action: #selector(toggleSelectAll), for: .touchUpInside)
 
         deleteButton.setTitle(localized("common.delete"), for: .normal)
-        deleteButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        deleteButton.titleLabel?.font = .appFont(
+            size: 15,
+            weight: .semibold,
+            textStyle: .body,
+            maximumPointSize: 20
+        )
+        deleteButton.titleLabel?.adjustsFontForContentSizeCategory = true
         deleteButton.setTitleColor(.systemRed, for: .normal)
         deleteButton.setTitleColor(.systemGray3, for: .disabled)
         deleteButton.accessibilityIdentifier = "deleteSelected"

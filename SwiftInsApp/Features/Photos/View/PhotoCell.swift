@@ -136,7 +136,13 @@ final class PhotoCell: UICollectionViewCell {
         dimView.isHidden = true
         contentView.addSubview(dimView)
 
-        authorLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        authorLabel.font = .appFont(
+            size: 12,
+            weight: .medium,
+            textStyle: .caption1,
+            maximumPointSize: 16
+        )
+        authorLabel.adjustsFontForContentSizeCategory = true
         authorLabel.textColor = .white
         authorLabel.numberOfLines = 1
         overlayView.addSubview(authorLabel)

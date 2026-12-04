@@ -126,7 +126,12 @@ final class PhotoDetailViewController: BaseViewController {
         authorConfiguration.titleAlignment = .leading
         authorConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .systemFont(ofSize: 20, weight: .semibold)
+            outgoing.font = .appFont(
+                size: 20,
+                weight: .semibold,
+                textStyle: .title3,
+                maximumPointSize: 26
+            )
             return outgoing
         }
         authorButton.configuration = authorConfiguration
@@ -134,12 +139,22 @@ final class PhotoDetailViewController: BaseViewController {
         authorButton.accessibilityIdentifier = "authorLink"
         authorButton.addTarget(self, action: #selector(openAuthorPhotos), for: .touchUpInside)
 
-        metaLabel.font = .systemFont(ofSize: 14)
+        metaLabel.font = .appFont(
+            size: 14,
+            textStyle: .subheadline,
+            maximumPointSize: 20
+        )
+        metaLabel.adjustsFontForContentSizeCategory = true
         metaLabel.textColor = AppTheme.secondaryText
         metaLabel.numberOfLines = 0
         metaLabel.accessibilityIdentifier = "detail.meta"
 
-        statusLabel.font = .systemFont(ofSize: 13)
+        statusLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        statusLabel.adjustsFontForContentSizeCategory = true
         statusLabel.textColor = .systemOrange
         statusLabel.numberOfLines = 0
         statusLabel.isHidden = true
@@ -182,7 +197,12 @@ final class PhotoDetailViewController: BaseViewController {
         saveConfiguration.cornerStyle = .large
         saveConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .systemFont(ofSize: 16, weight: .semibold)
+            outgoing.font = .appFont(
+                size: 16,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
             return outgoing
         }
         saveConfiguration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)
@@ -198,7 +218,12 @@ final class PhotoDetailViewController: BaseViewController {
         openConfiguration.cornerStyle = .large
         openConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .systemFont(ofSize: 16, weight: .semibold)
+            outgoing.font = .appFont(
+                size: 16,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
             return outgoing
         }
         openConfiguration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)
@@ -210,7 +235,13 @@ final class PhotoDetailViewController: BaseViewController {
         actionStack.distribution = .fillEqually
         actionStack.spacing = 12
 
-        feedbackLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        feedbackLabel.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        feedbackLabel.adjustsFontForContentSizeCategory = true
         feedbackLabel.textColor = .systemGreen
         feedbackLabel.textAlignment = .center
         feedbackLabel.numberOfLines = 0

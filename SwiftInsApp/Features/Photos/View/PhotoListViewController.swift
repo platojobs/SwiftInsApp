@@ -63,7 +63,12 @@ final class PhotoListViewController: BaseViewController {
         retryConfiguration.baseForegroundColor = AppTheme.accent
         retryConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .systemFont(ofSize: 13, weight: .medium)
+            outgoing.font = .appFont(
+                size: 13,
+                weight: .medium,
+                textStyle: .footnote,
+                maximumPointSize: 18
+            )
             return outgoing
         }
         footerRetryButton.configuration = retryConfiguration

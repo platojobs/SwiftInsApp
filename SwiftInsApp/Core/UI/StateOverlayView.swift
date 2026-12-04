@@ -69,17 +69,34 @@ final class StateOverlayView: UIView {
         iconView.contentMode = .scaleAspectFit
         iconView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 40, weight: .regular)
 
-        titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
+        titleLabel.font = .appFont(
+            size: 17,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 24
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = AppTheme.primaryText
         titleLabel.textAlignment = .center
         titleLabel.numberOfLines = 0
 
-        messageLabel.font = .systemFont(ofSize: 14)
+        messageLabel.font = .appFont(
+            size: 14,
+            textStyle: .subheadline,
+            maximumPointSize: 20
+        )
+        messageLabel.adjustsFontForContentSizeCategory = true
         messageLabel.textColor = AppTheme.secondaryText
         messageLabel.textAlignment = .center
         messageLabel.numberOfLines = 0
 
-        actionButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        actionButton.titleLabel?.font = .appFont(
+            size: 15,
+            weight: .semibold,
+            textStyle: .body,
+            maximumPointSize: 20
+        )
+        actionButton.titleLabel?.adjustsFontForContentSizeCategory = true
         actionButton.setTitleColor(AppTheme.accent, for: .normal)
         actionButton.addTarget(self, action: #selector(handleAction), for: .touchUpInside)
         actionButton.isHidden = true
