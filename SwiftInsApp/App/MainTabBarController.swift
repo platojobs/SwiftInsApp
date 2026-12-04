@@ -19,7 +19,13 @@ final class MainTabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         configureAppearance()
-        viewControllers = [makePhotosTab(), makeSearchTab(), makeFavoritesTab(), makeAboutTab()]
+        viewControllers = [
+            makePhotosTab(),
+            makeSearchTab(),
+            makeFavoritesTab(),
+            makeHistoryTab(),
+            makeAboutTab()
+        ]
         selectedIndex = 0
         bindFavoritesBadge()
     }
@@ -61,6 +67,19 @@ final class MainTabBarController: UITabBarController {
             selectedImage: UIImage(systemName: "heart.fill")
         )
         favoritesNavigationController = navigationController
+        return navigationController
+    }
+
+    private func makeHistoryTab() -> UIViewController {
+        let navigationController = UINavigationController(
+            rootViewController: BrowsingHistoryViewController()
+        )
+        navigationController.navigationBar.prefersLargeTitles = true
+        navigationController.tabBarItem = UITabBarItem(
+            title: localized("tab.history"),
+            image: UIImage(systemName: "clock"),
+            selectedImage: UIImage(systemName: "clock.fill")
+        )
         return navigationController
     }
 

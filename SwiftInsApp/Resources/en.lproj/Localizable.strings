@@ -19,6 +19,7 @@
 "tab.gallery" = "Gallery";
 "tab.search" = "Search";
 "tab.favorites" = "Favorites";
+"tab.history" = "History";
 "tab.about" = "About";
 
 /* Gallery */
@@ -38,6 +39,15 @@
 "favorites.empty.title" = "No Favorites Yet";
 "favorites.empty.message" = "Tap the heart on a photo in Gallery to save it here";
 "favorites.deleteCount" = "Delete (%ld)";
+
+/* Browsing History */
+"history.empty.title" = "No Browsing History";
+"history.empty.message" = "Photos you open will show up here";
+"history.clear" = "Clear";
+"history.clear.confirmTitle" = "Clear Browsing History";
+"history.clear.confirmMessage" = "All browsing history will be removed. Your favorites stay intact.";
+"history.clear.confirm" = "Clear";
+"history.remove" = "Remove from History";
 
 /* Photo Details */
 "detail.title" = "Photo Details";

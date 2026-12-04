@@ -11,7 +11,7 @@ final class CacheManagementUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let aboutTab = app.tabBars.buttons.element(boundBy: 3)
+        let aboutTab = app.tabBars.buttons.element(boundBy: 4)
         XCTAssertTrue(aboutTab.waitForExistence(timeout: 15), "应存在关于标签页")
         aboutTab.tap()
 

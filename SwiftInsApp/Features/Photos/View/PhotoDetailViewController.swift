@@ -9,6 +9,7 @@ final class PhotoDetailViewController: BaseViewController {
     private let viewModel: PhotoDetailViewModel
     private let favoritesStore: any FavoritesStoring
     private let exportService: any PhotoExporting
+    private let historyStore: any BrowsingHistoryStoring
     private let contextPhotos: [Photo]
     private var cancellables = Set<AnyCancellable>()
     private var isExporting = false
@@ -41,11 +42,13 @@ final class PhotoDetailViewController: BaseViewController {
         photo: Photo,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
         exportService: any PhotoExporting = PhotoExportService(),
+        historyStore: any BrowsingHistoryStoring = BrowsingHistoryStore.shared,
         contextPhotos: [Photo] = []
     ) {
         self.viewModel = PhotoDetailViewModel(photo: photo)
         self.favoritesStore = favoritesStore
         self.exportService = exportService
+        self.historyStore = historyStore
         self.contextPhotos = contextPhotos
         super.init(nibName: nil, bundle: nil)
     }
@@ -62,6 +65,7 @@ final class PhotoDetailViewController: BaseViewController {
         bindViewModel()
         bindFavorites()
         render(viewModel.photo)
+        historyStore.record(viewModel.photo)
 
         Task { [weak self] in
             await self?.viewModel.load()

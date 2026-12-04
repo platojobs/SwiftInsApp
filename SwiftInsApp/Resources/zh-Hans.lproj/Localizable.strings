@@ -19,6 +19,7 @@
 "tab.gallery" = "图库";
 "tab.search" = "搜索";
 "tab.favorites" = "收藏";
+"tab.history" = "历史";
 "tab.about" = "关于";
 
 /* 图库 */
@@ -38,6 +39,15 @@
 "favorites.empty.title" = "还没有收藏";
 "favorites.empty.message" = "在图库里点按图片右上角的心形，收藏的图片会出现在这里";
 "favorites.deleteCount" = "删除(%ld)";
+
+/* 浏览历史 */
+"history.empty.title" = "还没有浏览记录";
+"history.empty.message" = "打开图片详情后，浏览过的图片会出现在这里";
+"history.clear" = "清空";
+"history.clear.confirmTitle" = "清空浏览历史";
+"history.clear.confirmMessage" = "将删除全部浏览记录，不影响已收藏的图片。";
+"history.clear.confirm" = "清空";
+"history.remove" = "从历史中移除";
 
 /* 图片详情 */
 "detail.title" = "图片详情";
