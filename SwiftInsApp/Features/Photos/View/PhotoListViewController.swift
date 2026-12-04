@@ -136,13 +136,16 @@ final class PhotoListViewController: BaseViewController {
                 } else {
                     self.footerSpinner.stopAnimating()
                 }
+                self.updateFooterInset()
             }
             .store(in: &cancellables)
 
         viewModel.$loadMoreErrorMessage
             .receive(on: RunLoop.main)
             .sink { [weak self] message in
-                self?.footerRetryButton.isHidden = message == nil
+                guard let self else { return }
+                self.footerRetryButton.isHidden = message == nil
+                self.updateFooterInset()
             }
             .store(in: &cancellables)
 
@@ -153,6 +156,14 @@ final class PhotoListViewController: BaseViewController {
                 self?.presentRefreshError(message)
             }
             .store(in: &cancellables)
+    }
+
+    /// 底部出现加载指示或重试按钮时预留空间，避免盖住最后一行卡片并拦截点击。
+    private func updateFooterInset() {
+        let hasFooter = viewModel.isLoadingMore || viewModel.loadMoreErrorMessage != nil
+        let bottom: CGFloat = hasFooter ? 56 : 0
+        guard collectionView.contentInset.bottom != bottom else { return }
+        collectionView.contentInset.bottom = bottom
     }
 
     private func presentRefreshError(_ message: String) {
