@@ -6,12 +6,13 @@ import UIKit
 
 final class PhotoDetailViewController: BaseViewController {
 
-    private let viewModel: PhotoDetailViewModel
+    private var viewModel: PhotoDetailViewModel
     private let favoritesStore: any FavoritesStoring
     private let exportService: any PhotoExporting
     private let historyStore: any BrowsingHistoryStoring
     private let contextPhotos: [Photo]
     private var cancellables = Set<AnyCancellable>()
+    private var viewModelCancellables = Set<AnyCancellable>()
     private var isExporting = false
 
     private let imageView = UIImageView()
@@ -62,6 +63,7 @@ final class PhotoDetailViewController: BaseViewController {
         title = localized("detail.title")
         setupNavigationItems()
         setupViews()
+        setupSwipeGestures()
         bindViewModel()
         bindFavorites()
         render(viewModel.photo)
@@ -134,6 +136,7 @@ final class PhotoDetailViewController: BaseViewController {
         metaLabel.font = .systemFont(ofSize: 14)
         metaLabel.textColor = AppTheme.secondaryText
         metaLabel.numberOfLines = 0
+        metaLabel.accessibilityIdentifier = "detail.meta"
 
         statusLabel.font = .systemFont(ofSize: 13)
         statusLabel.textColor = .systemOrange
@@ -250,13 +253,49 @@ final class PhotoDetailViewController: BaseViewController {
         }
     }
 
+    private func setupSwipeGestures() {
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(handleHorizontalPan(_:)))
+        pan.delegate = self
+        pan.cancelsTouchesInView = false
+        view.addGestureRecognizer(pan)
+    }
+
+    @objc private func handleHorizontalPan(_ gesture: UIPanGestureRecognizer) {
+        guard gesture.state == .ended else { return }
+        let translation = gesture.translation(in: view)
+        guard abs(translation.x) > 60, abs(translation.x) > abs(translation.y) else { return }
+        showAdjacentPhoto(offset: translation.x < 0 ? 1 : -1)
+    }
+
+    /// 在当前位置切换到同一来源列表中的上一张 / 下一张，返回时仍直接回到列表。
+    private func showAdjacentPhoto(offset: Int) {
+        guard
+            !contextPhotos.isEmpty,
+            let currentIndex = contextPhotos.firstIndex(where: { $0.id == viewModel.photo.id }),
+            contextPhotos.indices.contains(currentIndex + offset)
+        else { return }
+
+        let photo = contextPhotos[currentIndex + offset]
+        viewModel = PhotoDetailViewModel(photo: photo)
+        bindViewModel()
+        render(photo)
+        updateFavoriteAppearance()
+        historyStore.record(photo)
+
+        Task { [weak self] in
+            await self?.viewModel.load()
+        }
+    }
+
     private func bindViewModel() {
+        viewModelCancellables.removeAll()
+
         viewModel.$photo
             .receive(on: RunLoop.main)
             .sink { [weak self] photo in
                 self?.render(photo)
             }
-            .store(in: &cancellables)
+            .store(in: &viewModelCancellables)
 
         viewModel.$errorMessage
             .receive(on: RunLoop.main)
@@ -264,7 +303,7 @@ final class PhotoDetailViewController: BaseViewController {
                 self?.statusLabel.text = message
                 self?.statusLabel.isHidden = message == nil
             }
-            .store(in: &cancellables)
+            .store(in: &viewModelCancellables)
     }
 
     private func render(_ photo: Photo) {
@@ -394,5 +433,16 @@ final class PhotoDetailViewController: BaseViewController {
 
         alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
         present(alert, animated: true)
+    }
+}
+
+extension PhotoDetailViewController: UIGestureRecognizerDelegate {
+
+    /// 允许与导航控制器自身的边缘手势同时识别，右滑切换图片不会被系统返回手势吞掉。
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        true
     }
 }
