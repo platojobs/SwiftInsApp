@@ -6,7 +6,7 @@
 
 ## 功能
 
-- **图库**：通过 Moya 请求 [picsum.photos](https://picsum.photos) 公开接口，双列网格展示；支持下拉刷新、滚动分页（每页 20 张）、Kingfisher 图片加载与缓存。
+- **图库**：通过 Moya 请求 [picsum.photos](https://picsum.photos) 公开接口，双列网格展示；支持下拉刷新、滚动分页（每页 20 张）、Kingfisher 图片加载与缓存；加载更多失败时保留已有内容并提供底部重试，刷新失败时保留当前列表并提示。
 - **搜索**：进入搜索页后在后台拉取 Picsum 全量图片目录（约 1000 张），按作者名或 Picsum ID 检索；输入防抖 250ms，结果复用图库网格，可直接收藏与进入详情。
 - **收藏**：列表卡片右上角与详情页均可收藏 / 取消收藏，收藏页集中查看、长按可移除，数据写入本地 JSON 文件，重启后保留，无需登录与后端。
 - **浏览历史**：自动记录打开过的图片详情与全屏查看器中翻页查看的图片，按最近查看排序；历史页可再次进入详情、长按移除单条或一键清空，记录同样持久化在本地。
@@ -86,6 +86,15 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 ```
 
 SPM 依赖会在首次构建时自动解析；`SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` 已提交以固定版本。
+
+运行单元测试（覆盖图库分页失败重试、刷新失败保留内容等 ViewModel 逻辑）：
+
+```bash
+xcodebuild test -project SwiftInsApp.xcodeproj \
+  -scheme SwiftInsApp \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  -only-testing:SwiftInsAppTests
+```
 
 运行 UI 测试（真实启动 App，覆盖搜索、收藏、浏览历史、保存到相册、详情滑动、全屏查看、翻页与查看器操作等链路）：
 
