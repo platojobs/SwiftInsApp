@@ -10,6 +10,7 @@ final class PhotoViewerViewController: UIViewController {
     private var currentIndex: Int
     private let favoritesStore: any FavoritesStoring
     private let exportService: any PhotoExporting
+    private let historyStore: any BrowsingHistoryStoring
     private var cancellables = Set<AnyCancellable>()
     private var isExporting = false
     private let pageController = UIPageViewController(
@@ -31,12 +32,14 @@ final class PhotoViewerViewController: UIViewController {
         photos: [Photo],
         initialIndex: Int,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
-        exportService: any PhotoExporting = PhotoExportService()
+        exportService: any PhotoExporting = PhotoExportService(),
+        historyStore: any BrowsingHistoryStoring = BrowsingHistoryStore.shared
     ) {
         self.photos = photos
         self.currentIndex = min(max(initialIndex, 0), max(photos.count - 1, 0))
         self.favoritesStore = favoritesStore
         self.exportService = exportService
+        self.historyStore = historyStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -65,6 +68,12 @@ final class PhotoViewerViewController: UIViewController {
         bindFavorites()
         updatePageLabel()
         updateFavoriteAppearance()
+        recordCurrentPhoto()
+    }
+
+    private func recordCurrentPhoto() {
+        guard let photo = currentPhoto else { return }
+        historyStore.record(photo)
     }
 
     private func setupPages() {
@@ -414,6 +423,7 @@ extension PhotoViewerViewController: UIPageViewControllerDelegate {
         currentIndex = index
         updatePageLabel()
         updateFavoriteAppearance()
+        recordCurrentPhoto()
     }
 }
 

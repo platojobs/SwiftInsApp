@@ -336,7 +336,8 @@ final class PhotoDetailViewController: BaseViewController {
             photos: photos,
             initialIndex: index,
             favoritesStore: favoritesStore,
-            exportService: exportService
+            exportService: exportService,
+            historyStore: historyStore
         )
         viewer.modalPresentationStyle = .fullScreen
         viewer.modalTransitionStyle = .crossDissolve
