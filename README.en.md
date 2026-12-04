@@ -10,7 +10,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 - **Search**: builds the full Picsum catalog (about 1,000 photos) in the background and filters it by author name or Picsum ID. Input is debounced by 250 ms, and results reuse the gallery grid, favorites, and detail flow.
 - **Favorites**: save or remove photos from the grid card and the detail screen, browse them in a dedicated tab with long-press removal. Entries persist as a local JSON file across launches, with no account or backend required.
 - **Browsing history**: photos you open are recorded locally, newest first. The History tab lets you reopen a photo, remove a single entry, or clear everything, and the list survives relaunches.
-- **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari. Tap the preview for a full-screen viewer that swipes between photos from the same list (with a page indicator), supports pinch / double-tap zoom, and dismisses with a downward swipe. Its bottom bar can favorite, save, or share the current photo.
+- **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari. Swipe left or right on the detail screen to move through photos from the same list; tap the preview for a full-screen viewer that also pages between them (with a page indicator), supports pinch / double-tap zoom, and dismisses with a downward swipe. Its bottom bar can favorite, save, or share the current photo.
 - **Export**: save the original to the system photo library from the detail screen or the full-screen viewer (the first save asks for add-only photo access and links to Settings if denied), or share it through the system share sheet. The save flow shows progress and a result confirmation.
 - **State handling**: loading, empty, and failure states with retry.
 - **About**: app version, architecture notes, dependency list, and repository link.
@@ -87,7 +87,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI tests (launch the app and exercise search, favorites, browsing history, save-to-library, the full-screen viewer, paging, and its actions):
+Run the UI tests (launch the app and exercise search, favorites, browsing history, save-to-library, detail swiping, the full-screen viewer, paging, and its actions):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
