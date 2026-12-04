@@ -36,6 +36,7 @@
 		6D049FC45820E6C9C842A925 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 861CA5F1D3A688861083C8D7 /* AppDelegate.swift */; };
 		7665C65234396A5067481C88 /* SearchHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E08014A7CDF6201181BDB3E /* SearchHistoryStore.swift */; };
 		78D72BA7B76C512BE9412DFA /* NetworkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 347E298BEBC280D2862A40C9 /* NetworkClient.swift */; };
+		8723C1EDF24C3412D93D267F /* PhotoListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A43D20259E6C9A2CD7E4ADA8 /* PhotoListViewModelTests.swift */; };
 		88B3243DB9DD60E9B1AACA41 /* PhotoDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE29D88F2CC677E96D9678D9 /* PhotoDetailViewController.swift */; };
 		89A1F35AD4E55C41514AE975 /* PhotoViewerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C2CD00249878144559E61F /* PhotoViewerViewController.swift */; };
 		938466CC46A82CA4C11B8383 /* PhotoSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 119318620C3C718E8F8C4958 /* PhotoSearchViewModel.swift */; };
@@ -59,6 +60,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		0AAB8F52D8F818EE2D17A11C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BFD5DF64D90C1020C6E6EF4C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5CAFBF65F070D18868F48342;
+			remoteInfo = SwiftInsApp;
+		};
 		B08C8EC4852DDF472A81F90B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = BFD5DF64D90C1020C6E6EF4C /* Project object */;
@@ -97,11 +105,13 @@
 		8485276B180D88A1084313B4 /* PhotoAuthorUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAuthorUITests.swift; sourceTree = "<group>"; };
 		861CA5F1D3A688861083C8D7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8911094463C3B2BF242EADDD /* Photo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photo.swift; sourceTree = "<group>"; };
+		8EE45F329607EA157836000F /* SwiftInsAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwiftInsAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9931086973E375364245ED53 /* PhotoViewerPagingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewerPagingUITests.swift; sourceTree = "<group>"; };
 		9B49ED3C75FAD1B15BFFB15E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9BD605EEFD3CC0E4E482CD74 /* AboutViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutViewController.swift; sourceTree = "<group>"; };
 		9E811DC1B1CB31F60B2EF2F7 /* PhotoExportUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoExportUITests.swift; sourceTree = "<group>"; };
 		A259E8D95BDB1C582B89D021 /* PhotoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoService.swift; sourceTree = "<group>"; };
+		A43D20259E6C9A2CD7E4ADA8 /* PhotoListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoListViewModelTests.swift; sourceTree = "<group>"; };
 		A73B533F4CE1D9A311465E51 /* PhotoAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAPI.swift; sourceTree = "<group>"; };
 		A95A4D47117833975E9C1E29 /* SwiftInsAppUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwiftInsAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AC57D00D40A87CC3931E022B /* PhotoListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoListViewModel.swift; sourceTree = "<group>"; };
@@ -166,6 +176,7 @@
 			isa = PBXGroup;
 			children = (
 				5E383BC2135D0619CBC4242D /* SwiftInsApp.app */,
+				8EE45F329607EA157836000F /* SwiftInsAppTests.xctest */,
 				A95A4D47117833975E9C1E29 /* SwiftInsAppUITests.xctest */,
 			);
 			name = Products;
@@ -265,6 +276,14 @@
 				2F6C4B81D0C2AFD0B6EDDB9A /* ViewModel */,
 			);
 			path = Photos;
+			sourceTree = "<group>";
+		};
+		5BF6BE306C3D544BA40EEA46 /* SwiftInsAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				A43D20259E6C9A2CD7E4ADA8 /* PhotoListViewModelTests.swift */,
+			);
+			path = SwiftInsAppTests;
 			sourceTree = "<group>";
 		};
 		6551FBEDD725930945A12E04 /* Theme */ = {
@@ -374,6 +393,7 @@
 			isa = PBXGroup;
 			children = (
 				0A0D2137428D9D2C23473E06 /* SwiftInsApp */,
+				5BF6BE306C3D544BA40EEA46 /* SwiftInsAppTests */,
 				46384C53AE4C793FB7AE3685 /* SwiftInsAppUITests */,
 				1FD2E987D9292271308AD151 /* Products */,
 			);
@@ -440,6 +460,24 @@
 			productReference = A95A4D47117833975E9C1E29 /* SwiftInsAppUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		F1EB3E3C8E10370134DE95A4 /* SwiftInsAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F2551768F0B76674B16362BF /* Build configuration list for PBXNativeTarget "SwiftInsAppTests" */;
+			buildPhases = (
+				468B5AF8396A8A228A7CF814 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				27CC00487E32AE995EA4CD94 /* PBXTargetDependency */,
+			);
+			name = SwiftInsAppTests;
+			packageProductDependencies = (
+			);
+			productName = SwiftInsAppTests;
+			productReference = 8EE45F329607EA157836000F /* SwiftInsAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -475,6 +513,7 @@
 			projectRoot = "";
 			targets = (
 				5CAFBF65F070D18868F48342 /* SwiftInsApp */,
+				F1EB3E3C8E10370134DE95A4 /* SwiftInsAppTests */,
 				5D1407694D9E43913176AEB5 /* SwiftInsAppUITests */,
 			);
 		};
@@ -533,6 +572,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		468B5AF8396A8A228A7CF814 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8723C1EDF24C3412D93D267F /* PhotoListViewModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BE0C16408C2530272251CEB4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -554,6 +601,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		27CC00487E32AE995EA4CD94 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5CAFBF65F070D18868F48342 /* SwiftInsApp */;
+			targetProxy = 0AAB8F52D8F818EE2D17A11C /* PBXContainerItemProxy */;
+		};
 		95259B7DD6EF1AB1ECFB5296 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 5CAFBF65F070D18868F48342 /* SwiftInsApp */;
@@ -600,6 +652,24 @@
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		34ECBF558C307B03D0E37285 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.platojobs.SwiftInsAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwiftInsApp.app/SwiftInsApp";
 			};
 			name = Release;
 		};
@@ -679,6 +749,24 @@
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
+		};
+		83CE192BE8E878D842B08E2C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.platojobs.SwiftInsAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwiftInsApp.app/SwiftInsApp";
+			};
+			name = Debug;
 		};
 		DA590F9C5D1171505584FE00 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -810,6 +898,15 @@
 			buildConfigurations = (
 				6C8706C5AE9CDA358994CCF3 /* Debug */,
 				DA590F9C5D1171505584FE00 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F2551768F0B76674B16362BF /* Build configuration list for PBXNativeTarget "SwiftInsAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				83CE192BE8E878D842B08E2C /* Debug */,
+				34ECBF558C307B03D0E37285 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

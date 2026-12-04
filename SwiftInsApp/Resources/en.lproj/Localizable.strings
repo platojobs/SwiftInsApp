@@ -25,6 +25,8 @@
 /* Gallery */
 "photos.empty.title" = "No Photos";
 "photos.empty.message" = "Pull down to reload";
+"photos.refreshFailed.title" = "Refresh Failed";
+"photos.loadMore.retry" = "Failed to load more. Tap to retry";
 
 /* Search */
 "search.placeholder" = "Search by author or Picsum ID";

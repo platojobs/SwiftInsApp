@@ -25,6 +25,8 @@
 /* 图库 */
 "photos.empty.title" = "暂无图片";
 "photos.empty.message" = "下拉可以重新加载";
+"photos.refreshFailed.title" = "刷新失败";
+"photos.loadMore.retry" = "加载失败，点击重试";
 
 /* 搜索 */
 "search.placeholder" = "搜索作者或 Picsum ID";

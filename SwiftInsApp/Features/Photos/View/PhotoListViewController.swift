@@ -15,6 +15,7 @@ final class PhotoListViewController: BaseViewController {
     private let refreshControl = UIRefreshControl()
     private let overlayView = StateOverlayView()
     private let footerSpinner = UIActivityIndicatorView(style: .medium)
+    private let footerRetryButton = UIButton(type: .system)
 
     init(
         viewModel: PhotoListViewModel? = nil,
@@ -57,6 +58,19 @@ final class PhotoListViewController: BaseViewController {
         footerSpinner.hidesWhenStopped = true
         footerSpinner.color = AppTheme.secondaryText
 
+        var retryConfiguration = UIButton.Configuration.plain()
+        retryConfiguration.title = localized("photos.loadMore.retry")
+        retryConfiguration.baseForegroundColor = AppTheme.accent
+        retryConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .systemFont(ofSize: 13, weight: .medium)
+            return outgoing
+        }
+        footerRetryButton.configuration = retryConfiguration
+        footerRetryButton.accessibilityIdentifier = "photos.loadMore.retry"
+        footerRetryButton.isHidden = true
+        footerRetryButton.addTarget(self, action: #selector(handleRetryLoadMore), for: .touchUpInside)
+
         overlayView.onRetry = { [weak self] in
             self?.viewModel.reload()
         }
@@ -64,6 +78,7 @@ final class PhotoListViewController: BaseViewController {
         view.addSubview(collectionView)
         view.addSubview(overlayView)
         view.addSubview(footerSpinner)
+        view.addSubview(footerRetryButton)
 
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -74,6 +89,11 @@ final class PhotoListViewController: BaseViewController {
         }
 
         footerSpinner.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).offset(-8)
+        }
+
+        footerRetryButton.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).offset(-8)
         }
@@ -113,6 +133,34 @@ final class PhotoListViewController: BaseViewController {
                 }
             }
             .store(in: &cancellables)
+
+        viewModel.$loadMoreErrorMessage
+            .receive(on: RunLoop.main)
+            .sink { [weak self] message in
+                self?.footerRetryButton.isHidden = message == nil
+            }
+            .store(in: &cancellables)
+
+        viewModel.$refreshErrorMessage
+            .receive(on: RunLoop.main)
+            .compactMap { $0 }
+            .sink { [weak self] message in
+                self?.presentRefreshError(message)
+            }
+            .store(in: &cancellables)
+    }
+
+    private func presentRefreshError(_ message: String) {
+        guard presentedViewController == nil else { return }
+        viewModel.clearRefreshError()
+
+        let alert = UIAlertController(
+            title: localized("photos.refreshFailed.title"),
+            message: message,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
+        present(alert, animated: true)
     }
 
     private func render(_ state: PhotoListViewModel.ViewState) {
@@ -159,6 +207,10 @@ final class PhotoListViewController: BaseViewController {
         Task { [weak self] in
             await self?.viewModel.refresh()
         }
+    }
+
+    @objc private func handleRetryLoadMore() {
+        viewModel.retryLoadMore()
     }
 }
 

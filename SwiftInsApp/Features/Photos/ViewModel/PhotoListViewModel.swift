@@ -16,6 +16,10 @@ final class PhotoListViewModel {
     @Published private(set) var state: ViewState = .idle
     @Published private(set) var isRefreshing = false
     @Published private(set) var isLoadingMore = false
+    /// 下拉刷新失败时的提示；已有内容会保留，仅提示本次刷新未成功。
+    @Published private(set) var refreshErrorMessage: String?
+    /// 加载更多失败时的提示；列表保留已有内容并展示底部重试入口。
+    @Published private(set) var loadMoreErrorMessage: String?
 
     private let service: any PhotoServiceProtocol
     private let pageSize: Int
@@ -54,12 +58,37 @@ final class PhotoListViewModel {
         requestTask?.cancel()
         nextPage = 1
         hasMore = true
+        refreshErrorMessage = nil
+        loadMoreErrorMessage = nil
         await fetchFirstPage()
         isRefreshing = false
     }
 
+    func clearRefreshError() {
+        refreshErrorMessage = nil
+    }
+
     func loadMoreIfNeeded(at index: Int) {
-        guard hasMore, !isLoadingMore, case .loaded = state, index >= photos.count - 4 else { return }
+        guard
+            hasMore,
+            !isLoadingMore,
+            loadMoreErrorMessage == nil,
+            case .loaded = state,
+            index >= photos.count - 4
+        else { return }
+        isLoadingMore = true
+        requestTask?.cancel()
+        requestTask = Task { [weak self] in
+            guard let self else { return }
+            await self.fetchNextPage()
+            self.isLoadingMore = false
+        }
+    }
+
+    /// 底部重试入口：加载更多失败后由用户主动触发，避免失败后自动反复请求。
+    func retryLoadMore() {
+        guard hasMore, !isLoadingMore, loadMoreErrorMessage != nil, case .loaded = state else { return }
+        loadMoreErrorMessage = nil
         isLoadingMore = true
         requestTask?.cancel()
         requestTask = Task { [weak self] in
@@ -77,9 +106,15 @@ final class PhotoListViewModel {
             nextPage = 2
             hasMore = items.count == pageSize
             state = items.isEmpty ? .empty : .loaded
+            refreshErrorMessage = nil
         } catch {
             guard !Task.isCancelled else { return }
-            state = .failed(errorMessage(for: error))
+            if photos.isEmpty {
+                state = .failed(errorMessage(for: error))
+            } else {
+                // 刷新失败时保留已有内容，仅提示本次刷新未成功。
+                refreshErrorMessage = errorMessage(for: error)
+            }
         }
     }
 
@@ -90,8 +125,10 @@ final class PhotoListViewModel {
             photos.append(contentsOf: items)
             nextPage += 1
             hasMore = items.count == pageSize
+            loadMoreErrorMessage = nil
         } catch {
-            // 加载更多失败时保留已有内容，下次滚动到列表底部会自动重试。
+            guard !Task.isCancelled else { return }
+            loadMoreErrorMessage = errorMessage(for: error)
         }
     }
 
