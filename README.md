@@ -9,6 +9,7 @@
 - **图库**：通过 Moya 请求 [picsum.photos](https://picsum.photos) 公开接口，双列网格展示；支持下拉刷新、滚动分页（每页 20 张）、Kingfisher 图片加载与缓存。
 - **搜索**：进入搜索页后在后台拉取 Picsum 全量图片目录（约 1000 张），按作者名或 Picsum ID 检索；输入防抖 250ms，结果复用图库网格，可直接收藏与进入详情。
 - **收藏**：列表卡片右上角与详情页均可收藏 / 取消收藏，收藏页集中查看、长按可移除，数据写入本地 JSON 文件，重启后保留，无需登录与后端。
+- **浏览历史**：自动记录打开过的图片详情，按最近查看排序；历史页可再次进入详情、长按移除单条或一键清空，记录同样持久化在本地。
 - **图片详情**：展示大图、作者、原始尺寸与 Picsum ID，可在 Safari 中打开原图；点按大图进入全屏查看，支持左右滑动切换同一列表中的图片（顶部展示页码）、双指 / 双击缩放与下滑关闭，底部操作栏可直接收藏、保存到相册或分享。
 - **导出**：详情页与全屏查看器均可把原图保存到系统相册（首次使用请求「仅添加照片」权限，失败时引导去设置），也可通过系统分享面板分享；保存过程有加载态与结果反馈。
 - **状态处理**：加载中、空数据、请求失败（含重试）三种状态视图。
@@ -52,6 +53,7 @@ SwiftInsApp/
 │   │   └── View/           # 列表、Cell、详情、全屏查看器
 │   ├── Favorites/          # 收藏页
 │   ├── Search/             # 搜索页（ViewModel 负责目录索引与过滤）
+│   ├── History/            # 浏览历史页
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets、Info.plist
 
@@ -85,7 +87,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM 依赖会在首次构建时自动解析；`SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` 已提交以固定版本。
 
-运行 UI 测试（真实启动 App，覆盖搜索、收藏、保存到相册、全屏查看、翻页与查看器操作等链路）：
+运行 UI 测试（真实启动 App，覆盖搜索、收藏、浏览历史、保存到相册、全屏查看、翻页与查看器操作等链路）：
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
