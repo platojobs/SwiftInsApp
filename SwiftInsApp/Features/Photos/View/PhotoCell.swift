@@ -18,6 +18,7 @@ final class PhotoCell: UICollectionViewCell {
     private let favoriteButton = UIButton(type: .system)
     private let dimView = UIView()
     private let selectionBadge = UIImageView()
+    private let retryButton = UIButton(type: .system)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -43,16 +44,32 @@ final class PhotoCell: UICollectionViewCell {
         favoriteButton.isHidden = false
         dimView.isHidden = true
         selectionBadge.isHidden = true
+        retryButton.isHidden = true
     }
 
     func configure(with photo: Photo, isFavorite: Bool) {
         self.photo = photo
         authorLabel.text = photo.author
+        loadThumbnail()
+        applyFavoriteState(isFavorite)
+    }
+
+    private func loadThumbnail() {
+        guard let photo else { return }
+        retryButton.isHidden = true
         imageView.kf.setImage(
             with: photo.thumbnailURL,
             options: [.transition(.fade(0.25)), .cacheOriginalImage]
-        )
-        applyFavoriteState(isFavorite)
+        ) { [weak self] result in
+            guard let self, self.photo?.id == photo.id else { return }
+            if case .failure = result {
+                self.retryButton.isHidden = false
+            }
+        }
+    }
+
+    @objc private func handleRetryTapped() {
+        loadThumbnail()
     }
 
     /// 切换收藏页的选择模式：选择模式下隐藏心形按钮，左上角展示勾选标记。
@@ -137,6 +154,21 @@ final class PhotoCell: UICollectionViewCell {
         selectionBadge.layer.shadowOffset = CGSize(width: 0, height: 1)
         contentView.addSubview(selectionBadge)
 
+        var retryConfiguration = UIButton.Configuration.filled()
+        retryConfiguration.image = UIImage(
+            systemName: "arrow.clockwise",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
+        )
+        retryConfiguration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.45)
+        retryConfiguration.baseForegroundColor = .white
+        retryConfiguration.cornerStyle = .capsule
+        retryButton.configuration = retryConfiguration
+        retryButton.accessibilityIdentifier = "photo.retry"
+        retryButton.accessibilityLabel = localized("photos.imageRetry")
+        retryButton.isHidden = true
+        retryButton.addTarget(self, action: #selector(handleRetryTapped), for: .touchUpInside)
+        contentView.addSubview(retryButton)
+
         imageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -163,6 +195,11 @@ final class PhotoCell: UICollectionViewCell {
         selectionBadge.snp.makeConstraints { make in
             make.top.leading.equalToSuperview().inset(8)
             make.size.equalTo(26)
+        }
+
+        retryButton.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+            make.size.equalTo(40)
         }
     }
 }

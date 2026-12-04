@@ -446,6 +446,7 @@ private final class PhotoViewerPageViewController: UIViewController {
 
     private let scrollView = UIScrollView()
     private let imageView = UIImageView()
+    private let retryButton = UIButton(type: .system)
 
     var isZoomed: Bool { scrollView.zoomScale > 1.01 }
 
@@ -500,6 +501,26 @@ private final class PhotoViewerPageViewController: UIViewController {
         let singleTap = UITapGestureRecognizer(target: self, action: #selector(handleSingleTap))
         singleTap.require(toFail: doubleTap)
         scrollView.addGestureRecognizer(singleTap)
+
+        var retryConfiguration = UIButton.Configuration.filled()
+        retryConfiguration.image = UIImage(
+            systemName: "arrow.clockwise",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        )
+        retryConfiguration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.45)
+        retryConfiguration.baseForegroundColor = .white
+        retryConfiguration.cornerStyle = .capsule
+        retryButton.configuration = retryConfiguration
+        retryButton.accessibilityIdentifier = "viewer.retry"
+        retryButton.accessibilityLabel = localized("photos.imageRetry")
+        retryButton.isHidden = true
+        retryButton.addTarget(self, action: #selector(handleRetry), for: .touchUpInside)
+
+        view.addSubview(retryButton)
+        retryButton.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+            make.size.equalTo(48)
+        }
     }
 
     @objc private func handleSingleTap() {
@@ -507,11 +528,21 @@ private final class PhotoViewerPageViewController: UIViewController {
     }
 
     private func loadImage() {
+        retryButton.isHidden = true
         imageView.kf.indicatorType = .activity
         imageView.kf.setImage(
             with: photo.previewURL,
             options: [.transition(.fade(0.2))]
-        )
+        ) { [weak self] result in
+            guard let self else { return }
+            if case .failure = result {
+                self.retryButton.isHidden = false
+            }
+        }
+    }
+
+    @objc private func handleRetry() {
+        loadImage()
     }
 
     @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {

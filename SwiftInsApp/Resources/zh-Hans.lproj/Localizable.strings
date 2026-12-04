@@ -27,6 +27,7 @@
 "photos.empty.message" = "下拉可以重新加载";
 "photos.refreshFailed.title" = "刷新失败";
 "photos.loadMore.retry" = "加载失败，点击重试";
+"photos.imageRetry" = "重新加载图片";
 
 /* 搜索 */
 "search.placeholder" = "搜索作者或 Picsum ID";

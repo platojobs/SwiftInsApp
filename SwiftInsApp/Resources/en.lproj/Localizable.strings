@@ -27,6 +27,7 @@
 "photos.empty.message" = "Pull down to reload";
 "photos.refreshFailed.title" = "Refresh Failed";
 "photos.loadMore.retry" = "Failed to load more. Tap to retry";
+"photos.imageRetry" = "Reload image";
 
 /* Search */
 "search.placeholder" = "Search by author or Picsum ID";

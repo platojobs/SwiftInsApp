@@ -25,6 +25,7 @@ final class PhotoDetailViewController: BaseViewController {
     private let expandButton = UIButton(type: .custom)
     private let expandBadge = UIView()
     private let expandIcon = UIImageView()
+    private let imageRetryButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
     private lazy var favoriteButton = UIBarButtonItem(
         image: UIImage(systemName: "heart"),
@@ -158,6 +159,20 @@ final class PhotoDetailViewController: BaseViewController {
         expandBadge.addSubview(expandIcon)
         expandButton.addSubview(expandBadge)
 
+        var retryConfiguration = UIButton.Configuration.filled()
+        retryConfiguration.image = UIImage(
+            systemName: "arrow.clockwise",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
+        )
+        retryConfiguration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.45)
+        retryConfiguration.baseForegroundColor = .white
+        retryConfiguration.cornerStyle = .capsule
+        imageRetryButton.configuration = retryConfiguration
+        imageRetryButton.accessibilityIdentifier = "detail.imageRetry"
+        imageRetryButton.accessibilityLabel = localized("photos.imageRetry")
+        imageRetryButton.isHidden = true
+        imageRetryButton.addTarget(self, action: #selector(retryImageLoad), for: .touchUpInside)
+
         var saveConfiguration = UIButton.Configuration.filled()
         saveConfiguration.title = localized("detail.save")
         saveConfiguration.image = UIImage(systemName: "square.and.arrow.down")
@@ -208,6 +223,7 @@ final class PhotoDetailViewController: BaseViewController {
 
         view.addSubview(imageView)
         view.addSubview(expandButton)
+        view.addSubview(imageRetryButton)
         view.addSubview(infoCard)
         view.addSubview(actionStack)
         view.addSubview(feedbackLabel)
@@ -220,6 +236,11 @@ final class PhotoDetailViewController: BaseViewController {
 
         expandButton.snp.makeConstraints { make in
             make.edges.equalTo(imageView)
+        }
+
+        imageRetryButton.snp.makeConstraints { make in
+            make.center.equalTo(imageView)
+            make.size.equalTo(44)
         }
 
         expandBadge.snp.makeConstraints { make in
@@ -309,10 +330,20 @@ final class PhotoDetailViewController: BaseViewController {
     private func render(_ photo: Photo) {
         authorButton.configuration?.title = photo.author
         metaLabel.text = localized("detail.metaFormat", photo.resolutionText, photo.id)
+        imageRetryButton.isHidden = true
         imageView.kf.setImage(
             with: photo.previewURL,
             options: [.transition(.fade(0.25))]
-        )
+        ) { [weak self] result in
+            guard let self, self.viewModel.photo.id == photo.id else { return }
+            if case .failure = result {
+                self.imageRetryButton.isHidden = false
+            }
+        }
+    }
+
+    @objc private func retryImageLoad() {
+        render(viewModel.photo)
     }
 
     @objc private func openOriginal() {
