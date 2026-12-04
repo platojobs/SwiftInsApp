@@ -97,7 +97,7 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
   -only-testing:SwiftInsAppTests
 ```
 
-运行 UI 测试（真实启动 App，覆盖搜索、收藏、浏览历史、保存到相册、详情滑动、全屏查看、翻页与查看器操作等链路）：
+运行 UI 测试（真实启动 App，覆盖搜索、收藏、浏览历史、保存到相册、详情滑动、全屏查看、翻页与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
