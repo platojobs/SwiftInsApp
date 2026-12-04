@@ -20,6 +20,7 @@ final class PhotoDetailViewController: BaseViewController {
     private let authorButton = UIButton(type: .system)
     private let metaLabel = UILabel()
     private let statusLabel = UILabel()
+    private let detailRetryButton = UIButton(type: .system)
     private let saveButton = UIButton(type: .system)
     private let openButton = UIButton(type: .system)
     private let expandButton = UIButton(type: .custom)
@@ -247,7 +248,32 @@ final class PhotoDetailViewController: BaseViewController {
         feedbackLabel.numberOfLines = 0
         feedbackLabel.isHidden = true
 
-        let infoStack = UIStackView(arrangedSubviews: [authorButton, metaLabel, statusLabel])
+        var detailRetryConfiguration = UIButton.Configuration.plain()
+        detailRetryConfiguration.title = localized("common.retry")
+        detailRetryConfiguration.image = UIImage(systemName: "arrow.clockwise")
+        detailRetryConfiguration.imagePlacement = .leading
+        detailRetryConfiguration.imagePadding = 6
+        detailRetryConfiguration.baseForegroundColor = AppTheme.accent
+        detailRetryConfiguration.contentInsets = .zero
+        detailRetryConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 14,
+                weight: .semibold,
+                textStyle: .subheadline,
+                maximumPointSize: 18
+            )
+            return outgoing
+        }
+        detailRetryButton.configuration = detailRetryConfiguration
+        detailRetryButton.contentHorizontalAlignment = .leading
+        detailRetryButton.accessibilityIdentifier = "detail.retry"
+        detailRetryButton.isHidden = true
+        detailRetryButton.addTarget(self, action: #selector(retryDetail), for: .touchUpInside)
+
+        let infoStack = UIStackView(
+            arrangedSubviews: [authorButton, metaLabel, statusLabel, detailRetryButton]
+        )
         infoStack.axis = .vertical
         infoStack.spacing = 8
         infoCard.addSubview(infoStack)
@@ -358,8 +384,15 @@ final class PhotoDetailViewController: BaseViewController {
             .sink { [weak self] message in
                 self?.statusLabel.text = message
                 self?.statusLabel.isHidden = message == nil
+                self?.detailRetryButton.isHidden = message == nil
             }
             .store(in: &viewModelCancellables)
+    }
+
+    @objc private func retryDetail() {
+        Task { [weak self] in
+            await self?.viewModel.load()
+        }
     }
 
     private func render(_ photo: Photo) {
