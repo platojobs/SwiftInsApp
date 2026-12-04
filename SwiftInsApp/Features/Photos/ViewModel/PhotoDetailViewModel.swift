@@ -11,7 +11,7 @@ final class PhotoDetailViewModel {
     private let service: any PhotoServiceProtocol
     private let photoID: String
 
-    init(photo: Photo, service: any PhotoServiceProtocol = PhotoService()) {
+    init(photo: Photo, service: any PhotoServiceProtocol = AppEnvironment.makePhotoService()) {
         self.photo = photo
         self.photoID = photo.id
         self.service = service

@@ -9,6 +9,8 @@ final class PhotoAuthorUITests: XCTestCase {
 
     func testTappingAuthorShowsAuthorPhotos() throws {
         let app = XCUIApplication()
+        // 使用本地固定目录，使作者名与搜索结果不依赖真实网络。
+        app.launchArguments = ["-uitest-stub-service"]
         app.launch()
 
         let firstPhoto = app.collectionViews.cells.element(boundBy: 0)

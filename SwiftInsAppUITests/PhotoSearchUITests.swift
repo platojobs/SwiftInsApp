@@ -9,6 +9,8 @@ final class PhotoSearchUITests: XCTestCase {
 
     func testSearchingAuthorShowsMatchingPhotos() throws {
         let app = XCUIApplication()
+        // 使用本地固定目录，保证搜索结果与断言稳定可复现。
+        app.launchArguments = ["-uitest-stub-service"]
         app.launch()
 
         let searchTab = app.tabBars.buttons["搜索"]

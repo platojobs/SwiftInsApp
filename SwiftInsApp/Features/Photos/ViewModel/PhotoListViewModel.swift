@@ -27,7 +27,7 @@ final class PhotoListViewModel {
     private var hasMore = true
     private var requestTask: Task<Void, Never>?
 
-    init(service: any PhotoServiceProtocol = PhotoService(), pageSize: Int = 20) {
+    init(service: any PhotoServiceProtocol = AppEnvironment.makePhotoService(), pageSize: Int = 20) {
         self.service = service
         self.pageSize = pageSize
     }

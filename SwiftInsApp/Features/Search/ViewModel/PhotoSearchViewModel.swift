@@ -32,7 +32,7 @@ final class PhotoSearchViewModel {
     private var query = ""
 
     init(
-        service: any PhotoServiceProtocol = PhotoService(),
+        service: any PhotoServiceProtocol = AppEnvironment.makePhotoService(),
         catalogPageSize: Int = 100,
         debounceMilliseconds: Int = 250
     ) {

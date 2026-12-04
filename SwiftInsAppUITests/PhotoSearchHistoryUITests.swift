@@ -9,6 +9,8 @@ final class PhotoSearchHistoryUITests: XCTestCase {
 
     func testSearchHistoryPersistsReusableAndClearable() throws {
         let app = XCUIApplication()
+        // 使用本地固定目录，避免依赖真实网络全量索引造成偶发超时。
+        app.launchArguments = ["-uitest-stub-service"]
         app.launch()
 
         let searchTab = app.tabBars.buttons["搜索"]
