@@ -1,12 +1,17 @@
+import Combine
 import Kingfisher
 import SnapKit
 import UIKit
 
-/// 全屏图片查看器：支持左右翻页、双指缩放、双击放大 / 还原、下滑关闭。
+/// 全屏图片查看器：支持左右翻页、收藏、保存 / 分享、双指缩放、双击放大 / 还原、下滑关闭。
 final class PhotoViewerViewController: UIViewController {
 
     private let photos: [Photo]
     private var currentIndex: Int
+    private let favoritesStore: any FavoritesStoring
+    private let exportService: any PhotoExporting
+    private var cancellables = Set<AnyCancellable>()
+    private var isExporting = false
     private let pageController = UIPageViewController(
         transitionStyle: .scroll,
         navigationOrientation: .horizontal,
@@ -14,10 +19,23 @@ final class PhotoViewerViewController: UIViewController {
     )
     private let closeButton = UIButton(type: .system)
     private let pageLabel = UILabel()
+    private let actionBar = UIStackView()
+    private let favoriteButton = UIButton(type: .system)
+    private let saveButton = UIButton(type: .system)
+    private let shareButton = UIButton(type: .system)
+    private let feedbackLabel = UILabel()
+    private var feedbackHideWorkItem: DispatchWorkItem?
 
-    init(photos: [Photo], initialIndex: Int) {
+    init(
+        photos: [Photo],
+        initialIndex: Int,
+        favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        exportService: any PhotoExporting = PhotoExportService()
+    ) {
         self.photos = photos
         self.currentIndex = min(max(initialIndex, 0), max(photos.count - 1, 0))
+        self.favoritesStore = favoritesStore
+        self.exportService = exportService
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -32,13 +50,20 @@ final class PhotoViewerViewController: UIViewController {
         pageController.viewControllers?.first as? PhotoViewerPageViewController
     }
 
+    private var currentPhoto: Photo? {
+        photos.indices.contains(currentIndex) ? photos[currentIndex] : nil
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
         setupPages()
         setupCloseButton()
         setupPageLabel()
+        setupActionBar()
+        bindFavorites()
         updatePageLabel()
+        updateFavoriteAppearance()
     }
 
     private func setupPages() {
@@ -108,6 +133,203 @@ final class PhotoViewerViewController: UIViewController {
         pageLabel.text = "\(currentIndex + 1) / \(photos.count)"
     }
 
+    private func setupActionBar() {
+        configureActionButton(
+            favoriteButton,
+            symbol: "heart",
+            identifier: "viewer.favorite",
+            action: #selector(toggleFavorite)
+        )
+        configureActionButton(
+            saveButton,
+            symbol: "square.and.arrow.down",
+            identifier: "viewer.save",
+            action: #selector(savePhoto)
+        )
+        configureActionButton(
+            shareButton,
+            symbol: "square.and.arrow.up",
+            identifier: "viewer.share",
+            action: #selector(sharePhoto)
+        )
+
+        actionBar.axis = .horizontal
+        actionBar.alignment = .center
+        actionBar.spacing = 20
+        [favoriteButton, saveButton, shareButton].forEach(actionBar.addArrangedSubview)
+
+        feedbackLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        feedbackLabel.textColor = .white
+        feedbackLabel.textAlignment = .center
+        feedbackLabel.layer.shadowColor = UIColor.black.cgColor
+        feedbackLabel.layer.shadowOpacity = 0.8
+        feedbackLabel.layer.shadowRadius = 3
+        feedbackLabel.layer.shadowOffset = CGSize(width: 0, height: 1)
+        feedbackLabel.accessibilityIdentifier = "viewer.feedback"
+        feedbackLabel.isHidden = true
+
+        view.addSubview(actionBar)
+        view.addSubview(feedbackLabel)
+
+        actionBar.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-20)
+        }
+
+        feedbackLabel.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.bottom.equalTo(actionBar.snp.top).offset(-12)
+            make.leading.greaterThanOrEqualTo(view.safeAreaLayoutGuide).offset(20)
+            make.trailing.lessThanOrEqualTo(view.safeAreaLayoutGuide).offset(-20)
+        }
+    }
+
+    private func configureActionButton(
+        _ button: UIButton,
+        symbol: String,
+        identifier: String,
+        action: Selector
+    ) {
+        var configuration = UIButton.Configuration.filled()
+        configuration.image = UIImage(
+            systemName: symbol,
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        )
+        configuration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.45)
+        configuration.baseForegroundColor = .white
+        configuration.cornerStyle = .capsule
+        button.configuration = configuration
+        button.accessibilityIdentifier = identifier
+        button.addTarget(self, action: action, for: .touchUpInside)
+
+        button.snp.makeConstraints { make in
+            make.width.height.equalTo(52)
+        }
+    }
+
+    private func bindFavorites() {
+        favoritesStore.favoritesPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateFavoriteAppearance()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func updateFavoriteAppearance() {
+        guard let photo = currentPhoto else { return }
+        let isFavorite = favoritesStore.isFavorite(photo.id)
+        var configuration = favoriteButton.configuration
+        configuration?.image = UIImage(
+            systemName: isFavorite ? "heart.fill" : "heart",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        )
+        configuration?.baseForegroundColor = isFavorite ? .systemPink : .white
+        favoriteButton.configuration = configuration
+        favoriteButton.accessibilityLabel = localized(
+            isFavorite ? "common.unfavorite" : "common.favorite"
+        )
+    }
+
+    @objc private func toggleFavorite() {
+        guard let photo = currentPhoto else { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        favoritesStore.toggle(photo)
+    }
+
+    @objc private func savePhoto() {
+        guard let photo = currentPhoto, beginExport() else { return }
+        showFeedback(localized("detail.saving"))
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.endExport() }
+
+            do {
+                let image = try await self.exportService.downloadOriginal(for: photo)
+                try await self.exportService.saveToPhotoLibrary(image)
+                self.showFeedback(localized("detail.saved"))
+            } catch {
+                self.presentExportError(error)
+            }
+        }
+    }
+
+    @objc private func sharePhoto() {
+        guard let photo = currentPhoto, beginExport() else { return }
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.endExport() }
+
+            do {
+                let image = try await self.exportService.downloadOriginal(for: photo)
+                self.presentShareSheet(with: image)
+            } catch {
+                self.presentExportError(error)
+            }
+        }
+    }
+
+    private func beginExport() -> Bool {
+        guard !isExporting else { return false }
+        isExporting = true
+        setActionButtonsEnabled(false)
+        return true
+    }
+
+    private func endExport() {
+        isExporting = false
+        setActionButtonsEnabled(true)
+    }
+
+    private func setActionButtonsEnabled(_ enabled: Bool) {
+        favoriteButton.isEnabled = enabled
+        saveButton.isEnabled = enabled
+        shareButton.isEnabled = enabled
+    }
+
+    private func showFeedback(_ message: String) {
+        feedbackLabel.text = message
+        feedbackLabel.isHidden = false
+
+        feedbackHideWorkItem?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.feedbackLabel.isHidden = true
+        }
+        feedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5, execute: workItem)
+    }
+
+    private func presentShareSheet(with image: UIImage) {
+        let activityViewController = UIActivityViewController(
+            activityItems: [image],
+            applicationActivities: nil
+        )
+        activityViewController.popoverPresentationController?.sourceView = view
+        activityViewController.popoverPresentationController?.sourceRect = view.bounds
+        present(activityViewController, animated: true)
+    }
+
+    private func presentExportError(_ error: Error) {
+        let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        let alert = UIAlertController(
+            title: localized("common.actionFailed"),
+            message: message,
+            preferredStyle: .alert
+        )
+
+        if let exportError = error as? PhotoExportError, case .permissionDenied = exportError {
+            alert.addAction(UIAlertAction(title: localized("common.settings"), style: .default) { _ in
+                guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+                UIApplication.shared.open(url)
+            })
+        }
+
+        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
+        present(alert, animated: true)
+    }
+
     private func makePage(at index: Int) -> PhotoViewerPageViewController? {
         guard photos.indices.contains(index) else { return nil }
         return PhotoViewerPageViewController(photo: photos[index])
@@ -165,6 +387,7 @@ extension PhotoViewerViewController: UIPageViewControllerDelegate {
         else { return }
         currentIndex = index
         updatePageLabel()
+        updateFavoriteAppearance()
     }
 }
 

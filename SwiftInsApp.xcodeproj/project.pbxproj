@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		016B3561D502D88A5E7A96DC /* PhotoViewerActionsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A241789F9025B56C31FDB89 /* PhotoViewerActionsUITests.swift */; };
 		0647664F518EDBEFC82A9CE8 /* UIColor+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0A9482A1C6B47509B5A5FB /* UIColor+Hex.swift */; };
 		07BA54A88792AF530E9CC005 /* PhotoSearchHistoryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EDC2F93F66696BD3C33E442 /* PhotoSearchHistoryUITests.swift */; };
 		0837535F17B1E68105B97216 /* PhotoGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8333FF53E0FD30E171B5887 /* PhotoGridLayout.swift */; };
@@ -83,6 +84,7 @@
 		6D87A1C18A1CCF46ABD9B5EB /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		71D259F105ABED3A3ABA1A92 /* CacheManagementUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheManagementUITests.swift; sourceTree = "<group>"; };
 		7623700B555D94CDA85AE59B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		7A241789F9025B56C31FDB89 /* PhotoViewerActionsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewerActionsUITests.swift; sourceTree = "<group>"; };
 		7AA1831EF8967750A1A20AAF /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		7D9CCFDADF009AE5473A790C /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabBarController.swift; sourceTree = "<group>"; };
 		82AB0122BDD43163FA0022B4 /* PhotoExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoExportService.swift; sourceTree = "<group>"; };
@@ -208,6 +210,7 @@
 				9E811DC1B1CB31F60B2EF2F7 /* PhotoExportUITests.swift */,
 				5EDC2F93F66696BD3C33E442 /* PhotoSearchHistoryUITests.swift */,
 				FEFBD62A9522854BE0364CEC /* PhotoSearchUITests.swift */,
+				7A241789F9025B56C31FDB89 /* PhotoViewerActionsUITests.swift */,
 				9931086973E375364245ED53 /* PhotoViewerPagingUITests.swift */,
 				EAD045976463BB12C28A0B6E /* PhotoViewerUITests.swift */,
 			);
@@ -510,6 +513,7 @@
 				FF1FAF67ADFE4DC6F08B7DAA /* PhotoExportUITests.swift in Sources */,
 				07BA54A88792AF530E9CC005 /* PhotoSearchHistoryUITests.swift in Sources */,
 				296682C3DF936026A8830FE4 /* PhotoSearchUITests.swift in Sources */,
+				016B3561D502D88A5E7A96DC /* PhotoViewerActionsUITests.swift in Sources */,
 				15AEE78ACEE3F96CD373A52B /* PhotoViewerPagingUITests.swift in Sources */,
 				30121CD165FD9CCFA54EB20B /* PhotoViewerUITests.swift in Sources */,
 			);

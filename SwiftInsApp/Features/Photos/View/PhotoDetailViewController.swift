@@ -289,7 +289,12 @@ final class PhotoDetailViewController: BaseViewController {
     @objc private func openViewer() {
         let photos = contextPhotos.isEmpty ? [viewModel.photo] : contextPhotos
         let index = photos.firstIndex(where: { $0.id == viewModel.photo.id }) ?? 0
-        let viewer = PhotoViewerViewController(photos: photos, initialIndex: index)
+        let viewer = PhotoViewerViewController(
+            photos: photos,
+            initialIndex: index,
+            favoritesStore: favoritesStore,
+            exportService: exportService
+        )
         viewer.modalPresentationStyle = .fullScreen
         viewer.modalTransitionStyle = .crossDissolve
         present(viewer, animated: true)
