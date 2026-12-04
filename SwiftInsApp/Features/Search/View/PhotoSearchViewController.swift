@@ -250,7 +250,11 @@ extension PhotoSearchViewController: UICollectionViewDelegate {
         historyStore.record(searchController.searchBar.text ?? "")
         let photo = viewModel.results[indexPath.item]
         navigationController?.pushViewController(
-            PhotoDetailViewController(photo: photo, favoritesStore: favoritesStore),
+            PhotoDetailViewController(
+                photo: photo,
+                favoritesStore: favoritesStore,
+                contextPhotos: viewModel.results
+            ),
             animated: true
         )
     }

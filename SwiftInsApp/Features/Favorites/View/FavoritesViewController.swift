@@ -266,7 +266,11 @@ extension FavoritesViewController: UICollectionViewDelegate {
             toggleSelection(of: photo)
         } else {
             navigationController?.pushViewController(
-                PhotoDetailViewController(photo: photo, favoritesStore: store),
+                PhotoDetailViewController(
+                    photo: photo,
+                    favoritesStore: store,
+                    contextPhotos: photos
+                ),
                 animated: true
             )
         }

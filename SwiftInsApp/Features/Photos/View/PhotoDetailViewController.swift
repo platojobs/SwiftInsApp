@@ -9,6 +9,7 @@ final class PhotoDetailViewController: BaseViewController {
     private let viewModel: PhotoDetailViewModel
     private let favoritesStore: any FavoritesStoring
     private let exportService: any PhotoExporting
+    private let contextPhotos: [Photo]
     private var cancellables = Set<AnyCancellable>()
     private var isExporting = false
 
@@ -39,11 +40,13 @@ final class PhotoDetailViewController: BaseViewController {
     init(
         photo: Photo,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
-        exportService: any PhotoExporting = PhotoExportService()
+        exportService: any PhotoExporting = PhotoExportService(),
+        contextPhotos: [Photo] = []
     ) {
         self.viewModel = PhotoDetailViewModel(photo: photo)
         self.favoritesStore = favoritesStore
         self.exportService = exportService
+        self.contextPhotos = contextPhotos
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -284,7 +287,9 @@ final class PhotoDetailViewController: BaseViewController {
     }
 
     @objc private func openViewer() {
-        let viewer = PhotoViewerViewController(photo: viewModel.photo)
+        let photos = contextPhotos.isEmpty ? [viewModel.photo] : contextPhotos
+        let index = photos.firstIndex(where: { $0.id == viewModel.photo.id }) ?? 0
+        let viewer = PhotoViewerViewController(photos: photos, initialIndex: index)
         viewer.modalPresentationStyle = .fullScreen
         viewer.modalTransitionStyle = .crossDissolve
         present(viewer, animated: true)

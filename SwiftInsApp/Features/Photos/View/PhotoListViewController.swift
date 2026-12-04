@@ -195,7 +195,11 @@ extension PhotoListViewController: UICollectionViewDelegate {
         collectionView.deselectItem(at: indexPath, animated: true)
         let photo = viewModel.photos[indexPath.item]
         navigationController?.pushViewController(
-            PhotoDetailViewController(photo: photo, favoritesStore: favoritesStore),
+            PhotoDetailViewController(
+                photo: photo,
+                favoritesStore: favoritesStore,
+                contextPhotos: viewModel.photos
+            ),
             animated: true
         )
     }
