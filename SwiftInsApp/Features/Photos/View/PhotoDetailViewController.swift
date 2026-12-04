@@ -296,7 +296,11 @@ final class PhotoDetailViewController: BaseViewController {
             contextPhotos.indices.contains(currentIndex + offset)
         else { return }
 
-        let photo = contextPhotos[currentIndex + offset]
+        display(contextPhotos[currentIndex + offset])
+    }
+
+    /// 展示指定图片：更新 ViewModel、界面与浏览历史，并异步刷新详情信息。
+    private func display(_ photo: Photo) {
         viewModel = PhotoDetailViewModel(photo: photo)
         bindViewModel()
         render(photo)
@@ -370,6 +374,10 @@ final class PhotoDetailViewController: BaseViewController {
             exportService: exportService,
             historyStore: historyStore
         )
+        viewer.onPhotoChanged = { [weak self] photo in
+            guard let self, self.viewModel.photo.id != photo.id else { return }
+            self.display(photo)
+        }
         viewer.modalPresentationStyle = .fullScreen
         viewer.modalTransitionStyle = .crossDissolve
         present(viewer, animated: true)

@@ -6,6 +6,9 @@ import UIKit
 /// 全屏图片查看器：支持左右翻页、收藏、保存 / 分享、双指缩放、双击放大 / 还原、下滑关闭。
 final class PhotoViewerViewController: UIViewController {
 
+    /// 查看器内翻页完成后回调当前图片，便于上层详情页同步展示最后浏览的图片。
+    var onPhotoChanged: ((Photo) -> Void)?
+
     private let photos: [Photo]
     private var currentIndex: Int
     private let favoritesStore: any FavoritesStoring
@@ -424,6 +427,7 @@ extension PhotoViewerViewController: UIPageViewControllerDelegate {
         updatePageLabel()
         updateFavoriteAppearance()
         recordCurrentPhoto()
+        onPhotoChanged?(photos[index])
     }
 }
 
