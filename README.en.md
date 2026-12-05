@@ -103,6 +103,10 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
 - Colors, corner radii, and spacing live in `AppTheme`.
 - `Info.plist` is generated from `project.yml`; do not edit it manually.
 
+## App Store preparation
+
+Materials that do not require an Apple Developer account live in [docs/app-store](docs/app-store/README.md): store copy, screenshot captions, privacy policy, privacy and export-compliance notes, versioning rules, and a release checklist. Steps that need an account or certificates are listed separately in that checklist.
+
 ## Data source
 
 Images and metadata come from the public [picsum.photos](https://picsum.photos) API for demonstration purposes only. The app ships no local mock data.

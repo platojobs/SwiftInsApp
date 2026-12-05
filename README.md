@@ -113,6 +113,10 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
 - 界面颜色、圆角、间距统一收敛在 `AppTheme`。
 - `Info.plist` 由 `project.yml` 生成，不手工编辑。
 
+## 上架准备
+
+无需 Apple Developer 账号即可完成的上架材料放在 [docs/app-store](docs/app-store/README.md)：商店文案、截图文案、隐私政策、隐私与导出合规判断、版本约定与发布检查清单；需要账号或证书的步骤单独列在清单中。
+
 ## 数据来源
 
 图片与元数据来自 [picsum.photos](https://picsum.photos) 公开 API，仅用于演示；应用不包含本地假数据。
