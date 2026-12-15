@@ -32,4 +32,35 @@ final class PhotoSearchUITests: XCTestCase {
             "结果中应包含该作者的图片"
         )
     }
+
+    func testTappingSuggestedAuthorOpensAuthorPhotos() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitest-stub-service"]
+        app.launch()
+
+        let searchTab = app.tabBars.buttons["搜索"]
+        XCTAssertTrue(searchTab.waitForExistence(timeout: 15), "应存在搜索标签页")
+        searchTab.tap()
+
+        let authors = app.collectionViews["search.authors"]
+        XCTAssertTrue(authors.waitForExistence(timeout: 30), "搜索页空闲态应展示热门作者")
+
+        let firstAuthor = authors.cells.element(boundBy: 0)
+        XCTAssertTrue(firstAuthor.waitForExistence(timeout: 10), "应至少展示一位作者")
+        let authorName = firstAuthor.label
+        XCTAssertFalse(authorName.isEmpty, "作者卡片应带有作者名")
+        firstAuthor.tap()
+
+        XCTAssertTrue(
+            app.navigationBars[authorName].waitForExistence(timeout: 10),
+            "点按作者后应进入该作者的作品页"
+        )
+
+        let authorPhotos = app.collectionViews["author.photos"]
+        XCTAssertTrue(authorPhotos.waitForExistence(timeout: 15), "作者作品页应展示图片网格")
+        XCTAssertTrue(
+            authorPhotos.cells.element(boundBy: 0).waitForExistence(timeout: 20),
+            "作者作品页应加载出图片"
+        )
+    }
 }

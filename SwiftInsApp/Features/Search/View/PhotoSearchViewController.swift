@@ -17,6 +17,8 @@ final class PhotoSearchViewController: BaseViewController {
     )
     private let overlayView = StateOverlayView()
     private let historyView = SearchHistoryView()
+    private let authorCarouselView = AuthorCarouselView()
+    private let idleStack = UIStackView()
     private let searchController = UISearchController(searchResultsController: nil)
 
     init(
@@ -91,9 +93,18 @@ final class PhotoSearchViewController: BaseViewController {
             self?.historyStore.clear()
         }
 
+        authorCarouselView.onSelect = { [weak self] summary in
+            self?.openAuthorPhotos(summary)
+        }
+
+        idleStack.axis = .vertical
+        idleStack.spacing = 20
+        idleStack.addArrangedSubview(historyView)
+        idleStack.addArrangedSubview(authorCarouselView)
+
         view.addSubview(collectionView)
         view.addSubview(overlayView)
-        view.addSubview(historyView)
+        view.addSubview(idleStack)
 
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -103,10 +114,22 @@ final class PhotoSearchViewController: BaseViewController {
             make.edges.equalToSuperview()
         }
 
-        historyView.snp.makeConstraints { make in
+        idleStack.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide).offset(8)
             make.leading.trailing.equalToSuperview()
         }
+    }
+
+    private func openAuthorPhotos(_ summary: PhotoAuthorSummary) {
+        let photos = viewModel.photos(forAuthor: summary.name)
+        navigationController?.pushViewController(
+            AuthorPhotosViewController(
+                author: summary.name,
+                photos: photos,
+                favoritesStore: favoritesStore
+            ),
+            animated: true
+        )
     }
 
     private func applyHistoryKeyword(_ keyword: String) {
@@ -128,6 +151,15 @@ final class PhotoSearchViewController: BaseViewController {
             .receive(on: RunLoop.main)
             .sink { [weak self] state in
                 self?.render(state)
+            }
+            .store(in: &cancellables)
+
+        viewModel.$authors
+            .receive(on: RunLoop.main)
+            .sink { [weak self] authors in
+                guard let self else { return }
+                self.authorCarouselView.update(authors: authors)
+                self.render(self.viewModel.state)
             }
             .store(in: &cancellables)
     }
@@ -167,32 +199,36 @@ final class PhotoSearchViewController: BaseViewController {
     private func render(_ state: PhotoSearchViewModel.ViewState) {
         switch state {
         case .idle:
-            if historyStore.history.isEmpty {
-                historyView.isHidden = true
+            let hasHistory = !historyStore.history.isEmpty
+            historyView.update(history: historyStore.history)
+            authorCarouselView.update(authors: viewModel.authors)
+            let hasSuggestion = hasHistory || !viewModel.authors.isEmpty
+            idleStack.isHidden = !hasSuggestion
+
+            if hasSuggestion {
+                overlayView.hide()
+            } else {
                 overlayView.showEmpty(
                     title: localized("search.idle.title"),
                     message: localized("search.idle.message"),
                     icon: "magnifyingglass"
                 )
-            } else {
-                overlayView.hide()
-                historyView.update(history: historyStore.history)
             }
         case .loading:
-            historyView.isHidden = true
+            idleStack.isHidden = true
             overlayView.showLoading()
         case .loaded:
-            historyView.isHidden = true
+            idleStack.isHidden = true
             overlayView.hide()
         case .empty:
-            historyView.isHidden = true
+            idleStack.isHidden = true
             overlayView.showEmpty(
                 title: localized("search.empty.title"),
                 message: localized("search.empty.message"),
                 icon: "magnifyingglass"
             )
         case .failed(let message):
-            historyView.isHidden = true
+            idleStack.isHidden = true
             overlayView.showError(message: message)
         }
     }

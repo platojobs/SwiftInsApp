@@ -36,6 +36,10 @@
 "search.empty.title" = "没有找到相关图片";
 "search.empty.message" = "换一个作者名字或 Picsum ID 再试试";
 "search.history.title" = "最近搜索";
+"search.authors.title" = "热门作者";
+"search.authors.count" = "%d 张作品";
+"author.empty.title" = "该作者暂无作品";
+"author.empty.message" = "返回搜索页浏览其他作者";
 "search.history.clear" = "清空";
 
 /* 收藏 */

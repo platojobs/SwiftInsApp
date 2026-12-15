@@ -19,6 +19,10 @@ final class PhotoSearchViewModel {
     @Published private(set) var results: [Photo] = []
     @Published private(set) var state: ViewState = .idle
     @Published private(set) var isIndexing = false
+    /// 目录聚合出的热门作者，按作品数排序，供搜索页空闲态展示。
+    @Published private(set) var authors: [PhotoAuthorSummary] = []
+
+    private let maxDisplayedAuthors = 12
 
     private let service: any PhotoServiceProtocol
     private let catalogPageSize: Int
@@ -117,6 +121,7 @@ final class PhotoSearchViewModel {
                 catalog.append(contentsOf: items)
                 nextCatalogPage += 1
                 hasMoreCatalog = items.count == catalogPageSize
+                updateAuthors()
                 applyFilter()
             } catch {
                 guard !Task.isCancelled else { return }
@@ -152,6 +157,23 @@ final class PhotoSearchViewModel {
 
     private func errorMessage(for error: Error) -> String {
         (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+    }
+
+    /// 该作者在目录中的全部作品，供作者作品页使用。
+    func photos(forAuthor name: String) -> [Photo] {
+        catalog.filter { $0.author == name }
+    }
+
+    private func updateAuthors() {
+        let grouped = Dictionary(grouping: catalog, by: \.author)
+        let summaries = grouped.compactMap { name, photos -> PhotoAuthorSummary? in
+            guard let cover = photos.first else { return nil }
+            return PhotoAuthorSummary(name: name, photoCount: photos.count, coverPhoto: cover)
+        }
+        .sorted { lhs, rhs in
+            lhs.photoCount == rhs.photoCount ? lhs.name < rhs.name : lhs.photoCount > rhs.photoCount
+        }
+        authors = Array(summaries.prefix(maxDisplayedAuthors))
     }
 }
 

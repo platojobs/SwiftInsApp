@@ -36,6 +36,10 @@
 "search.empty.title" = "No Matching Photos";
 "search.empty.message" = "Try another author name or Picsum ID";
 "search.history.title" = "Recent Searches";
+"search.authors.title" = "Popular Authors";
+"search.authors.count" = "%d photos";
+"author.empty.title" = "No Photos Yet";
+"author.empty.message" = "Go back and explore other authors";
 "search.history.clear" = "Clear";
 
 /* Favorites */
