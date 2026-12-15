@@ -20,6 +20,9 @@ final class PhotoSearchViewController: BaseViewController {
     private let authorCarouselView = AuthorCarouselView()
     private let idleStack = UIStackView()
     private let searchController = UISearchController(searchResultsController: nil)
+    private lazy var densityMenu = GridDensityMenuController { [weak self] density in
+        self?.applyGridDensity(density)
+    }
 
     init(
         viewModel: PhotoSearchViewModel? = nil,
@@ -64,7 +67,15 @@ final class PhotoSearchViewController: BaseViewController {
 
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
+        navigationItem.rightBarButtonItem = densityMenu.item
         definesPresentationContext = true
+    }
+
+    private func applyGridDensity(_ density: PhotoGridDensity) {
+        collectionView.setCollectionViewLayout(
+            PhotoGridLayout.make(columns: density.columns),
+            animated: false
+        )
     }
 
     private func applyInitialQueryIfNeeded() {

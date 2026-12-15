@@ -58,6 +58,9 @@ final class FavoritesViewController: BaseViewController {
         target: nil,
         action: nil
     )
+    private lazy var densityMenu = GridDensityMenuController { [weak self] density in
+        self?.applyGridDensity(density)
+    }
 
     init(
         store: any FavoritesStoring = FavoritesStore.shared,
@@ -309,10 +312,17 @@ final class FavoritesViewController: BaseViewController {
         if isSelecting {
             navigationItem.rightBarButtonItems = [cancelButton]
         } else if allPhotos.isEmpty {
-            navigationItem.rightBarButtonItems = []
+            navigationItem.rightBarButtonItems = [densityMenu.item]
         } else {
-            navigationItem.rightBarButtonItems = [sortButton, selectButton]
+            navigationItem.rightBarButtonItems = [densityMenu.item, sortButton, selectButton]
         }
+    }
+
+    private func applyGridDensity(_ density: PhotoGridDensity) {
+        collectionView.setCollectionViewLayout(
+            PhotoGridLayout.make(columns: density.columns),
+            animated: false
+        )
     }
 
     private func updateSelectionControls() {

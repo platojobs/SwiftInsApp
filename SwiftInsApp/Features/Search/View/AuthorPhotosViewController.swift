@@ -15,6 +15,9 @@ final class AuthorPhotosViewController: BaseViewController {
         collectionViewLayout: PhotoGridLayout.make()
     )
     private let overlayView = StateOverlayView()
+    private lazy var densityMenu = GridDensityMenuController { [weak self] density in
+        self?.applyGridDensity(density)
+    }
 
     init(
         author: String,
@@ -34,9 +37,17 @@ final class AuthorPhotosViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = author
+        navigationItem.rightBarButtonItem = densityMenu.item
         setupViews()
         bindFavorites()
         renderContent()
+    }
+
+    private func applyGridDensity(_ density: PhotoGridDensity) {
+        collectionView.setCollectionViewLayout(
+            PhotoGridLayout.make(columns: density.columns),
+            animated: false
+        )
     }
 
     private func setupViews() {

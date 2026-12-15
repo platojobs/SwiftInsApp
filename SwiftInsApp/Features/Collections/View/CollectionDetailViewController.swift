@@ -16,6 +16,9 @@ final class CollectionDetailViewController: BaseViewController {
         collectionViewLayout: PhotoGridLayout.make()
     )
     private let overlayView = StateOverlayView()
+    private lazy var densityMenu = GridDensityMenuController { [weak self] density in
+        self?.applyGridDensity(density)
+    }
 
     init(
         collectionID: String,
@@ -42,7 +45,7 @@ final class CollectionDetailViewController: BaseViewController {
     }
 
     private func setupNavigation() {
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
+        let manageItem = UIBarButtonItem(
             image: UIImage(systemName: "ellipsis.circle"),
             menu: UIMenu(children: [
                 UIAction(
@@ -60,7 +63,15 @@ final class CollectionDetailViewController: BaseViewController {
                 }
             ])
         )
-        navigationItem.rightBarButtonItem?.accessibilityLabel = localized("collections.manage")
+        manageItem.accessibilityLabel = localized("collections.manage")
+        navigationItem.rightBarButtonItems = [densityMenu.item, manageItem]
+    }
+
+    private func applyGridDensity(_ density: PhotoGridDensity) {
+        collectionView.setCollectionViewLayout(
+            PhotoGridLayout.make(columns: density.columns),
+            animated: false
+        )
     }
 
     private func setupViews() {

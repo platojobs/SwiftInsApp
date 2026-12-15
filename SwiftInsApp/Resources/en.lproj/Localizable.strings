@@ -86,6 +86,11 @@
 "history.today" = "Today";
 "history.yesterday" = "Yesterday";
 
+/* Grid Layout */
+"grid.density.title" = "Grid Layout";
+"grid.density.two" = "Two Columns";
+"grid.density.three" = "Three Columns";
+
 /* Photo Details */
 "detail.title" = "Photo Details";
 "detail.metaFormat" = "Original size %@  ·  Picsum ID %@";

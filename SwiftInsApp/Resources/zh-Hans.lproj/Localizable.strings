@@ -86,6 +86,11 @@
 "history.today" = "今天";
 "history.yesterday" = "昨天";
 
+/* 网格显示 */
+"grid.density.title" = "网格显示";
+"grid.density.two" = "两列";
+"grid.density.three" = "三列";
+
 /* 图片详情 */
 "detail.title" = "图片详情";
 "detail.metaFormat" = "原始尺寸 %@  ·  Picsum ID %@";

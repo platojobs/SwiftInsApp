@@ -15,6 +15,9 @@ final class BrowsingHistoryViewController: BaseViewController {
         collectionViewLayout: PhotoGridLayout.make(showsSectionHeader: true)
     )
     private let overlayView = StateOverlayView()
+    private lazy var densityMenu = GridDensityMenuController { [weak self] density in
+        self?.applyGridDensity(density)
+    }
 
     private lazy var clearButton = UIBarButtonItem(
         title: localized("history.clear"),
@@ -111,7 +114,9 @@ final class BrowsingHistoryViewController: BaseViewController {
     private func render(_ entries: [BrowsingHistoryEntry]) {
         days = BrowsingHistoryGrouping.group(entries)
         collectionView.reloadData()
-        navigationItem.rightBarButtonItem = entries.isEmpty ? nil : clearButton
+        navigationItem.rightBarButtonItems = entries.isEmpty
+            ? [densityMenu.item]
+            : [densityMenu.item, clearButton]
 
         if entries.isEmpty {
             overlayView.showEmpty(
@@ -122,6 +127,13 @@ final class BrowsingHistoryViewController: BaseViewController {
         } else {
             overlayView.hide()
         }
+    }
+
+    private func applyGridDensity(_ density: PhotoGridDensity) {
+        collectionView.setCollectionViewLayout(
+            PhotoGridLayout.make(columns: density.columns, showsSectionHeader: true),
+            animated: false
+        )
     }
 
     @objc private func confirmClear() {

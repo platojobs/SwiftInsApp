@@ -1,12 +1,17 @@
 import UIKit
 
-/// 图库、收藏页与历史页共用的双列网格布局，历史页可按日期展示分区标题。
+/// 图库、收藏页与历史页共用的网格布局，支持两列 / 三列与日期分区标题。
 enum PhotoGridLayout {
 
-    static func make(showsSectionHeader: Bool = false) -> UICollectionViewCompositionalLayout {
+    static func make(
+        columns: Int = PhotoGridDensity.two.columns,
+        showsSectionHeader: Bool = false
+    ) -> UICollectionViewCompositionalLayout {
+        let columnCount = max(columns, 1)
+
         let item = NSCollectionLayoutItem(
             layoutSize: NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(0.5),
+                widthDimension: .fractionalWidth(1.0 / CGFloat(columnCount)),
                 heightDimension: .fractionalHeight(1.0)
             )
         )
@@ -15,9 +20,9 @@ enum PhotoGridLayout {
         let group = NSCollectionLayoutGroup.horizontal(
             layoutSize: NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
-                heightDimension: .fractionalWidth(0.72)
+                heightDimension: .fractionalWidth(1.44 / CGFloat(columnCount))
             ),
-            subitems: [item]
+            subitems: Array(repeating: item, count: columnCount)
         )
 
         let section = NSCollectionLayoutSection(group: group)

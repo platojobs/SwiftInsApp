@@ -14,6 +14,9 @@ final class PhotoListViewController: BaseViewController {
     )
     private let refreshControl = UIRefreshControl()
     private let overlayView = StateOverlayView()
+    private lazy var densityMenu = GridDensityMenuController { [weak self] density in
+        self?.applyGridDensity(density)
+    }
     private let footerSpinner = UIActivityIndicatorView(style: .medium)
     private let footerRetryButton = UIButton(type: .system)
 
@@ -42,6 +45,14 @@ final class PhotoListViewController: BaseViewController {
     private func setupNavigation() {
         title = localized("tab.gallery")
         navigationItem.largeTitleDisplayMode = .always
+        navigationItem.rightBarButtonItem = densityMenu.item
+    }
+
+    private func applyGridDensity(_ density: PhotoGridDensity) {
+        collectionView.setCollectionViewLayout(
+            PhotoGridLayout.make(columns: density.columns),
+            animated: false
+        )
     }
 
     private func setupViews() {
