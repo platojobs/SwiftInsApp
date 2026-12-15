@@ -83,6 +83,8 @@
 "history.clear.confirmMessage" = "将删除全部浏览记录，不影响已收藏的图片。";
 "history.clear.confirm" = "清空";
 "history.remove" = "从历史中移除";
+"history.today" = "今天";
+"history.yesterday" = "昨天";
 
 /* 图片详情 */
 "detail.title" = "图片详情";

@@ -1,9 +1,9 @@
 import UIKit
 
-/// 图库与收藏页共用的双列网格布局。
+/// 图库、收藏页与历史页共用的双列网格布局，历史页可按日期展示分区标题。
 enum PhotoGridLayout {
 
-    static func make() -> UICollectionViewCompositionalLayout {
+    static func make(showsSectionHeader: Bool = false) -> UICollectionViewCompositionalLayout {
         let item = NSCollectionLayoutItem(
             layoutSize: NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(0.5),
@@ -22,6 +22,19 @@ enum PhotoGridLayout {
 
         let section = NSCollectionLayoutSection(group: group)
         section.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 10, bottom: 24, trailing: 10)
+
+        if showsSectionHeader {
+            let header = NSCollectionLayoutBoundarySupplementaryItem(
+                layoutSize: NSCollectionLayoutSize(
+                    widthDimension: .fractionalWidth(1.0),
+                    heightDimension: .absolute(40)
+                ),
+                elementKind: UICollectionView.elementKindSectionHeader,
+                alignment: .top
+            )
+            section.boundarySupplementaryItems = [header]
+        }
+
         return UICollectionViewCompositionalLayout(section: section)
     }
 }

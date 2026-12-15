@@ -1,12 +1,18 @@
 import Combine
 import Foundation
 
+/// 单条浏览记录：图片与浏览时间，浏览时间用于在历史页按日期分组。
+struct BrowsingHistoryEntry: Codable, Hashable {
+    let photo: Photo
+    let viewedAt: Date
+}
+
 @MainActor
 protocol BrowsingHistoryStoring: AnyObject {
 
-    var photos: [Photo] { get }
+    var entries: [BrowsingHistoryEntry] { get }
 
-    var photosPublisher: AnyPublisher<[Photo], Never> { get }
+    var entriesPublisher: AnyPublisher<[BrowsingHistoryEntry], Never> { get }
 
     func record(_ photo: Photo)
 
@@ -21,7 +27,7 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
 
     static let shared = BrowsingHistoryStore()
 
-    private let subject: CurrentValueSubject<[Photo], Never>
+    private let subject: CurrentValueSubject<[BrowsingHistoryEntry], Never>
     private let fileURL: URL
     private let maxCount: Int
     private let writeQueue = DispatchQueue(
@@ -29,9 +35,9 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
         qos: .utility
     )
 
-    var photos: [Photo] { subject.value }
+    var entries: [BrowsingHistoryEntry] { subject.value }
 
-    var photosPublisher: AnyPublisher<[Photo], Never> {
+    var entriesPublisher: AnyPublisher<[BrowsingHistoryEntry], Never> {
         subject.eraseToAnyPublisher()
     }
 
@@ -43,14 +49,14 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
     }
 
     func record(_ photo: Photo) {
-        var updated = photos.filter { $0.id != photo.id }
-        updated.insert(photo, at: 0)
+        var updated = entries.filter { $0.photo.id != photo.id }
+        updated.insert(BrowsingHistoryEntry(photo: photo, viewedAt: Date()), at: 0)
         apply(Array(updated.prefix(maxCount)))
     }
 
     func remove(_ photoID: String) {
-        guard photos.contains(where: { $0.id == photoID }) else { return }
-        apply(photos.filter { $0.id != photoID })
+        guard entries.contains(where: { $0.photo.id == photoID }) else { return }
+        apply(entries.filter { $0.photo.id != photoID })
     }
 
     func clear() {
@@ -59,12 +65,12 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
 
     // MARK: - Private
 
-    private func apply(_ items: [Photo]) {
+    private func apply(_ items: [BrowsingHistoryEntry]) {
         subject.send(items)
         persist(items)
     }
 
-    private func persist(_ photos: [Photo]) {
+    private func persist(_ entries: [BrowsingHistoryEntry]) {
         let url = fileURL
         writeQueue.async {
             do {
@@ -72,7 +78,7 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
                     at: url.deletingLastPathComponent(),
                     withIntermediateDirectories: true
                 )
-                let data = try JSONEncoder().encode(photos)
+                let data = try JSONEncoder().encode(entries)
                 try data.write(to: url, options: .atomic)
             } catch {
                 print("[BrowsingHistoryStore] 保存浏览历史失败：\(error)")
@@ -80,14 +86,21 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
         }
     }
 
-    private static func read(from url: URL) -> [Photo] {
-        guard
-            let data = try? Data(contentsOf: url),
-            let photos = try? JSONDecoder().decode([Photo].self, from: data)
-        else {
+    /// 优先读取带时间的记录；旧版本仅存图片数组，按文件修改时间补齐浏览时间。
+    private static func read(from url: URL) -> [BrowsingHistoryEntry] {
+        guard let data = try? Data(contentsOf: url) else { return [] }
+
+        if let entries = try? JSONDecoder().decode([BrowsingHistoryEntry].self, from: data) {
+            return entries
+        }
+
+        guard let photos = try? JSONDecoder().decode([Photo].self, from: data) else {
             return []
         }
-        return photos
+
+        let modifiedAt = (try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
+        let migratedAt = modifiedAt ?? Date()
+        return photos.map { BrowsingHistoryEntry(photo: $0, viewedAt: migratedAt) }
     }
 
     private static func makeDefaultFileURL() -> URL {

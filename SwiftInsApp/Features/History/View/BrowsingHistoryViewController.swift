@@ -2,17 +2,17 @@ import Combine
 import SnapKit
 import UIKit
 
-/// 浏览历史页：按最近查看顺序展示图片，支持下钻详情、移除单条与清空全部。
+/// 浏览历史页：按自然日分组展示浏览过的图片，支持下钻详情、移除单条与清空全部。
 final class BrowsingHistoryViewController: BaseViewController {
 
     private let store: any BrowsingHistoryStoring
     private let favoritesStore: any FavoritesStoring
     private var cancellables = Set<AnyCancellable>()
-    private var photos: [Photo] = []
+    private var days: [BrowsingHistoryDay] = []
 
     private let collectionView = UICollectionView(
         frame: .zero,
-        collectionViewLayout: PhotoGridLayout.make()
+        collectionViewLayout: PhotoGridLayout.make(showsSectionHeader: true)
     )
     private let overlayView = StateOverlayView()
 
@@ -43,7 +43,7 @@ final class BrowsingHistoryViewController: BaseViewController {
         setupViews()
         bindStore()
         bindFavorites()
-        render(store.photos)
+        render(store.entries)
     }
 
     private func setupViews() {
@@ -54,6 +54,11 @@ final class BrowsingHistoryViewController: BaseViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.register(PhotoCell.self, forCellWithReuseIdentifier: PhotoCell.reuseIdentifier)
+        collectionView.register(
+            HistorySectionHeaderView.self,
+            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+            withReuseIdentifier: HistorySectionHeaderView.reuseIdentifier
+        )
 
         view.addSubview(collectionView)
         view.addSubview(overlayView)
@@ -68,10 +73,10 @@ final class BrowsingHistoryViewController: BaseViewController {
     }
 
     private func bindStore() {
-        store.photosPublisher
+        store.entriesPublisher
             .receive(on: RunLoop.main)
-            .sink { [weak self] photos in
-                self?.render(photos)
+            .sink { [weak self] entries in
+                self?.render(entries)
             }
             .store(in: &cancellables)
     }
@@ -88,19 +93,27 @@ final class BrowsingHistoryViewController: BaseViewController {
     private func refreshVisibleFavoriteStates() {
         for indexPath in collectionView.indexPathsForVisibleItems {
             guard
-                indexPath.item < photos.count,
+                let photo = photo(at: indexPath),
                 let cell = collectionView.cellForItem(at: indexPath) as? PhotoCell
             else { continue }
-            cell.applyFavoriteState(favoritesStore.isFavorite(photos[indexPath.item].id))
+            cell.applyFavoriteState(favoritesStore.isFavorite(photo.id))
         }
     }
 
-    private func render(_ photos: [Photo]) {
-        self.photos = photos
-        collectionView.reloadData()
-        navigationItem.rightBarButtonItem = photos.isEmpty ? nil : clearButton
+    private func photo(at indexPath: IndexPath) -> Photo? {
+        guard
+            days.indices.contains(indexPath.section),
+            days[indexPath.section].entries.indices.contains(indexPath.item)
+        else { return nil }
+        return days[indexPath.section].entries[indexPath.item].photo
+    }
 
-        if photos.isEmpty {
+    private func render(_ entries: [BrowsingHistoryEntry]) {
+        days = BrowsingHistoryGrouping.group(entries)
+        collectionView.reloadData()
+        navigationItem.rightBarButtonItem = entries.isEmpty ? nil : clearButton
+
+        if entries.isEmpty {
             overlayView.showEmpty(
                 title: localized("history.empty.title"),
                 message: localized("history.empty.message"),
@@ -112,7 +125,7 @@ final class BrowsingHistoryViewController: BaseViewController {
     }
 
     @objc private func confirmClear() {
-        guard !photos.isEmpty else { return }
+        guard !days.isEmpty else { return }
         let alert = UIAlertController(
             title: localized("history.clear.confirmTitle"),
             message: localized("history.clear.confirmMessage"),
@@ -128,22 +141,48 @@ final class BrowsingHistoryViewController: BaseViewController {
 
 extension BrowsingHistoryViewController: UICollectionViewDataSource {
 
+    func numberOfSections(in collectionView: UICollectionView) -> Int {
+        days.count
+    }
+
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        photos.count
+        days[section].entries.count
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        viewForSupplementaryElementOfKind kind: String,
+        at indexPath: IndexPath
+    ) -> UICollectionReusableView {
+        guard
+            kind == UICollectionView.elementKindSectionHeader,
+            let header = collectionView.dequeueReusableSupplementaryView(
+                ofKind: kind,
+                withReuseIdentifier: HistorySectionHeaderView.reuseIdentifier,
+                for: indexPath
+            ) as? HistorySectionHeaderView
+        else {
+            return UICollectionReusableView()
+        }
+
+        header.configure(title: BrowsingHistoryGrouping.title(for: days[indexPath.section].date))
+        return header
     }
 
     func collectionView(
         _ collectionView: UICollectionView,
         cellForItemAt indexPath: IndexPath
     ) -> UICollectionViewCell {
-        guard let cell = collectionView.dequeueReusableCell(
-            withReuseIdentifier: PhotoCell.reuseIdentifier,
-            for: indexPath
-        ) as? PhotoCell else {
+        guard
+            let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: PhotoCell.reuseIdentifier,
+                for: indexPath
+            ) as? PhotoCell,
+            let photo = photo(at: indexPath)
+        else {
             return UICollectionViewCell()
         }
 
-        let photo = photos[indexPath.item]
         cell.configure(with: photo, isFavorite: favoritesStore.isFavorite(photo.id))
         cell.onFavoriteTapped = { [weak self] tapped in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -157,12 +196,13 @@ extension BrowsingHistoryViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        let photo = photos[indexPath.item]
+        guard let photo = photo(at: indexPath) else { return }
+        let contextPhotos = days.flatMap { $0.entries.map(\.photo) }
         navigationController?.pushViewController(
             PhotoDetailViewController(
                 photo: photo,
                 favoritesStore: favoritesStore,
-                contextPhotos: photos
+                contextPhotos: contextPhotos
             ),
             animated: true
         )
@@ -173,7 +213,7 @@ extension BrowsingHistoryViewController: UICollectionViewDelegate {
         contextMenuConfigurationForItemAt indexPath: IndexPath,
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
-        let photo = photos[indexPath.item]
+        guard let photo = photo(at: indexPath) else { return nil }
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             let remove = UIAction(
                 title: localized("history.remove"),
@@ -184,5 +224,41 @@ extension BrowsingHistoryViewController: UICollectionViewDelegate {
             }
             return UIMenu(children: [remove])
         }
+    }
+}
+
+/// 历史页日期分区标题，例如「今天」「昨天」或具体日期。
+private final class HistorySectionHeaderView: UICollectionReusableView {
+
+    static let reuseIdentifier = "HistorySectionHeaderView"
+
+    private let titleLabel = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+
+        titleLabel.font = .appFont(
+            size: 17,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+
+        addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(16)
+            make.trailing.lessThanOrEqualToSuperview().offset(-16)
+            make.centerY.equalToSuperview()
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func configure(title: String) {
+        titleLabel.text = title
     }
 }

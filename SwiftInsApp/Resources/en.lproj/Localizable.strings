@@ -83,6 +83,8 @@
 "history.clear.confirmMessage" = "All browsing history will be removed. Your favorites stay intact.";
 "history.clear.confirm" = "Clear";
 "history.remove" = "Remove from History";
+"history.today" = "Today";
+"history.yesterday" = "Yesterday";
 
 /* Photo Details */
 "detail.title" = "Photo Details";

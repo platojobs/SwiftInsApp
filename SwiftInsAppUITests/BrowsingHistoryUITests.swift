@@ -38,6 +38,10 @@ final class BrowsingHistoryUITests: XCTestCase {
             app.collectionViews.cells.element(boundBy: 0).waitForExistence(timeout: 10),
             "浏览过的图片应出现在历史中"
         )
+        XCTAssertTrue(
+            app.staticTexts["今天"].waitForExistence(timeout: 10),
+            "历史应按日期分组，展示「今天」分区标题"
+        )
 
         let clearButton = app.buttons["clearHistory"]
         XCTAssertTrue(clearButton.waitForExistence(timeout: 10), "历史页应提供清空入口")
