@@ -8,10 +8,10 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 
 - **Gallery**: fetches the public [picsum.photos](https://picsum.photos) API through Moya and renders a two-column grid; supports pull-to-refresh, pagination (20 items per page), and Kingfisher image loading/caching.
 - **Search**: builds the full Picsum catalog (about 1,000 photos) in the background and filters it by author name or Picsum ID. The idle state shows recent searches and popular authors; tapping an author opens their photo grid. Input is debounced by 250 ms, and results reuse the gallery grid, favorites, and detail flow.
-- **Favorites**: save or remove photos from the grid card and the detail screen, browse them in a dedicated tab with long-press removal. Entries persist as a local JSON file across launches, with no account or backend required.
+- **Favorites**: save or remove photos from the grid card and the detail screen, browse them in a dedicated tab with long-press removal. The tab supports searching by author or Picsum ID, switching between "recently added" and "author name" sorting, and a selection mode that can batch-delete or batch-save to the photo library with per-photo progress. Entries persist as a local JSON file across launches, with no account or backend required.
 - **Collections**: create collections from the favorites tab and long-press a photo to add it. Collections support rename, delete, and photo removal, persist locally, and deleting a collection does not unfavorite its photos.
-- **Browsing history**: photos you open are recorded locally, newest first. The History tab lets you reopen a photo, remove a single entry, or clear everything, and the list survives relaunches.
-- **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari. Swipe left or right on the detail screen to move through photos from the same list; tap the preview for a full-screen viewer that also pages between them (with a page indicator), supports pinch / double-tap zoom, and dismisses with a downward swipe. Tap the photo to hide or restore the controls, and use the bottom bar to favorite, save, or share the current photo.
+- **Browsing history**: photos you open are recorded locally, newest first, and grouped by calendar day (Today / Yesterday / date). The History tab lets you reopen a photo, remove a single entry, or clear everything, and the list survives relaunches.
+- **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari. Swipe left or right on the detail screen to move through photos from the same list; tap the preview for a full-screen viewer that also pages between them (with a page indicator), plays an automatic slideshow (three seconds per photo, stopped by manual paging, pause, dismissal, or backgrounding), supports pinch / double-tap zoom, and dismisses with a downward swipe. Tap the photo to hide or restore the controls, and use the bottom bar to favorite, save, or share the current photo.
 - **Export**: save the original to the system photo library from the detail screen or the full-screen viewer (the first save asks for add-only photo access and links to Settings if denied), or share it through the system share sheet. The save flow shows progress and a result confirmation.
 - **State handling**: loading, empty, and failure states with retry.
 - **About**: app version, architecture notes, dependency list, and repository link.
@@ -52,10 +52,10 @@ SwiftInsApp/
 │   │   ├── Service/        # PhotoService (list/detail), PhotoExportService (download + library save)
 │   │   ├── ViewModel/      # PhotoListViewModel, PhotoDetailViewModel
 │   │   └── View/           # list, cell, detail, full-screen viewer
-│   ├── Favorites/          # favorites screen
+│   ├── Favorites/          # favorites screen (search, sorting, batch save, collections entry)
 │   ├── Collections/        # collections list and detail
 │   ├── Search/             # search screen (ViewModel indexes the catalog and filters it)
-│   ├── History/            # browsing history screen
+│   ├── History/            # browsing history screen (grouped by day)
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets, Info.plist
 
@@ -89,7 +89,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI tests (launch the app and exercise search, favorites, browsing history, save-to-library, detail swiping, the full-screen viewer, paging, and its actions):
+Run the UI tests (launch the app and exercise search, favorites search and batch save, history grouping, save-to-library, detail swiping, the full-screen viewer, paging, the slideshow, and its actions):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
