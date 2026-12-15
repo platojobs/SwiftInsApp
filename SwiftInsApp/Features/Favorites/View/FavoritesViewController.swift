@@ -40,9 +40,12 @@ final class FavoritesViewController: BaseViewController {
 
     private let selectionBar = UIView()
     private let selectAllButton = UIButton(type: .system)
+    private let saveButton = UIButton(type: .system)
     private let deleteButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
     private var feedbackHideWorkItem: DispatchWorkItem?
+    private let exporter: FavoritesBatchExporter
+    private var isSaving = false
     private lazy var collectionsButton = UIBarButtonItem(
         image: UIImage(systemName: "folder"),
         style: .plain,
@@ -58,10 +61,12 @@ final class FavoritesViewController: BaseViewController {
 
     init(
         store: any FavoritesStoring = FavoritesStore.shared,
-        collectionsStore: any CollectionsStoring = CollectionsStore.shared
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared,
+        exportService: any PhotoExporting = PhotoExportService()
     ) {
         self.store = store
         self.collectionsStore = collectionsStore
+        self.exporter = FavoritesBatchExporter(exportService: exportService)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -158,7 +163,21 @@ final class FavoritesViewController: BaseViewController {
         deleteButton.accessibilityIdentifier = "deleteSelected"
         deleteButton.addTarget(self, action: #selector(deleteSelected), for: .touchUpInside)
 
+        saveButton.setTitle(localized("favorites.saveSelected"), for: .normal)
+        saveButton.titleLabel?.font = .appFont(
+            size: 15,
+            weight: .semibold,
+            textStyle: .body,
+            maximumPointSize: 20
+        )
+        saveButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        saveButton.setTitleColor(AppTheme.accent, for: .normal)
+        saveButton.setTitleColor(.systemGray3, for: .disabled)
+        saveButton.accessibilityIdentifier = "saveSelected"
+        saveButton.addTarget(self, action: #selector(saveSelected), for: .touchUpInside)
+
         selectionBar.addSubview(selectAllButton)
+        selectionBar.addSubview(saveButton)
         selectionBar.addSubview(deleteButton)
         view.addSubview(selectionBar)
 
@@ -176,6 +195,10 @@ final class FavoritesViewController: BaseViewController {
         selectAllButton.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(20)
             make.centerY.equalToSuperview()
+        }
+
+        saveButton.snp.makeConstraints { make in
+            make.center.equalToSuperview()
         }
 
         deleteButton.snp.makeConstraints { make in
@@ -298,13 +321,19 @@ final class FavoritesViewController: BaseViewController {
             localized(isAllSelected ? "common.deselectAll" : "common.selectAll"),
             for: .normal
         )
+        selectAllButton.isEnabled = !isSaving
         deleteButton.setTitle(
             selectedIDs.isEmpty
                 ? localized("common.delete")
                 : localized("favorites.deleteCount", selectedIDs.count),
             for: .normal
         )
-        deleteButton.isEnabled = !selectedIDs.isEmpty
+        saveButton.setTitle(
+            localized(isSaving ? "favorites.savingSelected" : "favorites.saveSelected"),
+            for: .normal
+        )
+        saveButton.isEnabled = !selectedIDs.isEmpty && !isSaving
+        deleteButton.isEnabled = !selectedIDs.isEmpty && !isSaving
     }
 
     private func updateSelectionBar() {
@@ -335,6 +364,61 @@ final class FavoritesViewController: BaseViewController {
         }
         collectionView.reloadData()
         updateSelectionControls()
+    }
+
+    @objc private func saveSelected() {
+        guard !isSaving, !selectedIDs.isEmpty else { return }
+        let selectedPhotos = photos.filter { selectedIDs.contains($0.id) }
+        guard !selectedPhotos.isEmpty else { return }
+
+        isSaving = true
+        updateSelectionControls()
+        showFeedback(localized("favorites.savingSelected"))
+
+        Task { [weak self] in
+            guard let self else { return }
+            let outcome = await self.exporter.save(photos: selectedPhotos) { completed, total in
+                self.showFeedback(localized("favorites.saveProgress", completed, total))
+            }
+            self.isSaving = false
+            self.updateSelectionControls()
+            self.finishBatchSave(outcome)
+        }
+    }
+
+    private func finishBatchSave(_ outcome: BatchExportOutcome) {
+        guard !outcome.permissionDenied else {
+            presentPermissionAlert()
+            return
+        }
+
+        guard outcome.failedCount == 0 else {
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            showFeedback(
+                localized("favorites.saveResultPartial", outcome.savedCount, outcome.failedCount)
+            )
+            return
+        }
+
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        selectedIDs.removeAll()
+        collectionView.reloadData()
+        updateSelectionControls()
+        showFeedback(localized("favorites.saveResult", outcome.savedCount))
+    }
+
+    private func presentPermissionAlert() {
+        let alert = UIAlertController(
+            title: localized("common.actionFailed"),
+            message: PhotoExportError.permissionDenied.errorDescription,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: localized("common.settings"), style: .default) { _ in
+            guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+            UIApplication.shared.open(url)
+        })
+        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
+        present(alert, animated: true)
     }
 
     @objc private func deleteSelected() {

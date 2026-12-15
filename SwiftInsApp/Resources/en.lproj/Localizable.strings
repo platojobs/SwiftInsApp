@@ -69,6 +69,11 @@
 "favorites.sort.title" = "Sort";
 "favorites.sort.recent" = "Recently Added";
 "favorites.sort.author" = "Author Name";
+"favorites.saveSelected" = "Save";
+"favorites.savingSelected" = "Saving…";
+"favorites.saveProgress" = "Saving %d of %d";
+"favorites.saveResult" = "Saved %d photos to your library";
+"favorites.saveResultPartial" = "Saved %d, %d failed";
 
 /* Browsing History */
 "history.empty.title" = "No Browsing History";
