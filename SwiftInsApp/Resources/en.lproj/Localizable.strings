@@ -63,6 +63,12 @@
 "collections.removePhoto" = "Remove from Collection";
 "collections.added" = "Added to \"%@\"";
 "favorites.deleteCount" = "Delete (%ld)";
+"favorites.search.placeholder" = "Search favorites by author or Picsum ID";
+"favorites.search.empty.title" = "No Matching Favorites";
+"favorites.search.empty.message" = "Try another author name or Picsum ID";
+"favorites.sort.title" = "Sort";
+"favorites.sort.recent" = "Recently Added";
+"favorites.sort.author" = "Author Name";
 
 /* Browsing History */
 "history.empty.title" = "No Browsing History";

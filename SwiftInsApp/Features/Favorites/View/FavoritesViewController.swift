@@ -8,10 +8,16 @@ final class FavoritesViewController: BaseViewController {
     private let store: any FavoritesStoring
     private let collectionsStore: any CollectionsStoring
     private var cancellables = Set<AnyCancellable>()
+    /// 存储中的全部收藏，顺序为最近收藏在前。
+    private var allPhotos: [Photo] = []
+    /// 经过搜索与排序后实际展示的收藏。
     private var photos: [Photo] = []
+    private var keyword = ""
+    private var sortOrder: FavoritesSortOrder = .recent
 
     private var isSelecting = false
     private var selectedIDs: Set<String> = []
+    private let searchController = UISearchController(searchResultsController: nil)
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -43,6 +49,12 @@ final class FavoritesViewController: BaseViewController {
         target: self,
         action: #selector(openCollections)
     )
+    private let sortButton = UIBarButtonItem(
+        image: UIImage(systemName: "arrow.up.arrow.down"),
+        style: .plain,
+        target: nil,
+        action: nil
+    )
 
     init(
         store: any FavoritesStoring = FavoritesStore.shared,
@@ -62,10 +74,12 @@ final class FavoritesViewController: BaseViewController {
         title = localized("tab.favorites")
         navigationItem.largeTitleDisplayMode = .always
         setupNavigation()
+        setupSearch()
         setupViews()
         setupSelectionBar()
         bindStore()
-        render(store.favorites)
+        allPhotos = store.favorites
+        reloadVisiblePhotos()
     }
 
     private func setupNavigation() {
@@ -73,7 +87,42 @@ final class FavoritesViewController: BaseViewController {
         cancelButton.accessibilityIdentifier = "cancelSelection"
         collectionsButton.accessibilityIdentifier = "openCollections"
         collectionsButton.accessibilityLabel = localized("collections.title")
+        sortButton.accessibilityIdentifier = "sortFavorites"
+        sortButton.accessibilityLabel = localized("favorites.sort.title")
+        updateSortMenu()
         updateNavigationItems()
+    }
+
+    private func setupSearch() {
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = localized("favorites.search.placeholder")
+        searchController.searchBar.autocapitalizationType = .none
+        searchController.searchBar.autocorrectionType = .no
+        searchController.searchBar.searchTextField.returnKeyType = .search
+        navigationItem.hidesSearchBarWhenScrolling = false
+        definesPresentationContext = true
+    }
+
+    private func updateSortMenu() {
+        sortButton.menu = UIMenu(
+            title: localized("favorites.sort.title"),
+            children: FavoritesSortOrder.allCases.map { order in
+                UIAction(
+                    title: localized(order.titleKey),
+                    state: order == sortOrder ? .on : .off
+                ) { [weak self] _ in
+                    self?.applySortOrder(order)
+                }
+            }
+        )
+    }
+
+    private func applySortOrder(_ order: FavoritesSortOrder) {
+        guard order != sortOrder else { return }
+        sortOrder = order
+        updateSortMenu()
+        reloadVisiblePhotos()
     }
 
     private func setupSelectionBar() {
@@ -183,15 +232,19 @@ final class FavoritesViewController: BaseViewController {
         store.favoritesPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] photos in
-                self?.render(photos)
+                self?.allPhotos = photos
+                self?.reloadVisiblePhotos()
             }
             .store(in: &cancellables)
     }
 
-    private func render(_ photos: [Photo]) {
-        self.photos = photos
+    private func reloadVisiblePhotos() {
+        photos = FavoritesQuery.sort(
+            FavoritesQuery.filter(allPhotos, keyword: keyword),
+            by: sortOrder
+        )
 
-        if photos.isEmpty && isSelecting {
+        if allPhotos.isEmpty && isSelecting {
             isSelecting = false
         }
         selectedIDs.formIntersection(Set(photos.map(\.id)))
@@ -201,11 +254,17 @@ final class FavoritesViewController: BaseViewController {
         updateSelectionControls()
         updateSelectionBar()
 
-        if photos.isEmpty {
+        if allPhotos.isEmpty {
             overlayView.showEmpty(
                 title: localized("favorites.empty.title"),
                 message: localized("favorites.empty.message"),
                 icon: "heart"
+            )
+        } else if photos.isEmpty {
+            overlayView.showEmpty(
+                title: localized("favorites.search.empty.title"),
+                message: localized("favorites.search.empty.message"),
+                icon: "magnifyingglass"
             )
         } else {
             overlayView.hide()
@@ -214,7 +273,23 @@ final class FavoritesViewController: BaseViewController {
 
     private func updateNavigationItems() {
         navigationItem.leftBarButtonItem = isSelecting ? nil : collectionsButton
-        navigationItem.rightBarButtonItem = isSelecting ? cancelButton : (photos.isEmpty ? nil : selectButton)
+
+        let showsSearch = !isSelecting && !allPhotos.isEmpty
+        if showsSearch {
+            if navigationItem.searchController !== searchController {
+                navigationItem.searchController = searchController
+            }
+        } else if navigationItem.searchController != nil {
+            navigationItem.searchController = nil
+        }
+
+        if isSelecting {
+            navigationItem.rightBarButtonItems = [cancelButton]
+        } else if allPhotos.isEmpty {
+            navigationItem.rightBarButtonItems = []
+        } else {
+            navigationItem.rightBarButtonItems = [sortButton, selectButton]
+        }
     }
 
     private func updateSelectionControls() {
@@ -242,10 +317,14 @@ final class FavoritesViewController: BaseViewController {
     @objc private func toggleSelectionMode() {
         isSelecting.toggle()
         selectedIDs.removeAll()
-        collectionView.reloadData()
-        updateNavigationItems()
-        updateSelectionControls()
-        updateSelectionBar()
+
+        if isSelecting {
+            searchController.isActive = false
+            searchController.searchBar.text = ""
+            keyword = ""
+        }
+
+        reloadVisiblePhotos()
     }
 
     @objc private func toggleSelectAll() {
@@ -344,6 +423,16 @@ final class FavoritesViewController: BaseViewController {
         }
         feedbackHideWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.8, execute: workItem)
+    }
+}
+
+extension FavoritesViewController: UISearchResultsUpdating {
+
+    func updateSearchResults(for searchController: UISearchController) {
+        let newKeyword = searchController.searchBar.text ?? ""
+        guard newKeyword != keyword else { return }
+        keyword = newKeyword
+        reloadVisiblePhotos()
     }
 }
 
