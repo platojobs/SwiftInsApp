@@ -7,7 +7,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 ## Features
 
 - **Gallery**: fetches the public [picsum.photos](https://picsum.photos) API through Moya and renders a two-column grid; supports pull-to-refresh, pagination (20 items per page), and Kingfisher image loading/caching.
-- **Search**: builds the full Picsum catalog (about 1,000 photos) in the background and filters it by author name or Picsum ID. Input is debounced by 250 ms, and results reuse the gallery grid, favorites, and detail flow.
+- **Search**: builds the full Picsum catalog (about 1,000 photos) in the background and filters it by author name or Picsum ID. The idle state shows recent searches and popular authors; tapping an author opens their photo grid. Input is debounced by 250 ms, and results reuse the gallery grid, favorites, and detail flow.
 - **Favorites**: save or remove photos from the grid card and the detail screen, browse them in a dedicated tab with long-press removal. Entries persist as a local JSON file across launches, with no account or backend required.
 - **Browsing history**: photos you open are recorded locally, newest first. The History tab lets you reopen a photo, remove a single entry, or clear everything, and the list survives relaunches.
 - **Photo detail**: large preview, author, original size, Picsum ID, and an option to open the original image in Safari. Swipe left or right on the detail screen to move through photos from the same list; tap the preview for a full-screen viewer that also pages between them (with a page indicator), supports pinch / double-tap zoom, and dismisses with a downward swipe. Tap the photo to hide or restore the controls, and use the bottom bar to favorite, save, or share the current photo.
