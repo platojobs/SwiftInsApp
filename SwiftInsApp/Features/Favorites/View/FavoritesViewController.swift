@@ -6,6 +6,7 @@ import UIKit
 final class FavoritesViewController: BaseViewController {
 
     private let store: any FavoritesStoring
+    private let collectionsStore: any CollectionsStoring
     private var cancellables = Set<AnyCancellable>()
     private var photos: [Photo] = []
 
@@ -34,9 +35,21 @@ final class FavoritesViewController: BaseViewController {
     private let selectionBar = UIView()
     private let selectAllButton = UIButton(type: .system)
     private let deleteButton = UIButton(type: .system)
+    private let feedbackLabel = UILabel()
+    private var feedbackHideWorkItem: DispatchWorkItem?
+    private lazy var collectionsButton = UIBarButtonItem(
+        image: UIImage(systemName: "folder"),
+        style: .plain,
+        target: self,
+        action: #selector(openCollections)
+    )
 
-    init(store: any FavoritesStoring = FavoritesStore.shared) {
+    init(
+        store: any FavoritesStoring = FavoritesStore.shared,
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared
+    ) {
         self.store = store
+        self.collectionsStore = collectionsStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -58,6 +71,8 @@ final class FavoritesViewController: BaseViewController {
     private func setupNavigation() {
         selectButton.accessibilityIdentifier = "selectFavorites"
         cancelButton.accessibilityIdentifier = "cancelSelection"
+        collectionsButton.accessibilityIdentifier = "openCollections"
+        collectionsButton.accessibilityLabel = localized("collections.title")
         updateNavigationItems()
     }
 
@@ -130,6 +145,31 @@ final class FavoritesViewController: BaseViewController {
         view.addSubview(collectionView)
         view.addSubview(overlayView)
 
+        feedbackLabel.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        feedbackLabel.adjustsFontForContentSizeCategory = true
+        feedbackLabel.textColor = .systemGreen
+        feedbackLabel.textAlignment = .center
+        feedbackLabel.numberOfLines = 0
+        feedbackLabel.layer.shadowColor = UIColor.black.cgColor
+        feedbackLabel.layer.shadowOpacity = 0.2
+        feedbackLabel.layer.shadowRadius = 3
+        feedbackLabel.layer.shadowOffset = CGSize(width: 0, height: 1)
+        feedbackLabel.accessibilityIdentifier = "favorites.feedback"
+        feedbackLabel.isHidden = true
+        view.addSubview(feedbackLabel)
+
+        feedbackLabel.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-84)
+            make.leading.greaterThanOrEqualTo(view.safeAreaLayoutGuide).offset(20)
+            make.trailing.lessThanOrEqualTo(view.safeAreaLayoutGuide).offset(-20)
+        }
+
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -173,6 +213,7 @@ final class FavoritesViewController: BaseViewController {
     }
 
     private func updateNavigationItems() {
+        navigationItem.leftBarButtonItem = isSelecting ? nil : collectionsButton
         navigationItem.rightBarButtonItem = isSelecting ? cancelButton : (photos.isEmpty ? nil : selectButton)
     }
 
@@ -238,6 +279,72 @@ final class FavoritesViewController: BaseViewController {
         }
         updateSelectionControls()
     }
+
+    @objc private func openCollections() {
+        navigationController?.pushViewController(
+            CollectionsViewController(store: collectionsStore, favoritesStore: store),
+            animated: true
+        )
+    }
+
+    private func presentAddToCollection(for photo: Photo) {
+        let sheet = UIAlertController(
+            title: localized("collections.addPhoto"),
+            message: nil,
+            preferredStyle: .actionSheet
+        )
+
+        collectionsStore.collections.forEach { collection in
+            sheet.addAction(UIAlertAction(title: collection.name, style: .default) { [weak self] _ in
+                self?.add(photo, to: collection)
+            })
+        }
+
+        sheet.addAction(UIAlertAction(title: localized("collections.create"), style: .default) { [weak self] _ in
+            self?.presentCreateCollection(with: photo)
+        })
+        sheet.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+        present(sheet, animated: true)
+    }
+
+    private func presentCreateCollection(with photo: Photo) {
+        let alert = UIAlertController(
+            title: localized("collections.create"),
+            message: nil,
+            preferredStyle: .alert
+        )
+        alert.addTextField { field in
+            field.placeholder = localized("collections.namePlaceholder")
+            field.clearButtonMode = .whileEditing
+        }
+        alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: localized("collections.createAction"), style: .default) { [weak self, weak alert] _ in
+            let name = alert?.textFields?.first?.text?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard let self, !name.isEmpty else { return }
+            let collection = self.collectionsStore.create(name: name)
+            self.add(photo, to: collection)
+        })
+        present(alert, animated: true)
+    }
+
+    private func add(_ photo: Photo, to collection: PhotoCollection) {
+        collectionsStore.add(photo, to: collection.id)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        showFeedback(localized("collections.added", collection.name))
+    }
+
+    private func showFeedback(_ text: String) {
+        feedbackLabel.text = text
+        feedbackLabel.isHidden = false
+
+        feedbackHideWorkItem?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.feedbackLabel.isHidden = true
+        }
+        feedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8, execute: workItem)
+    }
 }
 
 extension FavoritesViewController: UICollectionViewDataSource {
@@ -297,6 +404,13 @@ extension FavoritesViewController: UICollectionViewDelegate {
 
         let photo = photos[indexPath.item]
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            let addToCollection = UIAction(
+                title: localized("collections.addPhoto"),
+                image: UIImage(systemName: "folder.badge.plus")
+            ) { _ in
+                self?.presentAddToCollection(for: photo)
+            }
+
             let remove = UIAction(
                 title: localized("common.unfavorite"),
                 image: UIImage(systemName: "heart.slash"),
@@ -304,7 +418,7 @@ extension FavoritesViewController: UICollectionViewDelegate {
             ) { _ in
                 self?.store.remove(photo.id)
             }
-            return UIMenu(children: [remove])
+            return UIMenu(children: [addToCollection, remove])
         }
     }
 }

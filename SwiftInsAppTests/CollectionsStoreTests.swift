@@ -1,0 +1,85 @@
+import XCTest
+@testable import SwiftInsApp
+
+/// 收藏夹本地存储：创建、重命名、删除、去重添加与持久化。
+@MainActor
+final class CollectionsStoreTests: XCTestCase {
+
+    func testCreateRenameAndDeleteCollection() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        XCTAssertTrue(store.collections.isEmpty)
+
+        let collection = store.create(name: "  旅行  ")
+        XCTAssertEqual(collection.name, "旅行", "创建时应去除首尾空格")
+        XCTAssertEqual(store.collections.count, 1)
+
+        store.rename(id: collection.id, to: "城市")
+        XCTAssertEqual(store.collections.first?.name, "城市")
+
+        store.delete(id: collection.id)
+        XCTAssertTrue(store.collections.isEmpty)
+    }
+
+    func testAddPhotoDeduplicatesAndRemove() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        let collection = store.create(name: "旅行")
+        let photo = Self.makePhoto(id: "1")
+
+        store.add(photo, to: collection.id)
+        store.add(photo, to: collection.id)
+
+        XCTAssertEqual(store.collections.first?.photos.count, 1, "同一张图片不应重复加入")
+        XCTAssertTrue(store.contains(photoID: photo.id, in: collection.id))
+
+        store.remove(photoID: photo.id, from: collection.id)
+        XCTAssertEqual(store.collections.first?.photos.count, 0)
+        XCTAssertFalse(store.contains(photoID: photo.id, in: collection.id))
+    }
+
+    func testNewestCollectionComesFirst() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        store.create(name: "第一个")
+        store.create(name: "第二个")
+
+        XCTAssertEqual(store.collections.map(\.name), ["第二个", "第一个"])
+    }
+
+    func testCollectionsPersistAcrossRelaunch() async {
+        let fileURL = Self.makeTempFileURL()
+        let store = CollectionsStore(fileURL: fileURL)
+        let collection = store.create(name: "旅行")
+        store.add(Self.makePhoto(id: "7"), to: collection.id)
+
+        var reloaded: CollectionsStore?
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline {
+            let candidate = CollectionsStore(fileURL: fileURL)
+            if !candidate.collections.isEmpty {
+                reloaded = candidate
+                break
+            }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+
+        XCTAssertEqual(reloaded?.collections.first?.name, "旅行")
+        XCTAssertEqual(reloaded?.collections.first?.photos.first?.id, "7")
+    }
+
+    private static func makeTempFileURL() -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent("collections-tests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("collections.json")
+    }
+
+    private static func makePhoto(id: String) -> Photo {
+        let url = URL(string: "https://picsum.photos/id/\(id)/600/600")!
+        return Photo(
+            id: id,
+            author: "Author \(id)",
+            width: 600,
+            height: 600,
+            url: url,
+            downloadUrl: url
+        )
+    }
+}

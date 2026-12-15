@@ -45,6 +45,23 @@
 /* 收藏 */
 "favorites.empty.title" = "还没有收藏";
 "favorites.empty.message" = "在图库里点按图片右上角的心形，收藏的图片会出现在这里";
+"collections.title" = "收藏夹";
+"collections.create" = "新建收藏夹";
+"collections.rename" = "重命名收藏夹";
+"collections.delete" = "删除收藏夹";
+"collections.deleteConfirm" = "删除后收藏夹内的图片不会取消收藏。";
+"collections.namePlaceholder" = "收藏夹名称";
+"collections.createAction" = "创建";
+"collections.saveAction" = "保存";
+"collections.manage" = "管理收藏夹";
+"collections.empty.title" = "还没有收藏夹";
+"collections.empty.message" = "点按右上角新建收藏夹，把喜欢的图片归类整理";
+"collections.detail.empty.title" = "收藏夹为空";
+"collections.detail.empty.message" = "在收藏页长按图片，选择「添加到收藏夹」";
+"collections.count" = "%d 张图片";
+"collections.addPhoto" = "添加到收藏夹";
+"collections.removePhoto" = "从收藏夹移除";
+"collections.added" = "已添加到「%@」";
 "favorites.deleteCount" = "删除(%ld)";
 
 /* 浏览历史 */

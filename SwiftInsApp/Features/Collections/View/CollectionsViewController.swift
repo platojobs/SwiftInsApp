@@ -1,0 +1,310 @@
+import Combine
+import Kingfisher
+import SnapKit
+import UIKit
+
+/// 收藏夹列表：新建、重命名与删除收藏夹，点按进入收藏夹详情。
+final class CollectionsViewController: BaseViewController {
+
+    private let store: any CollectionsStoring
+    private let favoritesStore: any FavoritesStoring
+    private var cancellables = Set<AnyCancellable>()
+    private var collections: [PhotoCollection] = []
+
+    private let tableView = UITableView(frame: .zero, style: .plain)
+    private let overlayView = StateOverlayView()
+
+    private lazy var createButton = UIBarButtonItem(
+        image: UIImage(systemName: "plus"),
+        style: .plain,
+        target: self,
+        action: #selector(presentCreateCollection)
+    )
+
+    init(
+        store: any CollectionsStoring = CollectionsStore.shared,
+        favoritesStore: any FavoritesStoring = FavoritesStore.shared
+    ) {
+        self.store = store
+        self.favoritesStore = favoritesStore
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = localized("collections.title")
+        setupNavigation()
+        setupViews()
+        bindStore()
+        render(store.collections)
+    }
+
+    private func setupNavigation() {
+        createButton.accessibilityIdentifier = "createCollection"
+        createButton.accessibilityLabel = localized("collections.create")
+        navigationItem.rightBarButtonItem = createButton
+    }
+
+    private func setupViews() {
+        tableView.backgroundColor = .clear
+        tableView.separatorInset = UIEdgeInsets(top: 0, left: 84, bottom: 0, right: 20)
+        tableView.rowHeight = 76
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.register(CollectionCell.self, forCellReuseIdentifier: CollectionCell.reuseIdentifier)
+
+        view.addSubview(tableView)
+        view.addSubview(overlayView)
+
+        tableView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+
+        overlayView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+    }
+
+    private func bindStore() {
+        store.collectionsPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] collections in
+                self?.render(collections)
+            }
+            .store(in: &cancellables)
+    }
+
+    private func render(_ collections: [PhotoCollection]) {
+        self.collections = collections
+        tableView.reloadData()
+
+        if collections.isEmpty {
+            tableView.isHidden = true
+            overlayView.showEmpty(
+                title: localized("collections.empty.title"),
+                message: localized("collections.empty.message"),
+                icon: "folder"
+            )
+        } else {
+            tableView.isHidden = false
+            overlayView.hide()
+        }
+    }
+
+    @objc private func presentCreateCollection() {
+        presentNameAlert(
+            title: localized("collections.create"),
+            name: "",
+            actionTitle: localized("collections.createAction")
+        ) { [weak self] name in
+            self?.store.create(name: name)
+        }
+    }
+
+    private func presentRename(_ collection: PhotoCollection) {
+        presentNameAlert(
+            title: localized("collections.rename"),
+            name: collection.name,
+            actionTitle: localized("collections.saveAction")
+        ) { [weak self] name in
+            self?.store.rename(id: collection.id, to: name)
+        }
+    }
+
+    private func presentNameAlert(
+        title: String,
+        name: String,
+        actionTitle: String,
+        onConfirm: @escaping (String) -> Void
+    ) {
+        let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
+        alert.addTextField { field in
+            field.text = name
+            field.placeholder = localized("collections.namePlaceholder")
+            field.clearButtonMode = .whileEditing
+        }
+        alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: actionTitle, style: .default) { [weak alert] _ in
+            let text = alert?.textFields?.first?.text?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !text.isEmpty else { return }
+            onConfirm(text)
+        })
+        present(alert, animated: true)
+    }
+
+    private func presentDelete(_ collection: PhotoCollection) {
+        let alert = UIAlertController(
+            title: localized("collections.delete"),
+            message: localized("collections.deleteConfirm"),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: localized("common.delete"), style: .destructive) { [weak self] _ in
+            self?.store.delete(id: collection.id)
+        })
+        present(alert, animated: true)
+    }
+}
+
+extension CollectionsViewController: UITableViewDataSource {
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        collections.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        guard let cell = tableView.dequeueReusableCell(
+            withIdentifier: CollectionCell.reuseIdentifier,
+            for: indexPath
+        ) as? CollectionCell else {
+            return UITableViewCell()
+        }
+        cell.configure(with: collections[indexPath.row])
+        return cell
+    }
+}
+
+extension CollectionsViewController: UITableViewDelegate {
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        let collection = collections[indexPath.row]
+        navigationController?.pushViewController(
+            CollectionDetailViewController(
+                collectionID: collection.id,
+                store: store,
+                favoritesStore: favoritesStore
+            ),
+            animated: true
+        )
+    }
+
+    func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        let collection = collections[indexPath.row]
+
+        let delete = UIContextualAction(
+            style: .destructive,
+            title: localized("common.delete")
+        ) { [weak self] _, _, completion in
+            self?.store.delete(id: collection.id)
+            completion(true)
+        }
+
+        let rename = UIContextualAction(
+            style: .normal,
+            title: localized("collections.rename")
+        ) { [weak self] _, _, completion in
+            self?.presentRename(collection)
+            completion(true)
+        }
+        rename.backgroundColor = AppTheme.accent
+
+        return UISwipeActionsConfiguration(actions: [delete, rename])
+    }
+}
+
+/// 收藏夹行：封面、名称与图片数量。
+private final class CollectionCell: UITableViewCell {
+
+    static let reuseIdentifier = "CollectionCell"
+
+    private let coverView = UIImageView()
+    private let nameLabel = UILabel()
+    private let countLabel = UILabel()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setup()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        coverView.kf.cancelDownloadTask()
+        coverView.image = nil
+    }
+
+    func configure(with collection: PhotoCollection) {
+        nameLabel.text = collection.name
+        countLabel.text = localized("collections.count", collection.photos.count)
+
+        if let cover = collection.photos.first {
+            coverView.image = UIImage(systemName: "photo")
+            coverView.tintColor = AppTheme.secondaryText
+            coverView.kf.setImage(
+                with: cover.thumbnailURL,
+                options: [.transition(.fade(0.2))]
+            )
+        } else {
+            coverView.kf.cancelDownloadTask()
+            coverView.image = UIImage(systemName: "folder")
+            coverView.tintColor = AppTheme.secondaryText
+        }
+
+        isAccessibilityElement = true
+        accessibilityLabel = collection.name
+        accessibilityValue = countLabel.text
+        accessibilityTraits = .button
+    }
+
+    private func setup() {
+        backgroundColor = .clear
+        selectionStyle = .none
+
+        coverView.contentMode = .scaleAspectFill
+        coverView.clipsToBounds = true
+        coverView.backgroundColor = AppTheme.cardBackground
+        coverView.layer.cornerRadius = 12
+        coverView.layer.cornerCurve = .continuous
+
+        nameLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        nameLabel.adjustsFontForContentSizeCategory = true
+        nameLabel.textColor = AppTheme.primaryText
+
+        countLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        countLabel.adjustsFontForContentSizeCategory = true
+        countLabel.textColor = AppTheme.secondaryText
+
+        contentView.addSubview(coverView)
+        contentView.addSubview(nameLabel)
+        contentView.addSubview(countLabel)
+
+        coverView.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(20)
+            make.centerY.equalToSuperview()
+            make.width.height.equalTo(52)
+        }
+
+        nameLabel.snp.makeConstraints { make in
+            make.leading.equalTo(coverView.snp.trailing).offset(12)
+            make.trailing.equalToSuperview().offset(-20)
+            make.top.equalToSuperview().offset(16)
+        }
+
+        countLabel.snp.makeConstraints { make in
+            make.leading.equalTo(nameLabel)
+            make.trailing.equalTo(nameLabel)
+            make.top.equalTo(nameLabel.snp.bottom).offset(3)
+        }
+    }
+}

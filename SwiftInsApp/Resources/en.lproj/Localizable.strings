@@ -45,6 +45,23 @@
 /* Favorites */
 "favorites.empty.title" = "No Favorites Yet";
 "favorites.empty.message" = "Tap the heart on a photo in Gallery to save it here";
+"collections.title" = "Collections";
+"collections.create" = "New Collection";
+"collections.rename" = "Rename Collection";
+"collections.delete" = "Delete Collection";
+"collections.deleteConfirm" = "Photos remain in favorites after deleting a collection.";
+"collections.namePlaceholder" = "Collection name";
+"collections.createAction" = "Create";
+"collections.saveAction" = "Save";
+"collections.manage" = "Manage collection";
+"collections.empty.title" = "No Collections";
+"collections.empty.message" = "Tap + to create a collection and group your favorite photos";
+"collections.detail.empty.title" = "Empty Collection";
+"collections.detail.empty.message" = "Long-press a photo in Favorites and choose Add to Collection";
+"collections.count" = "%d photos";
+"collections.addPhoto" = "Add to Collection";
+"collections.removePhoto" = "Remove from Collection";
+"collections.added" = "Added to \"%@\"";
 "favorites.deleteCount" = "Delete (%ld)";
 
 /* Browsing History */
