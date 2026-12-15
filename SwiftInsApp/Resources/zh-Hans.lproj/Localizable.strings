@@ -89,6 +89,10 @@
 "detail.fullScreen" = "全屏查看";
 "detail.loadFallback" = "详情加载失败，当前展示列表中的信息";
 
+/* 全屏查看 */
+"viewer.play" = "播放幻灯片";
+"viewer.pause" = "暂停幻灯片";
+
 /* 图片导出 */
 "export.downloadFailed" = "图片下载失败，请检查网络后重试";
 "export.permissionDenied" = "没有相册写入权限，请在设置中允许 SwiftIns 添加照片";

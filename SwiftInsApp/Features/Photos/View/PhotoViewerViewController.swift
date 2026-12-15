@@ -3,8 +3,11 @@ import Kingfisher
 import SnapKit
 import UIKit
 
-/// 全屏图片查看器：支持左右翻页、收藏、保存 / 分享、双指缩放、双击放大 / 还原、下滑关闭。
+/// 全屏图片查看器：支持左右翻页、幻灯片自动播放、收藏、保存 / 分享、双指缩放、双击放大 / 还原、下滑关闭。
 final class PhotoViewerViewController: UIViewController {
+
+    /// 幻灯片播放时每张图片的停留时长。
+    private static let slideshowInterval: TimeInterval = 3
 
     /// 查看器内翻页完成后回调当前图片，便于上层详情页同步展示最后浏览的图片。
     var onPhotoChanged: ((Photo) -> Void)?
@@ -24,12 +27,15 @@ final class PhotoViewerViewController: UIViewController {
     private let closeButton = UIButton(type: .system)
     private let pageLabel = UILabel()
     private let actionBar = UIStackView()
+    private let playbackButton = UIButton(type: .system)
     private let favoriteButton = UIButton(type: .system)
     private let saveButton = UIButton(type: .system)
     private let shareButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
     private var feedbackHideWorkItem: DispatchWorkItem?
     private var isChromeHidden = false
+    private var isPlayingSlideshow = false
+    private var slideshowTimer: Timer?
 
     init(
         photos: [Photo],
@@ -69,6 +75,7 @@ final class PhotoViewerViewController: UIViewController {
         setupPageLabel()
         setupActionBar()
         bindFavorites()
+        observeAppLifecycle()
         updatePageLabel()
         updateFavoriteAppearance()
         recordCurrentPhoto()
@@ -154,6 +161,15 @@ final class PhotoViewerViewController: UIViewController {
 
     private func setupActionBar() {
         configureActionButton(
+            playbackButton,
+            symbol: "play.fill",
+            identifier: "viewer.playback",
+            action: #selector(toggleSlideshow)
+        )
+        playbackButton.isHidden = photos.count <= 1
+        updatePlaybackAppearance()
+
+        configureActionButton(
             favoriteButton,
             symbol: "heart",
             identifier: "viewer.favorite",
@@ -175,7 +191,7 @@ final class PhotoViewerViewController: UIViewController {
         actionBar.axis = .horizontal
         actionBar.alignment = .center
         actionBar.spacing = 20
-        [favoriteButton, saveButton, shareButton].forEach(actionBar.addArrangedSubview)
+        [playbackButton, favoriteButton, saveButton, shareButton].forEach(actionBar.addArrangedSubview)
 
         feedbackLabel.font = .appFont(
             size: 13,
@@ -253,6 +269,93 @@ final class PhotoViewerViewController: UIViewController {
         favoriteButton.configuration = configuration
         favoriteButton.accessibilityLabel = localized(
             isFavorite ? "common.unfavorite" : "common.favorite"
+        )
+    }
+
+    // MARK: - Slideshow
+
+    private func observeAppLifecycle() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleAppDidEnterBackground),
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil
+        )
+    }
+
+    @objc private func handleAppDidEnterBackground() {
+        stopSlideshow()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        stopSlideshow()
+    }
+
+    @objc private func toggleSlideshow() {
+        if isPlayingSlideshow {
+            stopSlideshow()
+        } else {
+            startSlideshow()
+        }
+    }
+
+    private func startSlideshow() {
+        guard photos.count > 1, !isPlayingSlideshow else { return }
+        isPlayingSlideshow = true
+        updatePlaybackAppearance()
+        scheduleNextSlide()
+    }
+
+    private func stopSlideshow() {
+        guard isPlayingSlideshow else { return }
+        isPlayingSlideshow = false
+        slideshowTimer?.invalidate()
+        slideshowTimer = nil
+        updatePlaybackAppearance()
+    }
+
+    private func scheduleNextSlide() {
+        slideshowTimer?.invalidate()
+        slideshowTimer = Timer.scheduledTimer(
+            withTimeInterval: Self.slideshowInterval,
+            repeats: false
+        ) { [weak self] _ in
+            self?.advanceToNextSlide()
+        }
+    }
+
+    /// 自动翻到下一张，播放到末尾后回到第一张继续循环。
+    private func advanceToNextSlide() {
+        guard isPlayingSlideshow, photos.count > 1 else { return }
+
+        let nextIndex = (currentIndex + 1) % photos.count
+        guard let page = makePage(at: nextIndex) else { return }
+
+        currentIndex = nextIndex
+        pageController.setViewControllers(
+            [page],
+            direction: .forward,
+            animated: true
+        ) { [weak self] _ in
+            guard let self, self.isPlayingSlideshow else { return }
+            self.updatePageLabel()
+            self.updateFavoriteAppearance()
+            self.recordCurrentPhoto()
+            self.onPhotoChanged?(self.photos[nextIndex])
+            self.scheduleNextSlide()
+        }
+    }
+
+    private func updatePlaybackAppearance() {
+        var configuration = playbackButton.configuration
+        configuration?.image = UIImage(
+            systemName: isPlayingSlideshow ? "pause.fill" : "play.fill",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        )
+        playbackButton.configuration = configuration
+        playbackButton.accessibilityLabel = localized(
+            isPlayingSlideshow ? "viewer.pause" : "viewer.play"
         )
     }
 
@@ -435,6 +538,8 @@ extension PhotoViewerViewController: UIPageViewControllerDelegate {
             let page = pageViewController.viewControllers?.first as? PhotoViewerPageViewController,
             let index = photos.firstIndex(where: { $0.id == page.photo.id })
         else { return }
+        // 手动翻页后停止幻灯片，把节奏交回用户。
+        stopSlideshow()
         currentIndex = index
         updatePageLabel()
         updateFavoriteAppearance()

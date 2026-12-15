@@ -89,6 +89,10 @@
 "detail.fullScreen" = "Full Screen";
 "detail.loadFallback" = "Couldn't load details. Showing information from the list.";
 
+/* Full Screen Viewer */
+"viewer.play" = "Play Slideshow";
+"viewer.pause" = "Pause Slideshow";
+
 /* Photo Export */
 "export.downloadFailed" = "Couldn't download the image. Check your connection and try again.";
 "export.permissionDenied" = "SwiftIns doesn't have permission to add photos. Allow it in Settings.";
