@@ -7,6 +7,7 @@
 ## 功能
 
 - **图库**：通过 Moya 请求 [picsum.photos](https://picsum.photos) 公开接口，双列网格展示；支持下拉刷新、滚动分页（每页 20 张）、Kingfisher 图片加载与缓存；加载更多失败时保留已有内容并提供底部重试，刷新失败时保留当前列表并提示。
+- **网格显示**：图库、搜索、作者作品、收藏、历史与收藏夹详情统一支持两列 / 三列切换，选择写入本地偏好，重启后保持。
 - **搜索**：进入搜索页后在后台拉取 Picsum 全量图片目录（约 1000 张），按作者名或 Picsum ID 检索；空闲态展示最近搜索与热门作者，点按作者进入其作品页；输入防抖 250ms，结果复用图库网格，可直接收藏与进入详情。
 - **收藏**：列表卡片右上角与详情页均可收藏 / 取消收藏，收藏页集中查看、长按可移除；收藏页支持按作者名或 Picsum ID 搜索，并可切换「最近收藏 / 按作者名」排序；选择模式下可全选批量删除或批量保存到相册（串行下载并逐张反馈进度）；数据写入本地 JSON 文件，重启后保留，无需登录与后端。
 - **收藏夹**：在收藏页新建收藏夹，长按图片加入；收藏夹支持重命名、删除与移除图片，内容同样持久化在本地，删除收藏夹不会取消收藏。
@@ -46,7 +47,7 @@ SwiftInsApp/
 │   ├── Networking/         # PhotoAPI、NetworkClient、MoyaNetworkClient、NetworkError
 │   ├── Storage/            # FavoritesStore（收藏的本地持久化）
 │   ├── Theme/              # AppTheme、UIColor+Hex
-│   └── UI/                 # CardView、StateOverlayView、PhotoGridLayout
+│   └── UI/                 # CardView、StateOverlayView、PhotoGridLayout、PhotoGridDensity
 ├── Features/
 │   ├── Photos/
 │   │   ├── Model/          # Photo
@@ -99,7 +100,7 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
   -only-testing:SwiftInsAppTests
 ```
 
-运行 UI 测试（真实启动 App，覆盖搜索、收藏搜索与批量保存、浏览历史分组、保存到相册、详情滑动、全屏查看、翻页、幻灯片与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
+运行 UI 测试（真实启动 App，覆盖搜索、收藏搜索与批量保存、浏览历史分组、网格密度、保存到相册、详情滑动、全屏查看、翻页、幻灯片与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \

@@ -7,6 +7,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 ## Features
 
 - **Gallery**: fetches the public [picsum.photos](https://picsum.photos) API through Moya and renders a two-column grid; supports pull-to-refresh, pagination (20 items per page), and Kingfisher image loading/caching.
+- **Grid layout**: gallery, search, author photos, favorites, history, and collection detail all support switching between two and three columns; the choice is stored locally and restored on relaunch.
 - **Search**: builds the full Picsum catalog (about 1,000 photos) in the background and filters it by author name or Picsum ID. The idle state shows recent searches and popular authors; tapping an author opens their photo grid. Input is debounced by 250 ms, and results reuse the gallery grid, favorites, and detail flow.
 - **Favorites**: save or remove photos from the grid card and the detail screen, browse them in a dedicated tab with long-press removal. The tab supports searching by author or Picsum ID, switching between "recently added" and "author name" sorting, and a selection mode that can batch-delete or batch-save to the photo library with per-photo progress. Entries persist as a local JSON file across launches, with no account or backend required.
 - **Collections**: create collections from the favorites tab and long-press a photo to add it. Collections support rename, delete, and photo removal, persist locally, and deleting a collection does not unfavorite its photos.
@@ -45,7 +46,7 @@ SwiftInsApp/
 │   ├── Networking/         # PhotoAPI, NetworkClient, MoyaNetworkClient, NetworkError
 │   ├── Storage/            # FavoritesStore (local favorites persistence)
 │   ├── Theme/              # AppTheme, UIColor+Hex
-│   └── UI/                 # CardView, StateOverlayView, PhotoGridLayout
+│   └── UI/                 # CardView, StateOverlayView, PhotoGridLayout, PhotoGridDensity
 ├── Features/
 │   ├── Photos/
 │   │   ├── Model/          # Photo
@@ -89,7 +90,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI tests (launch the app and exercise search, favorites search and batch save, history grouping, save-to-library, detail swiping, the full-screen viewer, paging, the slideshow, and its actions):
+Run the UI tests (launch the app and exercise search, favorites search and batch save, history grouping, grid density, save-to-library, detail swiping, the full-screen viewer, paging, the slideshow, and its actions):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
