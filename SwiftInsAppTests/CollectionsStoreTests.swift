@@ -54,7 +54,8 @@ final class CollectionsStoreTests: XCTestCase {
         let deadline = Date().addingTimeInterval(3)
         while Date() < deadline {
             let candidate = CollectionsStore(fileURL: fileURL)
-            if !candidate.collections.isEmpty {
+            // 创建收藏夹与加入图片是两次异步写入，需等到图片也落盘后再断言。
+            if candidate.collections.first?.photos.first?.id == "7" {
                 reloaded = candidate
                 break
             }
