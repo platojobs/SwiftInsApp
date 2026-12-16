@@ -151,6 +151,7 @@
 "about.export.value" = "Save to library and system share";
 "about.version" = "Version %@ · Swift & UIKit";
 "about.repository" = "View GitHub Repository";
+"about.privacy" = "Privacy Policy";
 "about.storage" = "Storage";
 "about.cacheUsage" = "Cache Usage";
 "about.cacheCalculating" = "Calculating…";

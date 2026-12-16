@@ -151,6 +151,7 @@
 "about.export.value" = "保存到相册、系统分享";
 "about.version" = "版本 %@ · Swift & UIKit";
 "about.repository" = "查看 GitHub 仓库";
+"about.privacy" = "隐私政策";
 "about.storage" = "存储";
 "about.cacheUsage" = "缓存占用";
 "about.cacheCalculating" = "计算中…";

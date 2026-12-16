@@ -85,6 +85,12 @@ final class AboutViewController: BaseViewController {
         repoButton.snp.makeConstraints { make in
             make.height.equalTo(50)
         }
+
+        let privacyButton = makePrivacyButton()
+        contentStack.addArrangedSubview(privacyButton)
+        privacyButton.snp.makeConstraints { make in
+            make.height.equalTo(50)
+        }
     }
 
     private func makeHeader() -> UIView {
@@ -389,6 +395,37 @@ final class AboutViewController: BaseViewController {
 
     @objc private func openRepository() {
         guard let url = URL(string: "https://github.com/platojobs/SwiftInsApp") else { return }
+        UIApplication.shared.open(url)
+    }
+
+    private func makePrivacyButton() -> UIButton {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.title = localized("about.privacy")
+        configuration.image = UIImage(systemName: "hand.raised")
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.cornerStyle = .large
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 16,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
+            return outgoing
+        }
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
+
+        let button = UIButton(configuration: configuration)
+        button.accessibilityIdentifier = "openPrivacyPolicy"
+        button.addTarget(self, action: #selector(openPrivacyPolicy), for: .touchUpInside)
+        return button
+    }
+
+    @objc private func openPrivacyPolicy() {
+        guard let url = URL(string: "https://platojobs.github.io/SwiftInsApp/privacy-policy") else { return }
         UIApplication.shared.open(url)
     }
 }
