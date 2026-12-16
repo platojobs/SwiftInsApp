@@ -13,6 +13,7 @@ final class CollectionsViewController: BaseViewController {
 
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let overlayView = StateOverlayView()
+    private let toast = FeedbackToast()
 
     private lazy var createButton = UIBarButtonItem(
         image: UIImage(systemName: "plus"),
@@ -137,6 +138,21 @@ final class CollectionsViewController: BaseViewController {
         present(alert, animated: true)
     }
 
+    /// 删除收藏夹并给出撤销入口，避免误删整理好的分类。
+    private func delete(_ collection: PhotoCollection) {
+        let snapshot = store.collections
+        store.delete(id: collection.id)
+
+        toast.show(
+            localized("collections.deleted", collection.name),
+            in: view,
+            actionTitle: localized("common.undo"),
+            duration: 5
+        ) { [weak self] in
+            self?.store.restore(snapshot)
+        }
+    }
+
     private func presentDelete(_ collection: PhotoCollection) {
         let alert = UIAlertController(
             title: localized("collections.delete"),
@@ -194,7 +210,7 @@ extension CollectionsViewController: UITableViewDelegate {
             style: .destructive,
             title: localized("common.delete")
         ) { [weak self] _, _, completion in
-            self?.store.delete(id: collection.id)
+            self?.delete(collection)
             completion(true)
         }
 

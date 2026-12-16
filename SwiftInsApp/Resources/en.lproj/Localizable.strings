@@ -59,6 +59,7 @@
 "collections.rename" = "Rename Collection";
 "collections.delete" = "Delete Collection";
 "collections.deleteConfirm" = "Photos remain in favorites after deleting a collection.";
+"collections.deleted" = "Deleted \"%@\"";
 "collections.namePlaceholder" = "Collection name";
 "collections.createAction" = "Create";
 "collections.saveAction" = "Save";

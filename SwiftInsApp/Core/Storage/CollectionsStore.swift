@@ -24,6 +24,8 @@ protocol CollectionsStoring: AnyObject {
 
     func delete(id: String)
 
+    func restore(_ collections: [PhotoCollection])
+
     func add(_ photo: Photo, to collectionID: String)
 
     func remove(photoID: String, from collectionID: String)
@@ -86,6 +88,11 @@ final class CollectionsStore: CollectionsStoring {
 
     func delete(id: String) {
         apply(collections.filter { $0.id != id })
+    }
+
+    /// 用删除前的快照整体恢复收藏夹，供「撤销」使用。
+    func restore(_ collections: [PhotoCollection]) {
+        apply(collections)
     }
 
     func add(_ photo: Photo, to collectionID: String) {
