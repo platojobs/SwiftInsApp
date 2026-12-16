@@ -266,6 +266,12 @@ final class PhotoViewerViewController: UIViewController {
 
     private func updatePageLabel() {
         pageLabel.text = "\(currentIndex + 1) / \(photos.count)"
+        // 视觉上保留紧凑的「1 / 6」，VoiceOver 读出更完整的语义。
+        pageLabel.accessibilityValue = localized(
+            "viewer.page.value",
+            currentIndex + 1,
+            photos.count
+        )
     }
 
     private func setupActionBar() {

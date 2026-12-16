@@ -118,6 +118,7 @@
 "viewer.pause" = "暂停幻灯片";
 "viewer.interval.title" = "幻灯片间隔";
 "viewer.interval.seconds" = "%d 秒";
+"viewer.page.value" = "第 %d 张，共 %d 张";
 
 /* 图片导出 */
 "export.downloadFailed" = "图片下载失败，请检查网络后重试";
