@@ -63,7 +63,7 @@
 "collections.empty.title" = "No Collections";
 "collections.empty.message" = "Tap + to create a collection and group your favorite photos";
 "collections.detail.empty.title" = "Empty Collection";
-"collections.detail.empty.message" = "Long-press a photo in Favorites and choose Add to Collection";
+"collections.detail.empty.message" = "Long-press a photo in Favorites or use Add to Collection in photo details";
 "collections.count" = "%d photos";
 "collections.addPhoto" = "Add to Collection";
 "collections.removePhoto" = "Remove from Collection";

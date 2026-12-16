@@ -8,12 +8,14 @@ final class PhotoDetailViewController: BaseViewController {
 
     private var viewModel: PhotoDetailViewModel
     private let favoritesStore: any FavoritesStoring
+    private let collectionsStore: any CollectionsStoring
     private let exportService: any PhotoExporting
     private let historyStore: any BrowsingHistoryStoring
     private let contextPhotos: [Photo]
     private var cancellables = Set<AnyCancellable>()
     private var viewModelCancellables = Set<AnyCancellable>()
     private var isExporting = false
+    private var feedbackHideWorkItem: DispatchWorkItem?
 
     private let imageView = UIImageView()
     private let infoCard = CardView()
@@ -40,16 +42,24 @@ final class PhotoDetailViewController: BaseViewController {
         target: self,
         action: #selector(sharePhoto)
     )
+    private lazy var collectionButton = UIBarButtonItem(
+        image: UIImage(systemName: "folder.badge.plus"),
+        style: .plain,
+        target: self,
+        action: #selector(presentAddToCollection)
+    )
 
     init(
         photo: Photo,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared,
         exportService: any PhotoExporting = PhotoExportService(),
         historyStore: any BrowsingHistoryStoring = BrowsingHistoryStore.shared,
         contextPhotos: [Photo] = []
     ) {
         self.viewModel = PhotoDetailViewModel(photo: photo)
         self.favoritesStore = favoritesStore
+        self.collectionsStore = collectionsStore
         self.exportService = exportService
         self.historyStore = historyStore
         self.contextPhotos = contextPhotos
@@ -78,7 +88,9 @@ final class PhotoDetailViewController: BaseViewController {
 
     private func setupNavigationItems() {
         shareButton.accessibilityLabel = localized("common.share")
-        navigationItem.rightBarButtonItems = [favoriteButton, shareButton]
+        collectionButton.accessibilityIdentifier = "addToCollection"
+        collectionButton.accessibilityLabel = localized("collections.addPhoto")
+        navigationItem.rightBarButtonItems = [favoriteButton, shareButton, collectionButton]
         updateFavoriteAppearance()
     }
 
@@ -247,6 +259,7 @@ final class PhotoDetailViewController: BaseViewController {
         feedbackLabel.textAlignment = .center
         feedbackLabel.numberOfLines = 0
         feedbackLabel.isHidden = true
+        feedbackLabel.accessibilityIdentifier = "detail.feedback"
 
         var detailRetryConfiguration = UIButton.Configuration.plain()
         detailRetryConfiguration.title = localized("common.retry")
@@ -426,6 +439,72 @@ final class PhotoDetailViewController: BaseViewController {
             initialQuery: viewModel.photo.author
         )
         navigationController?.pushViewController(controller, animated: true)
+    }
+
+    /// 详情页的「添加到收藏夹」入口：列出已有收藏夹，也可以就地新建一个。
+    @objc private func presentAddToCollection() {
+        let photo = viewModel.photo
+        let sheet = UIAlertController(
+            title: localized("collections.addPhoto"),
+            message: nil,
+            preferredStyle: .actionSheet
+        )
+
+        collectionsStore.collections.forEach { collection in
+            sheet.addAction(UIAlertAction(title: collection.name, style: .default) { [weak self] _ in
+                self?.add(photo, to: collection)
+            })
+        }
+
+        sheet.addAction(UIAlertAction(title: localized("collections.create"), style: .default) { [weak self] _ in
+            self?.presentCreateCollection(with: photo)
+        })
+        sheet.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = view
+            popover.sourceRect = view.bounds
+        }
+        present(sheet, animated: true)
+    }
+
+    private func presentCreateCollection(with photo: Photo) {
+        let alert = UIAlertController(
+            title: localized("collections.create"),
+            message: nil,
+            preferredStyle: .alert
+        )
+        alert.addTextField { field in
+            field.placeholder = localized("collections.namePlaceholder")
+            field.clearButtonMode = .whileEditing
+        }
+        alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: localized("collections.createAction"), style: .default) { [weak self, weak alert] _ in
+            let name = alert?.textFields?.first?.text?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard let self, !name.isEmpty else { return }
+            let collection = self.collectionsStore.create(name: name)
+            self.add(photo, to: collection)
+        })
+        present(alert, animated: true)
+    }
+
+    private func add(_ photo: Photo, to collection: PhotoCollection) {
+        collectionsStore.add(photo, to: collection.id)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        showFeedback(localized("collections.added", collection.name))
+    }
+
+    private func showFeedback(_ text: String) {
+        feedbackLabel.text = text
+        feedbackLabel.isHidden = false
+
+        feedbackHideWorkItem?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.feedbackLabel.isHidden = true
+        }
+        feedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8, execute: workItem)
     }
 
     @objc private func openViewer() {
