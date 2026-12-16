@@ -9,4 +9,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool {
         true
     }
+
+    /// 仅在全屏查看器展示期间允许横屏，其余界面固定竖屏。
+    func application(
+        _ application: UIApplication,
+        supportedInterfaceOrientationsFor window: UIWindow?
+    ) -> UIInterfaceOrientationMask {
+        AppOrientation.supported
+    }
 }

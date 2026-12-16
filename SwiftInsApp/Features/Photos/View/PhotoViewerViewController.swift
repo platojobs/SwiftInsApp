@@ -59,6 +59,15 @@ final class PhotoViewerViewController: UIViewController {
     override var prefersStatusBarHidden: Bool { true }
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
+    /// 查看器内允许横屏浏览，横竖屏都能满屏看图。
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .allButUpsideDown }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        AppOrientation.allowsLandscape = true
+        setNeedsUpdateOfSupportedInterfaceOrientations()
+    }
+
     private var currentPage: PhotoViewerPageViewController? {
         pageController.viewControllers?.first as? PhotoViewerPageViewController
     }
@@ -290,6 +299,11 @@ final class PhotoViewerViewController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         stopSlideshow()
+
+        // 关闭查看器后立刻收回横屏并转回竖屏，避免其他页面停留在横屏布局。
+        AppOrientation.allowsLandscape = false
+        setNeedsUpdateOfSupportedInterfaceOrientations()
+        AppOrientation.rotate(to: .portrait, in: view)
     }
 
     @objc private func toggleSlideshow() {
