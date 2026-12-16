@@ -53,6 +53,20 @@ final class CollectionsStoreTests: XCTestCase {
         XCTAssertTrue(store.contains(photoID: second.id, in: collection.id))
     }
 
+    func testReplacePhotosRestoresSnapshot() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        let collection = store.create(name: "旅行")
+        let photos = ["1", "2"].map { Self.makePhoto(id: $0) }
+        photos.forEach { store.add($0, to: collection.id) }
+        let snapshot = photos
+
+        store.remove(photoIDs: Set(snapshot.map(\.id)), from: collection.id)
+        XCTAssertTrue(store.collections.first?.photos.isEmpty == true)
+
+        store.replacePhotos(snapshot, in: collection.id)
+        XCTAssertEqual(store.collections.first?.photos.map(\.id), snapshot.map(\.id), "撤销后应恢复移除前的图片")
+    }
+
     func testNewestCollectionComesFirst() {
         let store = CollectionsStore(fileURL: Self.makeTempFileURL())
         store.create(name: "第一个")

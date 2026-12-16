@@ -54,6 +54,13 @@ final class FavoritesBatchUITests: XCTestCase {
             app.staticTexts["还没有收藏"].waitForExistence(timeout: 10),
             "批量删除后收藏页应回到空状态"
         )
+
+        // 删除后提供撤销，点按后收藏应恢复。
+        let undoButton = app.buttons["toast.action"]
+        XCTAssertTrue(undoButton.waitForExistence(timeout: 5), "批量删除后应提供撤销入口")
+        undoButton.tap()
+
+        XCTAssertTrue(favoriteCell.waitForExistence(timeout: 10), "撤销后收藏应恢复")
     }
 
     private func clearFavoritesIfNeeded(in app: XCUIApplication) {

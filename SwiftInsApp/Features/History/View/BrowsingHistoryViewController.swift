@@ -49,6 +49,7 @@ final class BrowsingHistoryViewController: BaseViewController {
     private let saveButton = UIButton(type: .system)
     private let deleteButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
+    private let toast = FeedbackToast()
     private var feedbackHideWorkItem: DispatchWorkItem?
 
     init(
@@ -331,8 +332,24 @@ final class BrowsingHistoryViewController: BaseViewController {
         guard !selectedIDs.isEmpty else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         let ids = selectedIDs
+        let snapshot = store.entries
         selectedIDs.removeAll()
         store.remove(ids: ids)
+        showUndoToast(
+            localized("common.deletedCount", ids.count),
+            snapshot: snapshot
+        )
+    }
+
+    private func showUndoToast(_ text: String, snapshot: [BrowsingHistoryEntry]) {
+        toast.show(
+            text,
+            in: view,
+            actionTitle: localized("common.undo"),
+            duration: 5
+        ) { [weak self] in
+            self?.store.restore(snapshot)
+        }
     }
 
     @objc private func saveSelected() {
@@ -427,7 +444,10 @@ final class BrowsingHistoryViewController: BaseViewController {
         )
         alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
         alert.addAction(UIAlertAction(title: localized("history.clear.confirm"), style: .destructive) { [weak self] _ in
-            self?.store.clear()
+            guard let self else { return }
+            let snapshot = self.store.entries
+            self.store.clear()
+            self.showUndoToast(localized("history.cleared"), snapshot: snapshot)
         })
         present(alert, animated: true)
     }

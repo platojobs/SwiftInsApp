@@ -31,6 +31,7 @@ final class CollectionDetailViewController: BaseViewController {
     private let saveButton = UIButton(type: .system)
     private let removeButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
+    private let toast = FeedbackToast()
     private var feedbackHideWorkItem: DispatchWorkItem?
 
     private lazy var selectButton = UIBarButtonItem(
@@ -337,9 +338,19 @@ final class CollectionDetailViewController: BaseViewController {
         guard !selectedIDs.isEmpty else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         let ids = selectedIDs
+        let snapshot = photos
         selectedIDs.removeAll()
         store.remove(photoIDs: ids, from: collectionID)
-        showFeedback(localized("collections.removedCount", ids.count))
+
+        toast.show(
+            localized("collections.removedCount", ids.count),
+            in: view,
+            actionTitle: localized("common.undo"),
+            duration: 5
+        ) { [weak self] in
+            guard let self else { return }
+            self.store.replacePhotos(snapshot, in: self.collectionID)
+        }
     }
 
     @objc private func saveSelected() {

@@ -40,6 +40,19 @@ final class BrowsingHistoryStoreTests: XCTestCase {
         XCTAssertEqual(store.entries.map(\.photo.id), ["1"])
     }
 
+    func testRestoreBringsBackDeletedEntries() {
+        let store = BrowsingHistoryStore(fileURL: Self.makeTempFileURL())
+        ["1", "2", "3"].forEach { store.record(Self.makePhoto(id: $0)) }
+        let snapshot = store.entries
+
+        store.remove(ids: ["2", "3"])
+        XCTAssertEqual(store.entries.map(\.photo.id), ["1"])
+
+        store.restore(snapshot)
+        XCTAssertEqual(store.entries.map(\.photo.id), snapshot.map(\.photo.id), "撤销后应恢复删除前的顺序")
+        XCTAssertEqual(store.entries.map(\.viewedAt), snapshot.map(\.viewedAt), "撤销后应保留原浏览时间")
+    }
+
     private static func makePhoto(id: String) -> Photo {
         let url = URL(string: "https://picsum.photos/id/\(id)/600/600")!
         return Photo(

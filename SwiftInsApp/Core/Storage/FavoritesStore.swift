@@ -15,6 +15,8 @@ protocol FavoritesStoring: AnyObject {
     func remove(_ photoID: String)
 
     func remove(ids: Set<String>)
+
+    func restore(_ photos: [Photo])
 }
 
 /// 收藏的本地存储：内存中维护一份有序列表，写入 Application Support 下的 JSON 文件。
@@ -69,6 +71,11 @@ final class FavoritesStore: FavoritesStoring {
         let remaining = favorites.filter { !ids.contains($0.id) }
         guard remaining.count != favorites.count else { return }
         apply(remaining)
+    }
+
+    /// 用删除前的快照整体恢复，供「撤销」使用。
+    func restore(_ photos: [Photo]) {
+        apply(photos)
     }
 
     // MARK: - Private

@@ -20,6 +20,8 @@
 "common.saveProgress" = "Saving %d of %d";
 "common.saveResult" = "Saved %d photos to your library";
 "common.saveResultPartial" = "Saved %d, %d failed";
+"common.deletedCount" = "Deleted %d photos";
+"common.undo" = "Undo";
 
 /* Tabs */
 "tab.gallery" = "Gallery";
@@ -84,6 +86,7 @@
 "history.clear.confirmTitle" = "Clear Browsing History";
 "history.clear.confirmMessage" = "All browsing history will be removed. Your favorites stay intact.";
 "history.clear.confirm" = "Clear";
+"history.cleared" = "Browsing history cleared";
 "history.remove" = "Remove from History";
 "history.today" = "Today";
 "history.yesterday" = "Yesterday";

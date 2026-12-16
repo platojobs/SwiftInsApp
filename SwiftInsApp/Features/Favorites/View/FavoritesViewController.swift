@@ -43,6 +43,7 @@ final class FavoritesViewController: BaseViewController {
     private let saveButton = UIButton(type: .system)
     private let deleteButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
+    private let toast = FeedbackToast()
     private var feedbackHideWorkItem: DispatchWorkItem?
     private let exporter: FavoritesBatchExporter
     private var isSaving = false
@@ -435,8 +436,18 @@ final class FavoritesViewController: BaseViewController {
         guard !selectedIDs.isEmpty else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         let ids = selectedIDs
+        let snapshot = store.favorites
         selectedIDs.removeAll()
         store.remove(ids: ids)
+
+        toast.show(
+            localized("common.deletedCount", ids.count),
+            in: view,
+            actionTitle: localized("common.undo"),
+            duration: 5
+        ) { [weak self] in
+            self?.store.restore(snapshot)
+        }
     }
 
     private func toggleSelection(of photo: Photo) {

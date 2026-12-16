@@ -21,6 +21,8 @@ protocol BrowsingHistoryStoring: AnyObject {
     func remove(ids: Set<String>)
 
     func clear()
+
+    func restore(_ entries: [BrowsingHistoryEntry])
 }
 
 /// 浏览历史的本地存储：最近查看的图片排在最前，去重后写入 Application Support 下的 JSON 文件。
@@ -69,6 +71,11 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
 
     func clear() {
         apply([])
+    }
+
+    /// 用删除前的快照整体恢复，供「撤销」使用。
+    func restore(_ entries: [BrowsingHistoryEntry]) {
+        apply(Array(entries.prefix(maxCount)))
     }
 
     // MARK: - Private

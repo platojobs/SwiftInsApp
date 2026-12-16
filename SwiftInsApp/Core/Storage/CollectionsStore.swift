@@ -30,6 +30,8 @@ protocol CollectionsStoring: AnyObject {
 
     func remove(photoIDs: Set<String>, from collectionID: String)
 
+    func replacePhotos(_ photos: [Photo], in collectionID: String)
+
     func contains(photoID: String, in collectionID: String) -> Bool
 }
 
@@ -113,6 +115,15 @@ final class CollectionsStore: CollectionsStoring {
 
         var updated = collections
         updated[index].photos = remaining
+        apply(updated)
+    }
+
+    /// 用移除前的快照整体恢复收藏夹内的图片，供「撤销」使用。
+    func replacePhotos(_ photos: [Photo], in collectionID: String) {
+        guard let index = collections.firstIndex(where: { $0.id == collectionID }) else { return }
+
+        var updated = collections
+        updated[index].photos = photos
         apply(updated)
     }
 

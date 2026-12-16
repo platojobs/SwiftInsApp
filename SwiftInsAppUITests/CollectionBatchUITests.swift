@@ -50,7 +50,7 @@ final class CollectionBatchUITests: XCTestCase {
         XCTAssertEqual(removeButton.label, "移除(2)", "全选后应展示待移除数量")
         removeButton.tap()
 
-        let feedback = app.staticTexts["collection.feedback"]
+        let feedback = app.staticTexts["toast"]
         XCTAssertTrue(feedback.waitForExistence(timeout: 10), "批量移除后应展示结果反馈")
         XCTAssertEqual(feedback.label, "已从收藏夹移除 2 张")
         XCTAssertTrue(
@@ -58,7 +58,23 @@ final class CollectionBatchUITests: XCTestCase {
             "移出全部图片后应展示空态"
         )
 
-        // 返回列表，数量应同步为 0。
+        // 撤销后图片应回到收藏夹。
+        let undoButton = app.buttons["toast.action"]
+        XCTAssertTrue(undoButton.waitForExistence(timeout: 5), "批量移除后应提供撤销入口")
+        undoButton.tap()
+        XCTAssertTrue(photos.cells.element(boundBy: 1).waitForExistence(timeout: 10), "撤销后图片应恢复")
+
+        // 再次全选移除，确认列表数量同步为 0。
+        selectButton.tap()
+        XCTAssertTrue(selectAllButton.waitForExistence(timeout: 10), "选择模式应提供全选")
+        selectAllButton.tap()
+        XCTAssertTrue(removeButton.waitForExistence(timeout: 10), "选择模式应提供批量移除")
+        removeButton.tap()
+        XCTAssertTrue(
+            app.staticTexts["收藏夹为空"].waitForExistence(timeout: 10),
+            "再次移出后应回到空态"
+        )
+
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(collectionCell.waitForExistence(timeout: 10), "应返回收藏夹列表")
         XCTAssertEqual(collectionCell.value as? String, "0 张图片", "收藏夹数量应同步")
