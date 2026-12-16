@@ -49,6 +49,7 @@
 "author.empty.title" = "No Photos Yet";
 "author.empty.message" = "Go back and explore other authors";
 "search.history.clear" = "Clear";
+"search.history.delete" = "Remove Entry";
 
 /* Favorites */
 "favorites.empty.title" = "No Favorites Yet";

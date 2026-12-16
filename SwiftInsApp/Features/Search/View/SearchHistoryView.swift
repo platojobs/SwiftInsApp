@@ -5,6 +5,7 @@ import UIKit
 final class SearchHistoryView: UIView {
 
     var onSelect: ((String) -> Void)?
+    var onDelete: ((String) -> Void)?
     var onClear: (() -> Void)?
 
     private let titleLabel = UILabel()
@@ -115,6 +116,16 @@ final class SearchHistoryView: UIView {
             UIAction { [weak self] _ in self?.onSelect?(keyword) },
             for: .touchUpInside
         )
+        // 长按单条记录可直接删除，不必清空全部历史。
+        button.menu = UIMenu(children: [
+            UIAction(
+                title: localized("search.history.delete"),
+                image: UIImage(systemName: "trash"),
+                attributes: .destructive
+            ) { [weak self] _ in
+                self?.onDelete?(keyword)
+            }
+        ])
         return button
     }
 }

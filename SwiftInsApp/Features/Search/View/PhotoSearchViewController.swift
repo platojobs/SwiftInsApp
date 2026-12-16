@@ -104,6 +104,10 @@ final class PhotoSearchViewController: BaseViewController {
             self?.applyHistoryKeyword(keyword)
         }
 
+        historyView.onDelete = { [weak self] keyword in
+            self?.historyStore.remove(keyword)
+        }
+
         historyView.onClear = { [weak self] in
             self?.historyStore.clear()
         }

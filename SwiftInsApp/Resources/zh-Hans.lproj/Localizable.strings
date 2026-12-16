@@ -49,6 +49,7 @@
 "author.empty.title" = "该作者暂无作品";
 "author.empty.message" = "返回搜索页浏览其他作者";
 "search.history.clear" = "清空";
+"search.history.delete" = "删除记录";
 
 /* 收藏 */
 "favorites.empty.title" = "还没有收藏";
