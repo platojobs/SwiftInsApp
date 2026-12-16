@@ -15,7 +15,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 - **Photo detail**: large preview, author, original size, Picsum ID, an option to open the original image in Safari, and a shortcut to add the photo to a collection. Swipe left or right on the detail screen to move through photos from the same list; tap the preview for a full-screen viewer that also pages between them (with a page indicator), rotates to landscape for edge-to-edge viewing (and returns to portrait on dismissal), plays an automatic slideshow (3, 5, or 10 seconds per photo, remembered across sessions, and stopped by manual paging, pause, dismissal, or backgrounding), supports pinch / double-tap zoom, and dismisses with a downward swipe. Tap the photo to hide or restore the controls; the bottom bar favorites, saves, or shares the current photo, and the top-right button adds it to a collection without leaving the viewer.
 - **Export**: save the original to the system photo library from the detail screen or the full-screen viewer (the first save asks for add-only photo access and links to Settings if denied), or share it through the system share sheet. The save flow shows progress and a result confirmation.
 - **State handling**: loading, empty, and failure states with retry.
-- **About**: app version, architecture notes, dependency list, and repository link.
+- **About**: app version, architecture notes, dependency list, image cache size and clearing, plus links to the repository and privacy policy.
 - **Appearance**: adapts to system Dark Mode, with a consistent accent color and a bundled app icon.
 
 ## Tech stack
