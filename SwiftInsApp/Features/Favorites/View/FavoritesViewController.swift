@@ -166,7 +166,7 @@ final class FavoritesViewController: BaseViewController {
         deleteButton.accessibilityIdentifier = "deleteSelected"
         deleteButton.addTarget(self, action: #selector(deleteSelected), for: .touchUpInside)
 
-        saveButton.setTitle(localized("favorites.saveSelected"), for: .normal)
+        saveButton.setTitle(localized("common.saveSelected"), for: .normal)
         saveButton.titleLabel?.font = .appFont(
             size: 15,
             weight: .semibold,
@@ -335,11 +335,11 @@ final class FavoritesViewController: BaseViewController {
         deleteButton.setTitle(
             selectedIDs.isEmpty
                 ? localized("common.delete")
-                : localized("favorites.deleteCount", selectedIDs.count),
+                : localized("common.deleteCount", selectedIDs.count),
             for: .normal
         )
         saveButton.setTitle(
-            localized(isSaving ? "favorites.savingSelected" : "favorites.saveSelected"),
+            localized(isSaving ? "common.savingSelected" : "common.saveSelected"),
             for: .normal
         )
         saveButton.isEnabled = !selectedIDs.isEmpty && !isSaving
@@ -383,12 +383,12 @@ final class FavoritesViewController: BaseViewController {
 
         isSaving = true
         updateSelectionControls()
-        showFeedback(localized("favorites.savingSelected"))
+        showFeedback(localized("common.savingSelected"))
 
         Task { [weak self] in
             guard let self else { return }
             let outcome = await self.exporter.save(photos: selectedPhotos) { completed, total in
-                self.showFeedback(localized("favorites.saveProgress", completed, total))
+                self.showFeedback(localized("common.saveProgress", completed, total))
             }
             self.isSaving = false
             self.updateSelectionControls()
@@ -405,7 +405,7 @@ final class FavoritesViewController: BaseViewController {
         guard outcome.failedCount == 0 else {
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
             showFeedback(
-                localized("favorites.saveResultPartial", outcome.savedCount, outcome.failedCount)
+                localized("common.saveResultPartial", outcome.savedCount, outcome.failedCount)
             )
             return
         }
@@ -414,7 +414,7 @@ final class FavoritesViewController: BaseViewController {
         selectedIDs.removeAll()
         collectionView.reloadData()
         updateSelectionControls()
-        showFeedback(localized("favorites.saveResult", outcome.savedCount))
+        showFeedback(localized("common.saveResult", outcome.savedCount))
     }
 
     private func presentPermissionAlert() {

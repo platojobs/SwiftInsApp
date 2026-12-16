@@ -14,6 +14,12 @@
 "common.share" = "Share";
 "common.settings" = "Go to Settings";
 "common.actionFailed" = "Something Went Wrong";
+"common.deleteCount" = "Delete (%ld)";
+"common.saveSelected" = "Save";
+"common.savingSelected" = "Saving…";
+"common.saveProgress" = "Saving %d of %d";
+"common.saveResult" = "Saved %d photos to your library";
+"common.saveResultPartial" = "Saved %d, %d failed";
 
 /* Tabs */
 "tab.gallery" = "Gallery";
@@ -62,18 +68,12 @@
 "collections.addPhoto" = "Add to Collection";
 "collections.removePhoto" = "Remove from Collection";
 "collections.added" = "Added to \"%@\"";
-"favorites.deleteCount" = "Delete (%ld)";
 "favorites.search.placeholder" = "Search favorites by author or Picsum ID";
 "favorites.search.empty.title" = "No Matching Favorites";
 "favorites.search.empty.message" = "Try another author name or Picsum ID";
 "favorites.sort.title" = "Sort";
 "favorites.sort.recent" = "Recently Added";
 "favorites.sort.author" = "Author Name";
-"favorites.saveSelected" = "Save";
-"favorites.savingSelected" = "Saving…";
-"favorites.saveProgress" = "Saving %d of %d";
-"favorites.saveResult" = "Saved %d photos to your library";
-"favorites.saveResultPartial" = "Saved %d, %d failed";
 
 /* Browsing History */
 "history.empty.title" = "No Browsing History";

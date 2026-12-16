@@ -18,6 +18,8 @@ protocol BrowsingHistoryStoring: AnyObject {
 
     func remove(_ photoID: String)
 
+    func remove(ids: Set<String>)
+
     func clear()
 }
 
@@ -57,6 +59,12 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
     func remove(_ photoID: String) {
         guard entries.contains(where: { $0.photo.id == photoID }) else { return }
         apply(entries.filter { $0.photo.id != photoID })
+    }
+
+    func remove(ids: Set<String>) {
+        let remaining = entries.filter { !ids.contains($0.photo.id) }
+        guard remaining.count != entries.count else { return }
+        apply(remaining)
     }
 
     func clear() {

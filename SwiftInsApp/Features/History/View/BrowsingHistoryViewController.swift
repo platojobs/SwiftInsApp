@@ -2,13 +2,19 @@ import Combine
 import SnapKit
 import UIKit
 
-/// 浏览历史页：按自然日分组展示浏览过的图片，支持下钻详情、移除单条与清空全部。
+/// 浏览历史页：按自然日分组展示浏览过的图片，支持下钻详情、单条移除，以及选择模式下的批量保存与批量删除。
 final class BrowsingHistoryViewController: BaseViewController {
 
     private let store: any BrowsingHistoryStoring
     private let favoritesStore: any FavoritesStoring
+    private let exporter: FavoritesBatchExporter
     private var cancellables = Set<AnyCancellable>()
+    private var allEntries: [BrowsingHistoryEntry] = []
     private var days: [BrowsingHistoryDay] = []
+
+    private var isSelecting = false
+    private var selectedIDs: Set<String> = []
+    private var isSaving = false
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -25,13 +31,34 @@ final class BrowsingHistoryViewController: BaseViewController {
         target: self,
         action: #selector(confirmClear)
     )
+    private lazy var selectButton = UIBarButtonItem(
+        title: localized("common.select"),
+        style: .plain,
+        target: self,
+        action: #selector(toggleSelectionMode)
+    )
+    private lazy var cancelButton = UIBarButtonItem(
+        title: localized("common.cancel"),
+        style: .plain,
+        target: self,
+        action: #selector(toggleSelectionMode)
+    )
+
+    private let selectionBar = UIView()
+    private let selectAllButton = UIButton(type: .system)
+    private let saveButton = UIButton(type: .system)
+    private let deleteButton = UIButton(type: .system)
+    private let feedbackLabel = UILabel()
+    private var feedbackHideWorkItem: DispatchWorkItem?
 
     init(
         store: any BrowsingHistoryStoring = BrowsingHistoryStore.shared,
-        favoritesStore: any FavoritesStoring = FavoritesStore.shared
+        favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        exportService: any PhotoExporting = PhotoExportService()
     ) {
         self.store = store
         self.favoritesStore = favoritesStore
+        self.exporter = FavoritesBatchExporter(exportService: exportService)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -43,15 +70,22 @@ final class BrowsingHistoryViewController: BaseViewController {
         super.viewDidLoad()
         title = localized("tab.history")
         navigationItem.largeTitleDisplayMode = .always
+        setupNavigation()
         setupViews()
+        setupSelectionBar()
         bindStore()
         bindFavorites()
         render(store.entries)
     }
 
-    private func setupViews() {
+    private func setupNavigation() {
         clearButton.accessibilityIdentifier = "clearHistory"
+        selectButton.accessibilityIdentifier = "selectHistory"
+        cancelButton.accessibilityIdentifier = "cancelHistorySelection"
+        updateNavigationItems()
+    }
 
+    private func setupViews() {
         collectionView.backgroundColor = .clear
         collectionView.alwaysBounceVertical = true
         collectionView.dataSource = self
@@ -63,8 +97,26 @@ final class BrowsingHistoryViewController: BaseViewController {
             withReuseIdentifier: HistorySectionHeaderView.reuseIdentifier
         )
 
+        feedbackLabel.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        feedbackLabel.adjustsFontForContentSizeCategory = true
+        feedbackLabel.textColor = .systemGreen
+        feedbackLabel.textAlignment = .center
+        feedbackLabel.numberOfLines = 0
+        feedbackLabel.layer.shadowColor = UIColor.black.cgColor
+        feedbackLabel.layer.shadowOpacity = 0.2
+        feedbackLabel.layer.shadowRadius = 3
+        feedbackLabel.layer.shadowOffset = CGSize(width: 0, height: 1)
+        feedbackLabel.accessibilityIdentifier = "history.feedback"
+        feedbackLabel.isHidden = true
+
         view.addSubview(collectionView)
         view.addSubview(overlayView)
+        view.addSubview(feedbackLabel)
 
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -72,6 +124,72 @@ final class BrowsingHistoryViewController: BaseViewController {
 
         overlayView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
+        }
+
+        feedbackLabel.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-84)
+            make.leading.greaterThanOrEqualTo(view.safeAreaLayoutGuide).offset(20)
+            make.trailing.lessThanOrEqualTo(view.safeAreaLayoutGuide).offset(-20)
+        }
+    }
+
+    private func setupSelectionBar() {
+        selectionBar.backgroundColor = AppTheme.cardBackground
+        selectionBar.isHidden = true
+
+        let divider = UIView()
+        divider.backgroundColor = AppTheme.separator
+        selectionBar.addSubview(divider)
+
+        [selectAllButton, saveButton, deleteButton].forEach { button in
+            button.titleLabel?.font = .appFont(
+                size: 15,
+                weight: .semibold,
+                textStyle: .body,
+                maximumPointSize: 20
+            )
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
+            button.setTitleColor(AppTheme.accent, for: .normal)
+            button.setTitleColor(.systemGray3, for: .disabled)
+            selectionBar.addSubview(button)
+        }
+
+        selectAllButton.accessibilityIdentifier = "selectAllHistory"
+        selectAllButton.addTarget(self, action: #selector(toggleSelectAll), for: .touchUpInside)
+
+        saveButton.accessibilityIdentifier = "saveSelectedHistory"
+        saveButton.addTarget(self, action: #selector(saveSelected), for: .touchUpInside)
+
+        deleteButton.setTitleColor(.systemRed, for: .normal)
+        deleteButton.accessibilityIdentifier = "deleteSelectedHistory"
+        deleteButton.addTarget(self, action: #selector(deleteSelected), for: .touchUpInside)
+
+        view.addSubview(selectionBar)
+
+        divider.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.height.equalTo(1 / UIScreen.main.scale)
+        }
+
+        selectionBar.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide)
+            make.height.equalTo(56)
+        }
+
+        selectAllButton.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(20)
+            make.centerY.equalToSuperview()
+        }
+
+        saveButton.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+        }
+
+        deleteButton.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().offset(-20)
+            make.centerY.equalToSuperview()
         }
     }
 
@@ -111,12 +229,28 @@ final class BrowsingHistoryViewController: BaseViewController {
         return days[indexPath.section].entries[indexPath.item].photo
     }
 
+    private func indexPath(for photoID: String) -> IndexPath? {
+        for (section, day) in days.enumerated() {
+            if let item = day.entries.firstIndex(where: { $0.photo.id == photoID }) {
+                return IndexPath(item: item, section: section)
+            }
+        }
+        return nil
+    }
+
     private func render(_ entries: [BrowsingHistoryEntry]) {
+        allEntries = entries
         days = BrowsingHistoryGrouping.group(entries)
+
+        if entries.isEmpty && isSelecting {
+            isSelecting = false
+        }
+        selectedIDs.formIntersection(Set(entries.map(\.photo.id)))
+
         collectionView.reloadData()
-        navigationItem.rightBarButtonItems = entries.isEmpty
-            ? [densityMenu.item]
-            : [densityMenu.item, clearButton]
+        updateNavigationItems()
+        updateSelectionControls()
+        updateSelectionBar()
 
         if entries.isEmpty {
             overlayView.showEmpty(
@@ -129,6 +263,44 @@ final class BrowsingHistoryViewController: BaseViewController {
         }
     }
 
+    private func updateNavigationItems() {
+        if isSelecting {
+            navigationItem.rightBarButtonItems = [cancelButton]
+        } else if allEntries.isEmpty {
+            navigationItem.rightBarButtonItems = [densityMenu.item]
+        } else {
+            navigationItem.rightBarButtonItems = [densityMenu.item, clearButton, selectButton]
+        }
+    }
+
+    private func updateSelectionControls() {
+        let isAllSelected = !allEntries.isEmpty && selectedIDs.count == allEntries.count
+        selectAllButton.setTitle(
+            localized(isAllSelected ? "common.deselectAll" : "common.selectAll"),
+            for: .normal
+        )
+        selectAllButton.isEnabled = !isSaving
+        saveButton.setTitle(
+            localized(isSaving ? "common.savingSelected" : "common.saveSelected"),
+            for: .normal
+        )
+        saveButton.isEnabled = !selectedIDs.isEmpty && !isSaving
+        deleteButton.setTitle(
+            selectedIDs.isEmpty
+                ? localized("common.delete")
+                : localized("common.deleteCount", selectedIDs.count),
+            for: .normal
+        )
+        deleteButton.isEnabled = !selectedIDs.isEmpty && !isSaving
+    }
+
+    private func updateSelectionBar() {
+        selectionBar.isHidden = !isSelecting
+        let bottomInset: CGFloat = isSelecting ? 56 : 0
+        collectionView.contentInset.bottom = bottomInset
+        collectionView.verticalScrollIndicatorInsets.bottom = bottomInset
+    }
+
     private func applyGridDensity(_ density: PhotoGridDensity) {
         collectionView.setCollectionViewLayout(
             PhotoGridLayout.make(columns: density.columns, showsSectionHeader: true),
@@ -136,8 +308,118 @@ final class BrowsingHistoryViewController: BaseViewController {
         )
     }
 
+    @objc private func toggleSelectionMode() {
+        isSelecting.toggle()
+        selectedIDs.removeAll()
+        collectionView.reloadData()
+        updateNavigationItems()
+        updateSelectionControls()
+        updateSelectionBar()
+    }
+
+    @objc private func toggleSelectAll() {
+        if selectedIDs.count == allEntries.count {
+            selectedIDs.removeAll()
+        } else {
+            selectedIDs = Set(allEntries.map(\.photo.id))
+        }
+        collectionView.reloadData()
+        updateSelectionControls()
+    }
+
+    @objc private func deleteSelected() {
+        guard !selectedIDs.isEmpty else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        let ids = selectedIDs
+        selectedIDs.removeAll()
+        store.remove(ids: ids)
+    }
+
+    @objc private func saveSelected() {
+        guard !isSaving, !selectedIDs.isEmpty else { return }
+        let selectedPhotos = allEntries
+            .filter { selectedIDs.contains($0.photo.id) }
+            .map(\.photo)
+        guard !selectedPhotos.isEmpty else { return }
+
+        isSaving = true
+        updateSelectionControls()
+        showFeedback(localized("common.savingSelected"))
+
+        Task { [weak self] in
+            guard let self else { return }
+            let outcome = await self.exporter.save(photos: selectedPhotos) { completed, total in
+                self.showFeedback(localized("common.saveProgress", completed, total))
+            }
+            self.isSaving = false
+            self.updateSelectionControls()
+            self.finishBatchSave(outcome)
+        }
+    }
+
+    private func finishBatchSave(_ outcome: BatchExportOutcome) {
+        guard !outcome.permissionDenied else {
+            presentPermissionAlert()
+            return
+        }
+
+        guard outcome.failedCount == 0 else {
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            showFeedback(
+                localized("common.saveResultPartial", outcome.savedCount, outcome.failedCount)
+            )
+            return
+        }
+
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        selectedIDs.removeAll()
+        collectionView.reloadData()
+        updateSelectionControls()
+        showFeedback(localized("common.saveResult", outcome.savedCount))
+    }
+
+    private func presentPermissionAlert() {
+        let alert = UIAlertController(
+            title: localized("common.actionFailed"),
+            message: PhotoExportError.permissionDenied.errorDescription,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: localized("common.settings"), style: .default) { _ in
+            guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+            UIApplication.shared.open(url)
+        })
+        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func showFeedback(_ text: String) {
+        feedbackLabel.text = text
+        feedbackLabel.isHidden = false
+
+        feedbackHideWorkItem?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.feedbackLabel.isHidden = true
+        }
+        feedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5, execute: workItem)
+    }
+
+    private func toggleSelection(of photo: Photo) {
+        if selectedIDs.contains(photo.id) {
+            selectedIDs.remove(photo.id)
+        } else {
+            selectedIDs.insert(photo.id)
+        }
+        UISelectionFeedbackGenerator().selectionChanged()
+
+        if let indexPath = indexPath(for: photo.id) {
+            collectionView.reloadItems(at: [indexPath])
+        }
+        updateSelectionControls()
+    }
+
     @objc private func confirmClear() {
-        guard !days.isEmpty else { return }
+        guard !allEntries.isEmpty else { return }
         let alert = UIAlertController(
             title: localized("history.clear.confirmTitle"),
             message: localized("history.clear.confirmMessage"),
@@ -196,6 +478,7 @@ extension BrowsingHistoryViewController: UICollectionViewDataSource {
         }
 
         cell.configure(with: photo, isFavorite: favoritesStore.isFavorite(photo.id))
+        cell.setSelecting(isSelecting, selected: selectedIDs.contains(photo.id))
         cell.onFavoriteTapped = { [weak self] tapped in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             self?.favoritesStore.toggle(tapped)
@@ -209,6 +492,12 @@ extension BrowsingHistoryViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
         guard let photo = photo(at: indexPath) else { return }
+
+        if isSelecting {
+            toggleSelection(of: photo)
+            return
+        }
+
         let contextPhotos = days.flatMap { $0.entries.map(\.photo) }
         navigationController?.pushViewController(
             PhotoDetailViewController(
@@ -225,7 +514,7 @@ extension BrowsingHistoryViewController: UICollectionViewDelegate {
         contextMenuConfigurationForItemAt indexPath: IndexPath,
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
-        guard let photo = photo(at: indexPath) else { return nil }
+        guard !isSelecting, let photo = photo(at: indexPath) else { return nil }
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             let remove = UIAction(
                 title: localized("history.remove"),

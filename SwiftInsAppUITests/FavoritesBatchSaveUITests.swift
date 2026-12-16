@@ -72,8 +72,8 @@ final class FavoritesBatchSaveUITests: XCTestCase {
 
             if !handledPermissionAlert {
                 for label in ["允许", "Allow", "好"] {
-                    let button = springboard.buttons[label]
-                    if button.exists {
+                    let button = springboard.alerts.buttons[label].firstMatch
+                    if button.waitForExistence(timeout: 0.3) {
                         button.tap()
                         handledPermissionAlert = true
                         break
