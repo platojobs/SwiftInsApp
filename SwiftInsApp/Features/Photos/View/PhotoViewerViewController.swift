@@ -15,6 +15,7 @@ final class PhotoViewerViewController: UIViewController {
     private let photos: [Photo]
     private var currentIndex: Int
     private let favoritesStore: any FavoritesStoring
+    private let collectionsStore: any CollectionsStoring
     private let exportService: any PhotoExporting
     private let historyStore: any BrowsingHistoryStoring
     private var cancellables = Set<AnyCancellable>()
@@ -25,6 +26,7 @@ final class PhotoViewerViewController: UIViewController {
         options: nil
     )
     private let closeButton = UIButton(type: .system)
+    private let collectionButton = UIButton(type: .system)
     private let pageLabel = UILabel()
     private let actionBar = UIStackView()
     private let playbackButton = UIButton(type: .system)
@@ -41,12 +43,14 @@ final class PhotoViewerViewController: UIViewController {
         photos: [Photo],
         initialIndex: Int,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared,
         exportService: any PhotoExporting = PhotoExportService(),
         historyStore: any BrowsingHistoryStoring = BrowsingHistoryStore.shared
     ) {
         self.photos = photos
         self.currentIndex = min(max(initialIndex, 0), max(photos.count - 1, 0))
         self.favoritesStore = favoritesStore
+        self.collectionsStore = collectionsStore
         self.exportService = exportService
         self.historyStore = historyStore
         super.init(nibName: nil, bundle: nil)
@@ -81,6 +85,7 @@ final class PhotoViewerViewController: UIViewController {
         view.backgroundColor = .black
         setupPages()
         setupCloseButton()
+        setupCollectionButton()
         setupPageLabel()
         setupActionBar()
         bindFavorites()
@@ -135,6 +140,40 @@ final class PhotoViewerViewController: UIViewController {
             make.top.equalTo(view.safeAreaLayoutGuide).offset(12)
             make.leading.equalTo(view.safeAreaLayoutGuide).offset(16)
             make.width.height.equalTo(40)
+        }
+    }
+
+    private func setupCollectionButton() {
+        var configuration = UIButton.Configuration.filled()
+        configuration.image = UIImage(
+            systemName: "folder.badge.plus",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
+        )
+        configuration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.45)
+        configuration.baseForegroundColor = .white
+        configuration.cornerStyle = .capsule
+        collectionButton.configuration = configuration
+        collectionButton.accessibilityIdentifier = "viewer.collection"
+        collectionButton.accessibilityLabel = localized("collections.addPhoto")
+        collectionButton.addTarget(self, action: #selector(presentAddToCollection), for: .touchUpInside)
+
+        view.addSubview(collectionButton)
+        collectionButton.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide).offset(12)
+            make.trailing.equalTo(view.safeAreaLayoutGuide).offset(-16)
+            make.width.height.equalTo(40)
+        }
+    }
+
+    /// 查看器内同样可以直接把当前图片加入收藏夹。
+    @objc private func presentAddToCollection() {
+        guard let photo = currentPhoto else { return }
+        CollectionPicker.present(
+            from: self,
+            photo: photo,
+            store: collectionsStore
+        ) { [weak self] collection in
+            self?.showFeedback(localized("collections.added", collection.name))
         }
     }
 
@@ -485,7 +524,7 @@ final class PhotoViewerViewController: UIViewController {
     private func toggleChrome() {
         isChromeHidden.toggle()
         let hidden = isChromeHidden
-        let chromeViews: [UIView] = [closeButton, pageLabel, actionBar]
+        let chromeViews: [UIView] = [closeButton, collectionButton, pageLabel, actionBar]
         chromeViews.forEach { $0.isUserInteractionEnabled = !hidden }
 
         if hidden {
@@ -497,6 +536,7 @@ final class PhotoViewerViewController: UIViewController {
             chromeViews.forEach { $0.alpha = hidden ? 0 : 1 }
         }, completion: { _ in
             self.closeButton.isHidden = hidden
+            self.collectionButton.isHidden = hidden
             self.pageLabel.isHidden = hidden || self.photos.count <= 1
             self.actionBar.isHidden = hidden
         })

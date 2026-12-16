@@ -471,6 +471,7 @@ final class PhotoDetailViewController: BaseViewController {
             photos: photos,
             initialIndex: index,
             favoritesStore: favoritesStore,
+            collectionsStore: collectionsStore,
             exportService: exportService,
             historyStore: historyStore
         )
