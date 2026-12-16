@@ -53,6 +53,12 @@ final class FavoritesViewController: BaseViewController {
         target: self,
         action: #selector(openCollections)
     )
+    private lazy var addToCollectionButton = UIBarButtonItem(
+        image: UIImage(systemName: "folder.badge.plus"),
+        style: .plain,
+        target: self,
+        action: #selector(addSelectedToCollection)
+    )
     private let sortButton = UIBarButtonItem(
         image: UIImage(systemName: "arrow.up.arrow.down"),
         style: .plain,
@@ -96,6 +102,8 @@ final class FavoritesViewController: BaseViewController {
         cancelButton.accessibilityIdentifier = "cancelSelection"
         collectionsButton.accessibilityIdentifier = "openCollections"
         collectionsButton.accessibilityLabel = localized("collections.title")
+        addToCollectionButton.accessibilityIdentifier = "addSelectedToCollection"
+        addToCollectionButton.accessibilityLabel = localized("collections.addPhoto")
         sortButton.accessibilityIdentifier = "sortFavorites"
         sortButton.accessibilityLabel = localized("favorites.sort.title")
         updateSortMenu()
@@ -299,7 +307,11 @@ final class FavoritesViewController: BaseViewController {
     }
 
     private func updateNavigationItems() {
-        navigationItem.leftBarButtonItem = isSelecting ? nil : collectionsButton
+        if isSelecting {
+            navigationItem.leftBarButtonItem = photos.isEmpty ? nil : addToCollectionButton
+        } else {
+            navigationItem.leftBarButtonItem = collectionsButton
+        }
 
         let showsSearch = !isSelecting && !allPhotos.isEmpty
         if showsSearch {
@@ -478,6 +490,26 @@ final class FavoritesViewController: BaseViewController {
             store: collectionsStore
         ) { [weak self] collection in
             self?.showFeedback(localized("collections.added", collection.name))
+        }
+    }
+
+    /// 选择模式下把选中的多张图片一次性加入同一个收藏夹。
+    @objc private func addSelectedToCollection() {
+        let selectedPhotos = photos.filter { selectedIDs.contains($0.id) }
+        guard !selectedPhotos.isEmpty else { return }
+
+        CollectionPicker.present(
+            from: self,
+            photos: selectedPhotos,
+            store: collectionsStore
+        ) { [weak self] collection in
+            guard let self else { return }
+            self.selectedIDs.removeAll()
+            self.collectionView.reloadData()
+            self.updateSelectionControls()
+            self.showFeedback(
+                localized("collections.addedCount", selectedPhotos.count, collection.name)
+            )
         }
     }
 

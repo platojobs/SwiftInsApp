@@ -74,6 +74,7 @@
 "collections.removeCount" = "移除(%ld)";
 "collections.removedCount" = "已从收藏夹移除 %d 张";
 "collections.added" = "已添加到「%@」";
+"collections.addedCount" = "已添加 %d 张到「%@」";
 "collections.search.placeholder" = "搜索收藏夹内的图片";
 "collections.sort.title" = "排序";
 "collections.sort.recent" = "最近加入";

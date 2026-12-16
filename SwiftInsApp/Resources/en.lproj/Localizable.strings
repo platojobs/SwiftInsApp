@@ -74,6 +74,7 @@
 "collections.removeCount" = "Remove (%d)";
 "collections.removedCount" = "Removed %d photos from the collection";
 "collections.added" = "Added to \"%@\"";
+"collections.addedCount" = "Added %d photos to \"%@\"";
 "collections.search.placeholder" = "Search this collection";
 "collections.sort.title" = "Sort";
 "collections.sort.recent" = "Recently Added";

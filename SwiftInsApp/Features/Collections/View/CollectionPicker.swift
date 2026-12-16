@@ -11,6 +11,18 @@ enum CollectionPicker {
         store: any CollectionsStoring,
         onAdded: @escaping (PhotoCollection) -> Void
     ) {
+        present(from: controller, photos: [photo], store: store, onAdded: onAdded)
+    }
+
+    /// 批量版本：把多张图片一次性加入同一个收藏夹。
+    static func present(
+        from controller: UIViewController,
+        photos: [Photo],
+        store: any CollectionsStoring,
+        onAdded: @escaping (PhotoCollection) -> Void
+    ) {
+        guard !photos.isEmpty else { return }
+
         let sheet = UIAlertController(
             title: localized("collections.addPhoto"),
             message: nil,
@@ -19,13 +31,13 @@ enum CollectionPicker {
 
         store.collections.forEach { collection in
             sheet.addAction(UIAlertAction(title: collection.name, style: .default) { _ in
-                add(photo, to: collection, store: store, onAdded: onAdded)
+                add(photos, to: collection, store: store, onAdded: onAdded)
             })
         }
 
         sheet.addAction(UIAlertAction(title: localized("collections.create"), style: .default) { [weak controller] _ in
             guard let controller else { return }
-            presentCreate(from: controller, photo: photo, store: store, onAdded: onAdded)
+            presentCreate(from: controller, photos: photos, store: store, onAdded: onAdded)
         })
         sheet.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
 
@@ -38,7 +50,7 @@ enum CollectionPicker {
 
     private static func presentCreate(
         from controller: UIViewController,
-        photo: Photo,
+        photos: [Photo],
         store: any CollectionsStoring,
         onAdded: @escaping (PhotoCollection) -> Void
     ) {
@@ -57,18 +69,18 @@ enum CollectionPicker {
                 .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !name.isEmpty else { return }
             let collection = store.create(name: name)
-            add(photo, to: collection, store: store, onAdded: onAdded)
+            add(photos, to: collection, store: store, onAdded: onAdded)
         })
         controller.present(alert, animated: true)
     }
 
     private static func add(
-        _ photo: Photo,
+        _ photos: [Photo],
         to collection: PhotoCollection,
         store: any CollectionsStoring,
         onAdded: (PhotoCollection) -> Void
     ) {
-        store.add(photo, to: collection.id)
+        photos.forEach { store.add($0, to: collection.id) }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         onAdded(collection)
     }
