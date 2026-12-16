@@ -109,6 +109,8 @@
 /* Full Screen Viewer */
 "viewer.play" = "Play Slideshow";
 "viewer.pause" = "Pause Slideshow";
+"viewer.interval.title" = "Slideshow Interval";
+"viewer.interval.seconds" = "%d sec";
 
 /* Photo Export */
 "export.downloadFailed" = "Couldn't download the image. Check your connection and try again.";

@@ -40,6 +40,53 @@ final class PhotoViewerSlideshowUITests: XCTestCase {
         XCTAssertEqual(pageLabel.label, pausedPage, "暂停后页码不应继续前进")
     }
 
+    func testSlideshowIntervalCanBeChangedAndPersists() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitest-stub-service"]
+        app.launch()
+
+        let firstPhoto = app.collectionViews.cells.element(boundBy: 0)
+        XCTAssertTrue(firstPhoto.waitForExistence(timeout: 30), "图库应加载出图片")
+        firstPhoto.tap()
+
+        let fullScreenButton = app.buttons["全屏查看"]
+        XCTAssertTrue(fullScreenButton.waitForExistence(timeout: 15), "详情页应可进入全屏查看")
+        fullScreenButton.tap()
+
+        let intervalButton = app.buttons["viewer.interval"]
+        XCTAssertTrue(intervalButton.waitForExistence(timeout: 15), "查看器应提供幻灯片间隔入口")
+
+        intervalButton.tap()
+        let fiveSeconds = app.buttons["5 秒"].firstMatch
+        XCTAssertTrue(fiveSeconds.waitForExistence(timeout: 10), "间隔菜单应提供 5 秒")
+        fiveSeconds.tap()
+        waitForValue(intervalButton, equals: "5 秒")
+
+        // 关闭后重新打开，间隔选择应被记住。
+        app.buttons["关闭"].firstMatch.tap()
+        XCTAssertTrue(fullScreenButton.waitForExistence(timeout: 10), "关闭查看器应回到详情页")
+        fullScreenButton.tap()
+        XCTAssertTrue(intervalButton.waitForExistence(timeout: 15), "查看器应提供幻灯片间隔入口")
+        waitForValue(intervalButton, equals: "5 秒")
+
+        // 还原为 3 秒，避免影响其他用例。
+        intervalButton.tap()
+        let threeSeconds = app.buttons["3 秒"].firstMatch
+        XCTAssertTrue(threeSeconds.waitForExistence(timeout: 10), "间隔菜单应提供 3 秒")
+        threeSeconds.tap()
+        waitForValue(intervalButton, equals: "3 秒")
+    }
+
+    private func waitForValue(_ element: XCUIElement, equals value: String) {
+        let predicate = NSPredicate(format: "value == %@", value)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [expectation], timeout: 10),
+            .completed,
+            "间隔应为「\(value)」，当前为「\(element.value as? String ?? "")」"
+        )
+    }
+
     private func waitForLabel(_ element: XCUIElement, equals label: String, message: String) {
         let predicate = NSPredicate(format: "label == %@", label)
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)

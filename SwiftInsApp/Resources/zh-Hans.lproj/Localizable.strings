@@ -109,6 +109,8 @@
 /* 全屏查看 */
 "viewer.play" = "播放幻灯片";
 "viewer.pause" = "暂停幻灯片";
+"viewer.interval.title" = "幻灯片间隔";
+"viewer.interval.seconds" = "%d 秒";
 
 /* 图片导出 */
 "export.downloadFailed" = "图片下载失败，请检查网络后重试";

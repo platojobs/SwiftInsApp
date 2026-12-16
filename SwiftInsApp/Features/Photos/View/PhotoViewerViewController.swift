@@ -6,8 +6,9 @@ import UIKit
 /// 全屏图片查看器：支持左右翻页、幻灯片自动播放、收藏、保存 / 分享、双指缩放、双击放大 / 还原、下滑关闭。
 final class PhotoViewerViewController: UIViewController {
 
-    /// 幻灯片播放时每张图片的停留时长。
-    private static let slideshowInterval: TimeInterval = 3
+    /// 幻灯片可选的每张停留时长（秒）。
+    private static let intervalOptions: [TimeInterval] = [3, 5, 10]
+    private static let intervalKey = "viewer.slideshowInterval"
 
     /// 查看器内翻页完成后回调当前图片，便于上层详情页同步展示最后浏览的图片。
     var onPhotoChanged: ((Photo) -> Void)?
@@ -26,6 +27,7 @@ final class PhotoViewerViewController: UIViewController {
         options: nil
     )
     private let closeButton = UIButton(type: .system)
+    private let intervalButton = UIButton(type: .system)
     private let collectionButton = UIButton(type: .system)
     private let pageLabel = UILabel()
     private let actionBar = UIStackView()
@@ -38,6 +40,11 @@ final class PhotoViewerViewController: UIViewController {
     private var isChromeHidden = false
     private var isPlayingSlideshow = false
     private var slideshowTimer: Timer?
+    /// 幻灯片每张停留时长，用户可在查看器内切换并记住选择。
+    private var slideshowInterval: TimeInterval = {
+        let stored = UserDefaults.standard.double(forKey: PhotoViewerViewController.intervalKey)
+        return stored > 0 ? stored : 3
+    }()
 
     init(
         photos: [Photo],
@@ -85,6 +92,7 @@ final class PhotoViewerViewController: UIViewController {
         view.backgroundColor = .black
         setupPages()
         setupCloseButton()
+        setupIntervalButton()
         setupCollectionButton()
         setupPageLabel()
         setupActionBar()
@@ -140,6 +148,59 @@ final class PhotoViewerViewController: UIViewController {
             make.top.equalTo(view.safeAreaLayoutGuide).offset(12)
             make.leading.equalTo(view.safeAreaLayoutGuide).offset(16)
             make.width.height.equalTo(40)
+        }
+    }
+
+    private func setupIntervalButton() {
+        var configuration = UIButton.Configuration.filled()
+        configuration.image = UIImage(
+            systemName: "timer",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
+        )
+        configuration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.45)
+        configuration.baseForegroundColor = .white
+        configuration.cornerStyle = .capsule
+        intervalButton.configuration = configuration
+        intervalButton.accessibilityIdentifier = "viewer.interval"
+        intervalButton.accessibilityLabel = localized("viewer.interval.title")
+        intervalButton.showsMenuAsPrimaryAction = true
+        updateIntervalMenu()
+
+        view.addSubview(intervalButton)
+        intervalButton.snp.makeConstraints { make in
+            make.centerY.equalTo(closeButton)
+            make.leading.equalTo(closeButton.snp.trailing).offset(10)
+            make.width.height.equalTo(40)
+        }
+    }
+
+    private func updateIntervalMenu() {
+        intervalButton.menu = UIMenu(
+            title: localized("viewer.interval.title"),
+            children: Self.intervalOptions.map { option in
+                UIAction(
+                    title: localized("viewer.interval.seconds", Int(option)),
+                    state: option == slideshowInterval ? .on : .off
+                ) { [weak self] _ in
+                    self?.applySlideshowInterval(option)
+                }
+            }
+        )
+        intervalButton.accessibilityValue = localized(
+            "viewer.interval.seconds",
+            Int(slideshowInterval)
+        )
+    }
+
+    /// 切换幻灯片间隔：写入本地偏好，播放中则按新间隔重新计时。
+    private func applySlideshowInterval(_ interval: TimeInterval) {
+        guard interval != slideshowInterval else { return }
+        slideshowInterval = interval
+        UserDefaults.standard.set(interval, forKey: Self.intervalKey)
+        updateIntervalMenu()
+
+        if isPlayingSlideshow {
+            scheduleNextSlide()
         }
     }
 
@@ -371,7 +432,7 @@ final class PhotoViewerViewController: UIViewController {
     private func scheduleNextSlide() {
         slideshowTimer?.invalidate()
         slideshowTimer = Timer.scheduledTimer(
-            withTimeInterval: Self.slideshowInterval,
+            withTimeInterval: slideshowInterval,
             repeats: false
         ) { [weak self] _ in
             self?.advanceToNextSlide()
@@ -524,7 +585,7 @@ final class PhotoViewerViewController: UIViewController {
     private func toggleChrome() {
         isChromeHidden.toggle()
         let hidden = isChromeHidden
-        let chromeViews: [UIView] = [closeButton, collectionButton, pageLabel, actionBar]
+        let chromeViews: [UIView] = [closeButton, intervalButton, collectionButton, pageLabel, actionBar]
         chromeViews.forEach { $0.isUserInteractionEnabled = !hidden }
 
         if hidden {
@@ -536,6 +597,7 @@ final class PhotoViewerViewController: UIViewController {
             chromeViews.forEach { $0.alpha = hidden ? 0 : 1 }
         }, completion: { _ in
             self.closeButton.isHidden = hidden
+            self.intervalButton.isHidden = hidden
             self.collectionButton.isHidden = hidden
             self.pageLabel.isHidden = hidden || self.photos.count <= 1
             self.actionBar.isHidden = hidden
