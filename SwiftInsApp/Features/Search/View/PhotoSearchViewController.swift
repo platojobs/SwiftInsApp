@@ -7,9 +7,11 @@ final class PhotoSearchViewController: BaseViewController {
 
     private let viewModel: PhotoSearchViewModel
     private let favoritesStore: any FavoritesStoring
+    private let collectionsStore: any CollectionsStoring
     private let historyStore: any SearchHistoryStoring
     private let initialQuery: String?
     private var cancellables = Set<AnyCancellable>()
+    private let toast = FeedbackToast()
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -27,11 +29,13 @@ final class PhotoSearchViewController: BaseViewController {
     init(
         viewModel: PhotoSearchViewModel? = nil,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared,
         historyStore: any SearchHistoryStoring = SearchHistoryStore.shared,
         initialQuery: String? = nil
     ) {
         self.viewModel = viewModel ?? PhotoSearchViewModel()
         self.favoritesStore = favoritesStore
+        self.collectionsStore = collectionsStore
         self.historyStore = historyStore
         self.initialQuery = initialQuery
         super.init(nibName: nil, bundle: nil)
@@ -300,9 +304,51 @@ extension PhotoSearchViewController: UICollectionViewDelegate {
             PhotoDetailViewController(
                 photo: photo,
                 favoritesStore: favoritesStore,
+                collectionsStore: collectionsStore,
                 contextPhotos: viewModel.results
             ),
             animated: true
         )
+    }
+
+    /// 长按搜索结果快捷操作：收藏 / 取消收藏，或直接加入收藏夹。
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfigurationForItemAt indexPath: IndexPath,
+        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard viewModel.results.indices.contains(indexPath.item) else { return nil }
+        let photo = viewModel.results[indexPath.item]
+
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            guard let self else { return nil }
+
+            let isFavorite = self.favoritesStore.isFavorite(photo.id)
+            let favorite = UIAction(
+                title: localized(isFavorite ? "common.unfavorite" : "common.favorite"),
+                image: UIImage(systemName: isFavorite ? "heart.slash" : "heart")
+            ) { _ in
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                self.favoritesStore.toggle(photo)
+            }
+
+            let addToCollection = UIAction(
+                title: localized("collections.addPhoto"),
+                image: UIImage(systemName: "folder.badge.plus")
+            ) { _ in
+                CollectionPicker.present(
+                    from: self,
+                    photo: photo,
+                    store: self.collectionsStore
+                ) { collection in
+                    self.toast.show(
+                        localized("collections.added", collection.name),
+                        in: self.view
+                    )
+                }
+            }
+
+            return UIMenu(children: [favorite, addToCollection])
+        }
     }
 }

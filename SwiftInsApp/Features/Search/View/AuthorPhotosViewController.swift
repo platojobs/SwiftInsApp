@@ -8,7 +8,9 @@ final class AuthorPhotosViewController: BaseViewController {
     private let author: String
     private let photos: [Photo]
     private let favoritesStore: any FavoritesStoring
+    private let collectionsStore: any CollectionsStoring
     private var cancellables = Set<AnyCancellable>()
+    private let toast = FeedbackToast()
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -22,11 +24,13 @@ final class AuthorPhotosViewController: BaseViewController {
     init(
         author: String,
         photos: [Photo],
-        favoritesStore: any FavoritesStoring = FavoritesStore.shared
+        favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared
     ) {
         self.author = author
         self.photos = photos
         self.favoritesStore = favoritesStore
+        self.collectionsStore = collectionsStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -139,9 +143,51 @@ extension AuthorPhotosViewController: UICollectionViewDelegate {
             PhotoDetailViewController(
                 photo: photo,
                 favoritesStore: favoritesStore,
+                collectionsStore: collectionsStore,
                 contextPhotos: photos
             ),
             animated: true
         )
+    }
+
+    /// 长按作者作品快捷操作：收藏 / 取消收藏，或直接加入收藏夹。
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfigurationForItemAt indexPath: IndexPath,
+        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard photos.indices.contains(indexPath.item) else { return nil }
+        let photo = photos[indexPath.item]
+
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            guard let self else { return nil }
+
+            let isFavorite = self.favoritesStore.isFavorite(photo.id)
+            let favorite = UIAction(
+                title: localized(isFavorite ? "common.unfavorite" : "common.favorite"),
+                image: UIImage(systemName: isFavorite ? "heart.slash" : "heart")
+            ) { _ in
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                self.favoritesStore.toggle(photo)
+            }
+
+            let addToCollection = UIAction(
+                title: localized("collections.addPhoto"),
+                image: UIImage(systemName: "folder.badge.plus")
+            ) { _ in
+                CollectionPicker.present(
+                    from: self,
+                    photo: photo,
+                    store: self.collectionsStore
+                ) { collection in
+                    self.toast.show(
+                        localized("collections.added", collection.name),
+                        in: self.view
+                    )
+                }
+            }
+
+            return UIMenu(children: [favorite, addToCollection])
+        }
     }
 }

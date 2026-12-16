@@ -443,56 +443,13 @@ final class PhotoDetailViewController: BaseViewController {
 
     /// 详情页的「添加到收藏夹」入口：列出已有收藏夹，也可以就地新建一个。
     @objc private func presentAddToCollection() {
-        let photo = viewModel.photo
-        let sheet = UIAlertController(
-            title: localized("collections.addPhoto"),
-            message: nil,
-            preferredStyle: .actionSheet
-        )
-
-        collectionsStore.collections.forEach { collection in
-            sheet.addAction(UIAlertAction(title: collection.name, style: .default) { [weak self] _ in
-                self?.add(photo, to: collection)
-            })
+        CollectionPicker.present(
+            from: self,
+            photo: viewModel.photo,
+            store: collectionsStore
+        ) { [weak self] collection in
+            self?.showFeedback(localized("collections.added", collection.name))
         }
-
-        sheet.addAction(UIAlertAction(title: localized("collections.create"), style: .default) { [weak self] _ in
-            self?.presentCreateCollection(with: photo)
-        })
-        sheet.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
-
-        if let popover = sheet.popoverPresentationController {
-            popover.sourceView = view
-            popover.sourceRect = view.bounds
-        }
-        present(sheet, animated: true)
-    }
-
-    private func presentCreateCollection(with photo: Photo) {
-        let alert = UIAlertController(
-            title: localized("collections.create"),
-            message: nil,
-            preferredStyle: .alert
-        )
-        alert.addTextField { field in
-            field.placeholder = localized("collections.namePlaceholder")
-            field.clearButtonMode = .whileEditing
-        }
-        alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
-        alert.addAction(UIAlertAction(title: localized("collections.createAction"), style: .default) { [weak self, weak alert] _ in
-            let name = alert?.textFields?.first?.text?
-                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            guard let self, !name.isEmpty else { return }
-            let collection = self.collectionsStore.create(name: name)
-            self.add(photo, to: collection)
-        })
-        present(alert, animated: true)
-    }
-
-    private func add(_ photo: Photo, to collection: PhotoCollection) {
-        collectionsStore.add(photo, to: collection.id)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        showFeedback(localized("collections.added", collection.name))
     }
 
     private func showFeedback(_ text: String) {

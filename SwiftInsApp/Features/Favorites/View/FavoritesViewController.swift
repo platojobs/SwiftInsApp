@@ -461,50 +461,13 @@ final class FavoritesViewController: BaseViewController {
     }
 
     private func presentAddToCollection(for photo: Photo) {
-        let sheet = UIAlertController(
-            title: localized("collections.addPhoto"),
-            message: nil,
-            preferredStyle: .actionSheet
-        )
-
-        collectionsStore.collections.forEach { collection in
-            sheet.addAction(UIAlertAction(title: collection.name, style: .default) { [weak self] _ in
-                self?.add(photo, to: collection)
-            })
+        CollectionPicker.present(
+            from: self,
+            photo: photo,
+            store: collectionsStore
+        ) { [weak self] collection in
+            self?.showFeedback(localized("collections.added", collection.name))
         }
-
-        sheet.addAction(UIAlertAction(title: localized("collections.create"), style: .default) { [weak self] _ in
-            self?.presentCreateCollection(with: photo)
-        })
-        sheet.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
-        present(sheet, animated: true)
-    }
-
-    private func presentCreateCollection(with photo: Photo) {
-        let alert = UIAlertController(
-            title: localized("collections.create"),
-            message: nil,
-            preferredStyle: .alert
-        )
-        alert.addTextField { field in
-            field.placeholder = localized("collections.namePlaceholder")
-            field.clearButtonMode = .whileEditing
-        }
-        alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
-        alert.addAction(UIAlertAction(title: localized("collections.createAction"), style: .default) { [weak self, weak alert] _ in
-            let name = alert?.textFields?.first?.text?
-                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            guard let self, !name.isEmpty else { return }
-            let collection = self.collectionsStore.create(name: name)
-            self.add(photo, to: collection)
-        })
-        present(alert, animated: true)
-    }
-
-    private func add(_ photo: Photo, to collection: PhotoCollection) {
-        collectionsStore.add(photo, to: collection.id)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        showFeedback(localized("collections.added", collection.name))
     }
 
     private func showFeedback(_ text: String) {
