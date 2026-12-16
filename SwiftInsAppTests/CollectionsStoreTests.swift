@@ -36,6 +36,23 @@ final class CollectionsStoreTests: XCTestCase {
         XCTAssertFalse(store.contains(photoID: photo.id, in: collection.id))
     }
 
+    func testRemoveMultiplePhotosAtOnce() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        let collection = store.create(name: "旅行")
+        let first = Self.makePhoto(id: "1")
+        let second = Self.makePhoto(id: "2")
+        let third = Self.makePhoto(id: "3")
+
+        [first, second, third].forEach { store.add($0, to: collection.id) }
+        XCTAssertEqual(store.collections.first?.photos.count, 3)
+
+        store.remove(photoIDs: [first.id, third.id], from: collection.id)
+
+        XCTAssertEqual(store.collections.first?.photos.map(\.id), [second.id])
+        XCTAssertFalse(store.contains(photoID: first.id, in: collection.id))
+        XCTAssertTrue(store.contains(photoID: second.id, in: collection.id))
+    }
+
     func testNewestCollectionComesFirst() {
         let store = CollectionsStore(fileURL: Self.makeTempFileURL())
         store.create(name: "第一个")

@@ -28,6 +28,8 @@ protocol CollectionsStoring: AnyObject {
 
     func remove(photoID: String, from collectionID: String)
 
+    func remove(photoIDs: Set<String>, from collectionID: String)
+
     func contains(photoID: String, in collectionID: String) -> Bool
 }
 
@@ -99,6 +101,18 @@ final class CollectionsStore: CollectionsStoring {
 
         var updated = collections
         updated[index].photos.removeAll { $0.id == photoID }
+        apply(updated)
+    }
+
+    func remove(photoIDs: Set<String>, from collectionID: String) {
+        guard !photoIDs.isEmpty else { return }
+        guard let index = collections.firstIndex(where: { $0.id == collectionID }) else { return }
+
+        let remaining = collections[index].photos.filter { !photoIDs.contains($0.id) }
+        guard remaining.count != collections[index].photos.count else { return }
+
+        var updated = collections
+        updated[index].photos = remaining
         apply(updated)
     }
 

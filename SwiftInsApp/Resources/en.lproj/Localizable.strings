@@ -67,6 +67,8 @@
 "collections.count" = "%d photos";
 "collections.addPhoto" = "Add to Collection";
 "collections.removePhoto" = "Remove from Collection";
+"collections.removeCount" = "Remove (%d)";
+"collections.removedCount" = "Removed %d photos from the collection";
 "collections.added" = "Added to \"%@\"";
 "favorites.search.placeholder" = "Search favorites by author or Picsum ID";
 "favorites.search.empty.title" = "No Matching Favorites";
