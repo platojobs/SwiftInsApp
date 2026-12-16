@@ -16,6 +16,9 @@ final class CollectionDetailViewController: BaseViewController {
     private var isSelecting = false
     private var selectedIDs: Set<String> = []
     private var isSaving = false
+    private var keyword = ""
+    private var sortOrder: FavoritesSortOrder = .recent
+    private let searchController = UISearchController(searchResultsController: nil)
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -32,6 +35,12 @@ final class CollectionDetailViewController: BaseViewController {
     private let removeButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
     private let toast = FeedbackToast()
+    private let sortButton = UIBarButtonItem(
+        image: UIImage(systemName: "arrow.up.arrow.down"),
+        style: .plain,
+        target: nil,
+        action: nil
+    )
     private var feedbackHideWorkItem: DispatchWorkItem?
 
     private lazy var selectButton = UIBarButtonItem(
@@ -67,6 +76,11 @@ final class CollectionDetailViewController: BaseViewController {
 
     private var photos: [Photo] { collection?.photos ?? [] }
 
+    /// 经过搜索与排序后实际展示的图片。
+    private var visiblePhotos: [Photo] {
+        FavoritesQuery.sort(FavoritesQuery.filter(photos, keyword: keyword), by: sortOrder)
+    }
+
     init(
         collectionID: String,
         store: any CollectionsStoring = CollectionsStore.shared,
@@ -86,6 +100,7 @@ final class CollectionDetailViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        setupSearch()
         setupViews()
         setupSelectionBar()
         setupNavigation()
@@ -94,20 +109,67 @@ final class CollectionDetailViewController: BaseViewController {
         render()
     }
 
+    private func setupSearch() {
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = localized("collections.search.placeholder")
+        searchController.searchBar.autocapitalizationType = .none
+        searchController.searchBar.autocorrectionType = .no
+        searchController.searchBar.searchTextField.returnKeyType = .search
+        navigationItem.hidesSearchBarWhenScrolling = false
+        definesPresentationContext = true
+    }
+
     private func setupNavigation() {
         manageItem.accessibilityLabel = localized("collections.manage")
         selectButton.accessibilityIdentifier = "selectCollectionPhotos"
         cancelButton.accessibilityIdentifier = "cancelCollectionSelection"
+        sortButton.accessibilityIdentifier = "sortCollection"
+        sortButton.accessibilityLabel = localized("collections.sort.title")
+        updateSortMenu()
         updateNavigationItems()
     }
 
+    private func updateSortMenu() {
+        sortButton.menu = UIMenu(
+            title: localized("collections.sort.title"),
+            children: FavoritesSortOrder.allCases.map { order in
+                UIAction(
+                    title: localized(
+                        order == .recent ? "collections.sort.recent" : "collections.sort.author"
+                    ),
+                    state: order == sortOrder ? .on : .off
+                ) { [weak self] _ in
+                    guard let self, order != self.sortOrder else { return }
+                    self.sortOrder = order
+                    self.updateSortMenu()
+                    self.render()
+                }
+            }
+        )
+    }
+
     private func updateNavigationItems() {
+        let showsSearch = !isSelecting && !photos.isEmpty
+        if showsSearch {
+            if navigationItem.searchController !== searchController {
+                navigationItem.searchController = searchController
+            }
+        } else if navigationItem.searchController != nil {
+            navigationItem.searchController = nil
+        }
+
         if isSelecting {
             navigationItem.rightBarButtonItems = [cancelButton]
         } else if photos.isEmpty {
             navigationItem.rightBarButtonItems = [densityMenu.item, manageItem]
         } else {
-            navigationItem.rightBarButtonItems = [densityMenu.item, selectButton, manageItem]
+            navigationItem.rightBarButtonItems = [
+                densityMenu.item,
+                sortButton,
+                selectButton,
+                manageItem
+            ]
         }
     }
 
@@ -247,12 +309,13 @@ final class CollectionDetailViewController: BaseViewController {
     }
 
     private func refreshVisibleFavoriteStates() {
+        let shown = visiblePhotos
         for indexPath in collectionView.indexPathsForVisibleItems {
             guard
-                photos.indices.contains(indexPath.item),
+                shown.indices.contains(indexPath.item),
                 let cell = collectionView.cellForItem(at: indexPath) as? PhotoCell
             else { continue }
-            cell.applyFavoriteState(favoritesStore.isFavorite(photos[indexPath.item].id))
+            cell.applyFavoriteState(favoritesStore.isFavorite(shown[indexPath.item].id))
         }
     }
 
@@ -264,7 +327,8 @@ final class CollectionDetailViewController: BaseViewController {
         }
 
         title = collection.name
-        selectedIDs.formIntersection(Set(collection.photos.map(\.id)))
+        let shown = visiblePhotos
+        selectedIDs.formIntersection(Set(shown.map(\.id)))
         if collection.photos.isEmpty && isSelecting {
             isSelecting = false
         }
@@ -281,6 +345,13 @@ final class CollectionDetailViewController: BaseViewController {
                 message: localized("collections.detail.empty.message"),
                 icon: "folder"
             )
+        } else if shown.isEmpty {
+            collectionView.isHidden = true
+            overlayView.showEmpty(
+                title: localized("search.empty.title"),
+                message: localized("search.empty.message"),
+                icon: "magnifyingglass"
+            )
         } else {
             collectionView.isHidden = false
             overlayView.hide()
@@ -288,7 +359,8 @@ final class CollectionDetailViewController: BaseViewController {
     }
 
     private func updateSelectionControls() {
-        let isAllSelected = !photos.isEmpty && selectedIDs.count == photos.count
+        let shown = visiblePhotos
+        let isAllSelected = !shown.isEmpty && selectedIDs.count == shown.count
         selectAllButton.setTitle(
             localized(isAllSelected ? "common.deselectAll" : "common.selectAll"),
             for: .normal
@@ -318,6 +390,13 @@ final class CollectionDetailViewController: BaseViewController {
     @objc private func toggleSelectionMode() {
         isSelecting.toggle()
         selectedIDs.removeAll()
+
+        if isSelecting {
+            searchController.isActive = false
+            searchController.searchBar.text = ""
+            keyword = ""
+        }
+
         collectionView.reloadData()
         updateNavigationItems()
         updateSelectionControls()
@@ -325,10 +404,11 @@ final class CollectionDetailViewController: BaseViewController {
     }
 
     @objc private func toggleSelectAll() {
-        if selectedIDs.count == photos.count {
+        let shown = visiblePhotos
+        if selectedIDs.count == shown.count {
             selectedIDs.removeAll()
         } else {
-            selectedIDs = Set(photos.map(\.id))
+            selectedIDs = Set(shown.map(\.id))
         }
         collectionView.reloadData()
         updateSelectionControls()
@@ -355,7 +435,7 @@ final class CollectionDetailViewController: BaseViewController {
 
     @objc private func saveSelected() {
         guard !isSaving, !selectedIDs.isEmpty else { return }
-        let selectedPhotos = photos.filter { selectedIDs.contains($0.id) }
+        let selectedPhotos = visiblePhotos.filter { selectedIDs.contains($0.id) }
         guard !selectedPhotos.isEmpty else { return }
 
         isSaving = true
@@ -416,7 +496,7 @@ final class CollectionDetailViewController: BaseViewController {
         }
         UISelectionFeedbackGenerator().selectionChanged()
 
-        if let index = photos.firstIndex(where: { $0.id == photo.id }) {
+        if let index = visiblePhotos.firstIndex(where: { $0.id == photo.id }) {
             collectionView.reloadItems(at: [IndexPath(item: index, section: 0)])
         }
         updateSelectionControls()
@@ -473,27 +553,38 @@ final class CollectionDetailViewController: BaseViewController {
     }
 }
 
+extension CollectionDetailViewController: UISearchResultsUpdating {
+
+    func updateSearchResults(for searchController: UISearchController) {
+        let newKeyword = searchController.searchBar.text ?? ""
+        guard newKeyword != keyword else { return }
+        keyword = newKeyword
+        render()
+    }
+}
+
 extension CollectionDetailViewController: UICollectionViewDataSource {
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        photos.count
+        visiblePhotos.count
     }
 
     func collectionView(
         _ collectionView: UICollectionView,
         cellForItemAt indexPath: IndexPath
     ) -> UICollectionViewCell {
+        let shown = visiblePhotos
         guard
             let cell = collectionView.dequeueReusableCell(
                 withReuseIdentifier: PhotoCell.reuseIdentifier,
                 for: indexPath
             ) as? PhotoCell,
-            photos.indices.contains(indexPath.item)
+            shown.indices.contains(indexPath.item)
         else {
             return UICollectionViewCell()
         }
 
-        let photo = photos[indexPath.item]
+        let photo = shown[indexPath.item]
         cell.configure(with: photo, isFavorite: favoritesStore.isFavorite(photo.id))
         cell.setSelecting(isSelecting, selected: selectedIDs.contains(photo.id))
         cell.onFavoriteTapped = { [weak self] tapped in
@@ -508,9 +599,10 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        guard photos.indices.contains(indexPath.item) else { return }
+        let shown = visiblePhotos
+        guard shown.indices.contains(indexPath.item) else { return }
 
-        let photo = photos[indexPath.item]
+        let photo = shown[indexPath.item]
         if isSelecting {
             toggleSelection(of: photo)
             return
@@ -521,7 +613,7 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
                 photo: photo,
                 favoritesStore: favoritesStore,
                 collectionsStore: store,
-                contextPhotos: photos
+                contextPhotos: shown
             ),
             animated: true
         )
@@ -532,8 +624,9 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
         contextMenuConfigurationForItemAt indexPath: IndexPath,
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
-        guard !isSelecting, photos.indices.contains(indexPath.item) else { return nil }
-        let photo = photos[indexPath.item]
+        let shown = visiblePhotos
+        guard !isSelecting, shown.indices.contains(indexPath.item) else { return nil }
+        let photo = shown[indexPath.item]
 
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             let remove = UIAction(

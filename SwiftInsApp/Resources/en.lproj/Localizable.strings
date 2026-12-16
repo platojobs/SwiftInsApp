@@ -73,6 +73,10 @@
 "collections.removeCount" = "Remove (%d)";
 "collections.removedCount" = "Removed %d photos from the collection";
 "collections.added" = "Added to \"%@\"";
+"collections.search.placeholder" = "Search this collection";
+"collections.sort.title" = "Sort";
+"collections.sort.recent" = "Recently Added";
+"collections.sort.author" = "Author Name";
 "favorites.search.placeholder" = "Search favorites by author or Picsum ID";
 "favorites.search.empty.title" = "No Matching Favorites";
 "favorites.search.empty.message" = "Try another author name or Picsum ID";
