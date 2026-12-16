@@ -7,7 +7,9 @@ final class PhotoListViewController: BaseViewController {
     private let viewModel: PhotoListViewModel
     private let favoritesStore: any FavoritesStoring
     private let collectionsStore: any CollectionsStoring
+    private let exportService: any PhotoExporting
     private var cancellables = Set<AnyCancellable>()
+    private var isExporting = false
     private let toast = FeedbackToast()
 
     private let collectionView = UICollectionView(
@@ -25,11 +27,13 @@ final class PhotoListViewController: BaseViewController {
     init(
         viewModel: PhotoListViewModel? = nil,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
-        collectionsStore: any CollectionsStoring = CollectionsStore.shared
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared,
+        exportService: any PhotoExporting = PhotoExportService()
     ) {
         self.viewModel = viewModel ?? PhotoListViewModel()
         self.favoritesStore = favoritesStore
         self.collectionsStore = collectionsStore
+        self.exportService = exportService
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -324,8 +328,50 @@ extension PhotoListViewController: UICollectionViewDelegate {
                 }
             }
 
-            return UIMenu(children: [favorite, addToCollection])
+            let share = UIAction(
+                title: localized("common.share"),
+                image: UIImage(systemName: "square.and.arrow.up")
+            ) { _ in
+                self.share(photo)
+            }
+
+            return UIMenu(children: [favorite, addToCollection, share])
         }
+    }
+
+    /// 直接从网格分享原图：下载完成后弹出系统分享面板。
+    private func share(_ photo: Photo) {
+        guard !isExporting else { return }
+        isExporting = true
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isExporting = false }
+
+            do {
+                let image = try await self.exportService.downloadOriginal(for: photo)
+                let controller = UIActivityViewController(
+                    activityItems: [image],
+                    applicationActivities: nil
+                )
+                controller.popoverPresentationController?.sourceView = self.view
+                controller.popoverPresentationController?.sourceRect = self.view.bounds
+                self.present(controller, animated: true)
+            } catch {
+                self.presentShareError(error)
+            }
+        }
+    }
+
+    private func presentShareError(_ error: Error) {
+        let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        let alert = UIAlertController(
+            title: localized("common.actionFailed"),
+            message: message,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
+        present(alert, animated: true)
     }
 
     func collectionView(
