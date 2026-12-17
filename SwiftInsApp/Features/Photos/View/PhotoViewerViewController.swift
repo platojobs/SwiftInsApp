@@ -36,6 +36,8 @@ final class PhotoViewerViewController: UIViewController {
     private let saveButton = UIButton(type: .system)
     private let shareButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
+    /// 底部缩略图条：点按即可跳到对应图片，翻页时同步高亮。
+    private lazy var stripView = PhotoStripView(photos: photos, currentIndex: currentIndex)
     private var feedbackHideWorkItem: DispatchWorkItem?
     private var isChromeHidden = false
     private var isPlayingSlideshow = false
@@ -96,6 +98,7 @@ final class PhotoViewerViewController: UIViewController {
         setupCollectionButton()
         setupPageLabel()
         setupActionBar()
+        setupStrip()
         bindFavorites()
         observeAppLifecycle()
         updatePageLabel()
@@ -334,10 +337,45 @@ final class PhotoViewerViewController: UIViewController {
 
         feedbackLabel.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
-            make.bottom.equalTo(actionBar.snp.top).offset(-12)
             make.leading.greaterThanOrEqualTo(view.safeAreaLayoutGuide).offset(20)
             make.trailing.lessThanOrEqualTo(view.safeAreaLayoutGuide).offset(-20)
         }
+    }
+
+    private func setupStrip() {
+        stripView.onSelect = { [weak self] index in
+            self?.jump(to: index)
+        }
+
+        view.addSubview(stripView)
+        stripView.snp.makeConstraints { make in
+            make.leading.trailing.equalTo(view.safeAreaLayoutGuide).inset(16)
+            make.bottom.equalTo(actionBar.snp.top).offset(-14)
+            make.height.equalTo(56)
+        }
+
+        // 提示文案浮在缩略图条上方，避免遮挡。
+        feedbackLabel.snp.makeConstraints { make in
+            make.bottom.equalTo(stripView.snp.top).offset(-10)
+        }
+    }
+
+    /// 点按缩略图直接跳到对应图片：停止幻灯片，并同步页码、收藏状态与浏览历史。
+    private func jump(to index: Int) {
+        guard photos.indices.contains(index), index != currentIndex else { return }
+        guard let page = makePage(at: index) else { return }
+
+        stopSlideshow()
+        let direction: UIPageViewController.NavigationDirection = index > currentIndex
+            ? .forward
+            : .reverse
+        currentIndex = index
+        pageController.setViewControllers([page], direction: direction, animated: false)
+        updatePageLabel()
+        updateFavoriteAppearance()
+        recordCurrentPhoto()
+        stripView.setCurrentIndex(index, animated: true)
+        onPhotoChanged?(photos[index])
     }
 
     private func configureActionButton(
@@ -462,6 +500,7 @@ final class PhotoViewerViewController: UIViewController {
             self.updatePageLabel()
             self.updateFavoriteAppearance()
             self.recordCurrentPhoto()
+            self.stripView.setCurrentIndex(nextIndex, animated: true)
             self.onPhotoChanged?(self.photos[nextIndex])
             self.scheduleNextSlide()
         }
@@ -591,7 +630,14 @@ final class PhotoViewerViewController: UIViewController {
     private func toggleChrome() {
         isChromeHidden.toggle()
         let hidden = isChromeHidden
-        let chromeViews: [UIView] = [closeButton, intervalButton, collectionButton, pageLabel, actionBar]
+        let chromeViews: [UIView] = [
+            closeButton,
+            intervalButton,
+            collectionButton,
+            pageLabel,
+            stripView,
+            actionBar
+        ]
         chromeViews.forEach { $0.isUserInteractionEnabled = !hidden }
 
         if hidden {
@@ -606,6 +652,7 @@ final class PhotoViewerViewController: UIViewController {
             self.intervalButton.isHidden = hidden
             self.collectionButton.isHidden = hidden
             self.pageLabel.isHidden = hidden || self.photos.count <= 1
+            self.stripView.isHidden = hidden || self.photos.count <= 1
             self.actionBar.isHidden = hidden
         })
     }
@@ -666,6 +713,7 @@ extension PhotoViewerViewController: UIPageViewControllerDelegate {
         updatePageLabel()
         updateFavoriteAppearance()
         recordCurrentPhoto()
+        stripView.setCurrentIndex(index, animated: true)
         onPhotoChanged?(photos[index])
     }
 }

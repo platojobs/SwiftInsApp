@@ -173,6 +173,7 @@
 "viewer.interval.title" = "Slideshow Interval";
 "viewer.interval.seconds" = "%d sec";
 "viewer.page.value" = "Photo %d of %d";
+"viewer.strip.current" = "Current photo";
 
 /* Photo Export */
 "export.downloadFailed" = "Couldn't download the image. Check your connection and try again.";

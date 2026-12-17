@@ -173,6 +173,7 @@
 "viewer.interval.title" = "幻灯片间隔";
 "viewer.interval.seconds" = "%d 秒";
 "viewer.page.value" = "第 %d 张，共 %d 张";
+"viewer.strip.current" = "当前图片";
 
 /* 图片导出 */
 "export.downloadFailed" = "图片下载失败，请检查网络后重试";
