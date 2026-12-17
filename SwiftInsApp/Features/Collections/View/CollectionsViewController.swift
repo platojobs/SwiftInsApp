@@ -88,7 +88,11 @@ final class CollectionsViewController: BaseViewController {
             overlayView.showEmpty(
                 title: localized("collections.empty.title"),
                 message: localized("collections.empty.message"),
-                icon: "folder"
+                icon: "folder",
+                actionTitle: localized("common.goToFavorites"),
+                onAction: { [weak self] in
+                    self?.tabBarController?.selectTab(titleKey: "tab.favorites")
+                }
             )
         } else {
             tableView.isHidden = false

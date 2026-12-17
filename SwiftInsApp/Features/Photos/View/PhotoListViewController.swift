@@ -211,7 +211,11 @@ final class PhotoListViewController: BaseViewController {
         case .empty:
             overlayView.showEmpty(
                 title: localized("photos.empty.title"),
-                message: localized("photos.empty.message")
+                message: localized("photos.empty.message"),
+                actionTitle: localized("common.retry"),
+                onAction: { [weak self] in
+                    self?.viewModel.reload()
+                }
             )
         case .failed(let message):
             overlayView.showError(message: message)

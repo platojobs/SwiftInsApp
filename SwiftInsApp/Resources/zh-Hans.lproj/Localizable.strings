@@ -27,6 +27,8 @@
 "common.saveResultPartial" = "已保存 %d 张，%d 张保存失败";
 "common.deletedCount" = "已删除 %d 张";
 "common.undo" = "撤销";
+"common.goToGallery" = "去图库逛逛";
+"common.goToFavorites" = "去收藏页看看";
 
 /* 标签页 */
 "tab.gallery" = "图库";

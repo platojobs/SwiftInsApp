@@ -298,7 +298,11 @@ final class BrowsingHistoryViewController: BaseViewController {
             overlayView.showEmpty(
                 title: localized("history.empty.title"),
                 message: localized("history.empty.message"),
-                icon: "clock.arrow.circlepath"
+                icon: "clock.arrow.circlepath",
+                actionTitle: localized("common.goToGallery"),
+                onAction: { [weak self] in
+                    self?.tabBarController?.selectTab(titleKey: "tab.gallery")
+                }
             )
         } else if shown.isEmpty {
             overlayView.showEmpty(

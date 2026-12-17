@@ -11,6 +11,8 @@ final class StateOverlayView: UIView {
     private let messageLabel = UILabel()
     private let actionButton = UIButton(type: .system)
     private let contentStack = UIStackView()
+    /// 空态下的引导操作，与加载失败时的重试分开，避免互相覆盖。
+    private var emptyAction: (() -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -28,17 +30,22 @@ final class StateOverlayView: UIView {
         isHidden = false
     }
 
+    /// 展示空态；传入 `actionTitle` 与 `onAction` 时额外显示一个引导按钮。
     func showEmpty(
         title: String,
         message: String,
-        icon: String = "photo.on.rectangle.angled"
+        icon: String = "photo.on.rectangle.angled",
+        actionTitle: String? = nil,
+        onAction: (() -> Void)? = nil
     ) {
         spinner.stopAnimating()
         spinner.isHidden = true
         iconView.image = UIImage(systemName: icon)
         titleLabel.text = title
         messageLabel.text = message
-        actionButton.isHidden = true
+        emptyAction = onAction
+        actionButton.setTitle(actionTitle, for: .normal)
+        actionButton.isHidden = onAction == nil
         contentStack.isHidden = false
         isHidden = false
     }
@@ -49,6 +56,7 @@ final class StateOverlayView: UIView {
         iconView.image = UIImage(systemName: "exclamationmark.triangle")
         titleLabel.text = title
         messageLabel.text = message
+        emptyAction = nil
         actionButton.setTitle(localized("common.retry"), for: .normal)
         actionButton.isHidden = false
         contentStack.isHidden = false
@@ -122,6 +130,10 @@ final class StateOverlayView: UIView {
     }
 
     @objc private func handleAction() {
-        onRetry?()
+        if let emptyAction {
+            emptyAction()
+        } else {
+            onRetry?()
+        }
     }
 }

@@ -315,7 +315,11 @@ final class FavoritesViewController: BaseViewController {
             overlayView.showEmpty(
                 title: localized("favorites.empty.title"),
                 message: localized("favorites.empty.message"),
-                icon: "heart"
+                icon: "heart",
+                actionTitle: localized("common.goToGallery"),
+                onAction: { [weak self] in
+                    self?.tabBarController?.selectTab(titleKey: "tab.gallery")
+                }
             )
         } else if photos.isEmpty {
             overlayView.showEmpty(

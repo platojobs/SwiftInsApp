@@ -27,6 +27,8 @@
 "common.saveResultPartial" = "Saved %d, %d failed";
 "common.deletedCount" = "Deleted %d photos";
 "common.undo" = "Undo";
+"common.goToGallery" = "Browse the Gallery";
+"common.goToFavorites" = "Browse Favorites";
 
 /* Tabs */
 "tab.gallery" = "Gallery";
