@@ -9,8 +9,14 @@ final class AuthorPhotosViewController: BaseViewController {
     private let photos: [Photo]
     private let favoritesStore: any FavoritesStoring
     private let collectionsStore: any CollectionsStoring
+    private let exportService: any PhotoExporting
     private var cancellables = Set<AnyCancellable>()
     private let toast = FeedbackToast()
+    private lazy var gridExporter = PhotoGridExporter(
+        controller: self,
+        service: exportService,
+        toast: toast
+    )
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -25,12 +31,14 @@ final class AuthorPhotosViewController: BaseViewController {
         author: String,
         photos: [Photo],
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
-        collectionsStore: any CollectionsStoring = CollectionsStore.shared
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared,
+        exportService: any PhotoExporting = PhotoExportService()
     ) {
         self.author = author
         self.photos = photos
         self.favoritesStore = favoritesStore
         self.collectionsStore = collectionsStore
+        self.exportService = exportService
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -187,7 +195,21 @@ extension AuthorPhotosViewController: UICollectionViewDelegate {
                 }
             }
 
-            return UIMenu(children: [favorite, addToCollection])
+            let save = UIAction(
+                title: localized("detail.save"),
+                image: UIImage(systemName: "square.and.arrow.down")
+            ) { _ in
+                self.gridExporter.save(photo)
+            }
+
+            let share = UIAction(
+                title: localized("common.share"),
+                image: UIImage(systemName: "square.and.arrow.up")
+            ) { _ in
+                self.gridExporter.share(photo)
+            }
+
+            return UIMenu(children: [favorite, addToCollection, save, share])
         }
     }
 }

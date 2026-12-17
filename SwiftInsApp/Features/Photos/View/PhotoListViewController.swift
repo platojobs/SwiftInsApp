@@ -9,8 +9,12 @@ final class PhotoListViewController: BaseViewController {
     private let collectionsStore: any CollectionsStoring
     private let exportService: any PhotoExporting
     private var cancellables = Set<AnyCancellable>()
-    private var isExporting = false
     private let toast = FeedbackToast()
+    private lazy var gridExporter = PhotoGridExporter(
+        controller: self,
+        service: exportService,
+        toast: toast
+    )
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -332,83 +336,18 @@ extension PhotoListViewController: UICollectionViewDelegate {
                 title: localized("detail.save"),
                 image: UIImage(systemName: "square.and.arrow.down")
             ) { _ in
-                self.saveToLibrary(photo)
+                self.gridExporter.save(photo)
             }
 
             let share = UIAction(
                 title: localized("common.share"),
                 image: UIImage(systemName: "square.and.arrow.up")
             ) { _ in
-                self.share(photo)
+                self.gridExporter.share(photo)
             }
 
             return UIMenu(children: [favorite, addToCollection, save, share])
         }
-    }
-
-    /// 直接从网格保存原图到相册，提示条展示进度与结果。
-    private func saveToLibrary(_ photo: Photo) {
-        guard !isExporting else { return }
-        isExporting = true
-        toast.show(localized("detail.saving"), in: view, duration: 30)
-
-        Task { [weak self] in
-            guard let self else { return }
-            defer { self.isExporting = false }
-
-            do {
-                let image = try await self.exportService.downloadOriginal(for: photo)
-                try await self.exportService.saveToPhotoLibrary(image)
-                self.toast.show(localized("detail.saved"), in: self.view)
-            } catch {
-                self.toast.isHidden = true
-                self.presentExportError(error)
-            }
-        }
-    }
-
-    /// 直接从网格分享原图：下载完成后弹出系统分享面板。
-    private func share(_ photo: Photo) {
-        guard !isExporting else { return }
-        isExporting = true
-
-        Task { [weak self] in
-            guard let self else { return }
-            defer { self.isExporting = false }
-
-            do {
-                let image = try await self.exportService.downloadOriginal(for: photo)
-                let controller = UIActivityViewController(
-                    activityItems: [image],
-                    applicationActivities: nil
-                )
-                controller.popoverPresentationController?.sourceView = self.view
-                controller.popoverPresentationController?.sourceRect = self.view.bounds
-                self.present(controller, animated: true)
-            } catch {
-                self.presentExportError(error)
-            }
-        }
-    }
-
-    /// 导出失败提示：权限被拒时额外提供「去设置」入口。
-    private func presentExportError(_ error: Error) {
-        let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-        let alert = UIAlertController(
-            title: localized("common.actionFailed"),
-            message: message,
-            preferredStyle: .alert
-        )
-
-        if let exportError = error as? PhotoExportError, case .permissionDenied = exportError {
-            alert.addAction(UIAlertAction(title: localized("common.settings"), style: .default) { _ in
-                guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-                UIApplication.shared.open(url)
-            })
-        }
-
-        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
-        present(alert, animated: true)
     }
 
     func collectionView(
