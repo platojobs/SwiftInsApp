@@ -25,6 +25,7 @@
 "common.saveProgress" = "Saving %d of %d";
 "common.saveResult" = "Saved %d photos to your library";
 "common.saveResultPartial" = "Saved %d, %d failed";
+"common.retryFailed" = "Retry Failed";
 "common.deletedCount" = "Deleted %d photos";
 "common.undo" = "Undo";
 "common.goToGallery" = "Browse the Gallery";

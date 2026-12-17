@@ -48,6 +48,9 @@ final class FavoritesViewController: BaseViewController {
     private var feedbackHideWorkItem: DispatchWorkItem?
     private let exporter: FavoritesBatchExporter
     private lazy var sharer = BatchPhotoSharer(exporter: exporter)
+    /// 批量保存队列：驱动进度条、取消与失败重试。
+    private lazy var saveQueue = BatchSaveQueue(exporter: exporter)
+    private let saveBanner = BatchSaveBannerView()
     private var isSaving = false
     private var isSharing = false
     /// 保存或分享进行中时，禁掉其余选择模式操作，避免重复点击。
@@ -98,6 +101,7 @@ final class FavoritesViewController: BaseViewController {
         setupViews()
         setupSelectionBar()
         bindStore()
+        bindSaveQueue()
         allPhotos = store.favorites
         reloadVisiblePhotos()
     }
@@ -276,6 +280,14 @@ final class FavoritesViewController: BaseViewController {
             make.trailing.lessThanOrEqualTo(view.safeAreaLayoutGuide).offset(-20)
         }
 
+        view.addSubview(saveBanner)
+        saveBanner.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-72)
+            make.leading.greaterThanOrEqualTo(view.safeAreaLayoutGuide).offset(20)
+            make.trailing.lessThanOrEqualTo(view.safeAreaLayoutGuide).offset(-20)
+        }
+
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -293,6 +305,69 @@ final class FavoritesViewController: BaseViewController {
                 self?.reloadVisiblePhotos()
             }
             .store(in: &cancellables)
+    }
+
+    private func bindSaveQueue() {
+        saveQueue.$state
+            .receive(on: RunLoop.main)
+            .sink { [weak self] state in
+                self?.renderSaveState(state)
+            }
+            .store(in: &cancellables)
+    }
+
+    /// 把队列状态映射到进度条与选择栏：进行中可取消，失败可重试，全部成功则清空选中。
+    private func renderSaveState(_ state: BatchSaveQueue.State) {
+        switch state {
+        case .idle:
+            isSaving = false
+            saveBanner.hide()
+            updateSelectionControls()
+
+        case let .running(completed, total):
+            isSaving = true
+            updateSelectionControls()
+            saveBanner.show(
+                text: localized("common.saveProgress", completed, total),
+                isRunning: true,
+                actionTitle: localized("common.cancel")
+            ) { [weak self] in
+                self?.saveQueue.cancel()
+            }
+
+        case let .finished(saved, failed):
+            isSaving = false
+            updateSelectionControls()
+
+            guard failed > 0 else {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                selectedIDs.removeAll()
+                collectionView.reloadData()
+                updateSelectionControls()
+                saveBanner.show(
+                    text: localized("common.saveResult", saved),
+                    isRunning: false,
+                    autoHideAfter: 3
+                )
+                return
+            }
+
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            saveBanner.show(
+                text: localized("common.saveResultPartial", saved, failed),
+                isRunning: false,
+                actionTitle: localized("common.retryFailed")
+            ) { [weak self] in
+                self?.saveQueue.retryFailed()
+            }
+
+        case let .permissionDenied(saved):
+            isSaving = false
+            updateSelectionControls()
+            saveBanner.hide()
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            presentPermissionAlert()
+        }
     }
 
     private func reloadVisiblePhotos() {
@@ -421,19 +496,8 @@ final class FavoritesViewController: BaseViewController {
         let selectedPhotos = photos.filter { selectedIDs.contains($0.id) }
         guard !selectedPhotos.isEmpty else { return }
 
-        isSaving = true
-        updateSelectionControls()
-        showFeedback(localized("common.savingSelected"))
-
-        Task { [weak self] in
-            guard let self else { return }
-            let outcome = await self.exporter.save(photos: selectedPhotos) { completed, total in
-                self.showFeedback(localized("common.saveProgress", completed, total))
-            }
-            self.isSaving = false
-            self.updateSelectionControls()
-            self.finishBatchSave(outcome)
-        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        saveQueue.start(photos: selectedPhotos)
     }
 
     @objc private func shareSelected() {
@@ -487,27 +551,6 @@ final class FavoritesViewController: BaseViewController {
         ) { [weak self] in
             self?.store.restore(snapshot)
         }
-    }
-
-    private func finishBatchSave(_ outcome: BatchExportOutcome) {
-        guard !outcome.permissionDenied else {
-            presentPermissionAlert()
-            return
-        }
-
-        guard outcome.failedCount == 0 else {
-            UINotificationFeedbackGenerator().notificationOccurred(.warning)
-            showFeedback(
-                localized("common.saveResultPartial", outcome.savedCount, outcome.failedCount)
-            )
-            return
-        }
-
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        selectedIDs.removeAll()
-        collectionView.reloadData()
-        updateSelectionControls()
-        showFeedback(localized("common.saveResult", outcome.savedCount))
     }
 
     private func presentPermissionAlert() {

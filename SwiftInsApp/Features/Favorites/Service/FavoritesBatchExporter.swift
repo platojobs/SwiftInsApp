@@ -6,6 +6,10 @@ struct BatchExportOutcome {
     let failedCount: Int
     /// 相册权限被拒绝时为 true，此时剩余图片不再尝试保存。
     let permissionDenied: Bool
+    /// 保存失败的图片，供界面提供「重试失败项」。
+    let failedPhotos: [Photo]
+    /// 用户中途取消时为 true，此时剩余图片不再继续保存。
+    let cancelled: Bool
 }
 
 /// 批量下载的结果统计。
@@ -25,14 +29,26 @@ final class FavoritesBatchExporter {
     }
 
     /// `progress` 在每张图片处理完成后回调，参数为已完成数量与总数。
+    /// `shouldContinue` 在每张图片开始前询问，返回 false 时立即停止，已保存的图片保留在相册里。
     func save(
         photos: [Photo],
-        progress: ((Int, Int) -> Void)? = nil
+        progress: ((Int, Int) -> Void)? = nil,
+        shouldContinue: () -> Bool = { true }
     ) async -> BatchExportOutcome {
         var savedCount = 0
-        var failedCount = 0
+        var failedPhotos: [Photo] = []
 
         for (index, photo) in photos.enumerated() {
+            guard shouldContinue() else {
+                return BatchExportOutcome(
+                    savedCount: savedCount,
+                    failedCount: failedPhotos.count,
+                    permissionDenied: false,
+                    failedPhotos: failedPhotos,
+                    cancelled: true
+                )
+            }
+
             do {
                 let image = try await exportService.downloadOriginal(for: photo)
                 try await exportService.saveToPhotoLibrary(image)
@@ -41,18 +57,22 @@ final class FavoritesBatchExporter {
                 return BatchExportOutcome(
                     savedCount: savedCount,
                     failedCount: photos.count - savedCount,
-                    permissionDenied: true
+                    permissionDenied: true,
+                    failedPhotos: failedPhotos,
+                    cancelled: false
                 )
             } catch {
-                failedCount += 1
+                failedPhotos.append(photo)
             }
             progress?(index + 1, photos.count)
         }
 
         return BatchExportOutcome(
             savedCount: savedCount,
-            failedCount: failedCount,
-            permissionDenied: false
+            failedCount: failedPhotos.count,
+            permissionDenied: false,
+            failedPhotos: failedPhotos,
+            cancelled: false
         )
     }
 
