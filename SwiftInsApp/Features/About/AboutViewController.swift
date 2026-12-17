@@ -1,3 +1,4 @@
+import Combine
 import Kingfisher
 import SnapKit
 import UIKit
@@ -9,7 +10,31 @@ final class AboutViewController: BaseViewController {
     private let cacheSizeLabel = UILabel()
     private let cacheFeedbackLabel = UILabel()
     private let appearanceButton = UIButton(type: .system)
+    private let offlineButton = UIButton(type: .system)
+    private let offlineProgressLabel = UILabel()
+    private let offlineEmptyLabel = UILabel()
+    private let offlineFeedbackLabel = UILabel()
     private var feedbackHideWorkItem: DispatchWorkItem?
+    private var offlineFeedbackHideWorkItem: DispatchWorkItem?
+    private var cancellables = Set<AnyCancellable>()
+    private var favorites: [Photo] = []
+
+    private let favoritesStore: any FavoritesStoring
+    private let offlinePrefetcher: OfflinePrefetcher
+
+    init(
+        favoritesStore: (any FavoritesStoring)? = nil,
+        offlinePrefetcher: OfflinePrefetcher? = nil
+    ) {
+        // 默认值在 init 内解析，避免在非隔离的默认参数里访问 MainActor 单例。
+        self.favoritesStore = favoritesStore ?? FavoritesStore.shared
+        self.offlinePrefetcher = offlinePrefetcher ?? .shared
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -17,6 +42,8 @@ final class AboutViewController: BaseViewController {
         navigationItem.largeTitleDisplayMode = .always
         setupViews()
         buildContent()
+        bindOfflineState()
+        refreshOfflineState()
         refreshCacheSize()
     }
 
@@ -58,6 +85,8 @@ final class AboutViewController: BaseViewController {
         contentStack.setCustomSpacing(28, after: header)
 
         contentStack.addArrangedSubview(makeCacheCard())
+
+        contentStack.addArrangedSubview(makeOfflineCard())
 
         contentStack.addArrangedSubview(makeAppearanceCard())
 
@@ -304,6 +333,202 @@ final class AboutViewController: BaseViewController {
             self?.cacheFeedbackLabel.isHidden = true
         }
         feedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
+    }
+
+    /// 离线浏览卡片：把收藏图片缓存到本机，断网后收藏页、详情页与全屏查看器依然能看到图片。
+    private func makeOfflineCard() -> UIView {
+        let card = CardView()
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 12
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("offline.title")
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.setCustomSpacing(14, after: titleLabel)
+
+        let descriptionLabel = UILabel()
+        descriptionLabel.text = localized("offline.description")
+        descriptionLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        descriptionLabel.adjustsFontForContentSizeCategory = true
+        descriptionLabel.textColor = AppTheme.secondaryText
+        descriptionLabel.numberOfLines = 0
+        cardStack.addArrangedSubview(descriptionLabel)
+
+        var configuration = UIButton.Configuration.filled()
+        configuration.image = UIImage(systemName: "arrow.down.circle")
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 8
+        configuration.baseBackgroundColor = AppTheme.accent
+        configuration.cornerStyle = .medium
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 15,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
+            return outgoing
+        }
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+        offlineButton.configuration = configuration
+        offlineButton.accessibilityIdentifier = "about.offlineButton"
+        offlineButton.addTarget(self, action: #selector(handleOfflineButtonTapped), for: .touchUpInside)
+        cardStack.addArrangedSubview(offlineButton)
+        offlineButton.snp.makeConstraints { make in
+            make.height.equalTo(44)
+        }
+
+        offlineProgressLabel.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        offlineProgressLabel.adjustsFontForContentSizeCategory = true
+        offlineProgressLabel.textColor = AppTheme.secondaryText
+        offlineProgressLabel.numberOfLines = 0
+        offlineProgressLabel.isHidden = true
+        offlineProgressLabel.accessibilityIdentifier = "about.offlineProgress"
+        cardStack.addArrangedSubview(offlineProgressLabel)
+
+        offlineEmptyLabel.text = localized("offline.empty")
+        offlineEmptyLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        offlineEmptyLabel.adjustsFontForContentSizeCategory = true
+        offlineEmptyLabel.textColor = AppTheme.secondaryText
+        offlineEmptyLabel.numberOfLines = 0
+        offlineEmptyLabel.isHidden = true
+        offlineEmptyLabel.accessibilityIdentifier = "about.offlineEmpty"
+        cardStack.addArrangedSubview(offlineEmptyLabel)
+
+        offlineFeedbackLabel.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        offlineFeedbackLabel.adjustsFontForContentSizeCategory = true
+        offlineFeedbackLabel.textColor = AppTheme.accent
+        offlineFeedbackLabel.numberOfLines = 0
+        offlineFeedbackLabel.isHidden = true
+        offlineFeedbackLabel.accessibilityIdentifier = "about.offlineFeedback"
+        cardStack.addArrangedSubview(offlineFeedbackLabel)
+
+        card.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+
+        return card
+    }
+
+    /// 观察收藏与预取进度，让按钮标题、可用状态与进度标签保持同步。
+    private func bindOfflineState() {
+        favoritesStore.favoritesPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] photos in
+                self?.favorites = photos
+                self?.refreshOfflineState()
+            }
+            .store(in: &cancellables)
+
+        offlinePrefetcher.$isRunning
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.refreshOfflineState()
+            }
+            .store(in: &cancellables)
+
+        offlinePrefetcher.$completed
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.refreshOfflineState()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func refreshOfflineState() {
+        let isRunning = offlinePrefetcher.isRunning
+
+        offlineButton.configuration?.title = localized(isRunning ? "offline.cancel" : "offline.start")
+        offlineButton.configuration?.image = UIImage(
+            systemName: isRunning ? "xmark.circle" : "arrow.down.circle"
+        )
+        // 预取进行中始终可以点「取消」；空闲时只有存在收藏才可用。
+        offlineButton.isEnabled = isRunning || !favorites.isEmpty
+        offlineButton.accessibilityValue = isRunning
+            ? localized("offline.progress", offlinePrefetcher.completed, offlinePrefetcher.total)
+            : nil
+
+        offlineProgressLabel.isHidden = !isRunning
+        if isRunning {
+            offlineProgressLabel.text = localized(
+                "offline.progress",
+                offlinePrefetcher.completed,
+                offlinePrefetcher.total
+            )
+        }
+
+        offlineEmptyLabel.isHidden = isRunning || !favorites.isEmpty
+    }
+
+    @objc private func handleOfflineButtonTapped() {
+        if offlinePrefetcher.isRunning {
+            offlinePrefetcher.cancel()
+            refreshOfflineState()
+            showOfflineFeedback(localized("offline.cancelled"))
+            return
+        }
+
+        // 取一份快照，预取过程中收藏被清空也不会影响正在进行的任务。
+        let photos = favorites
+        guard !photos.isEmpty else { return }
+
+        offlinePrefetcher.prefetch(photos: photos) { [weak self] result in
+            self?.handlePrefetchFinished(result)
+        }
+        refreshOfflineState()
+    }
+
+    private func handlePrefetchFinished(_ result: OfflinePrefetchResult) {
+        refreshOfflineState()
+        refreshCacheSize()
+
+        if result.failed > 0 {
+            showOfflineFeedback(localized("offline.partial", result.succeeded, result.failed))
+        } else {
+            showOfflineFeedback(localized("offline.done", result.succeeded))
+        }
+    }
+
+    private func showOfflineFeedback(_ text: String) {
+        offlineFeedbackHideWorkItem?.cancel()
+        offlineFeedbackLabel.text = text
+        offlineFeedbackLabel.isHidden = false
+
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.offlineFeedbackLabel.isHidden = true
+        }
+        offlineFeedbackHideWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
     }
 

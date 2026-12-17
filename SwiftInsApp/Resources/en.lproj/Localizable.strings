@@ -210,3 +210,12 @@
 "about.clearCache.confirmMessage" = "Cached images will be removed and downloaded again when needed.";
 "about.clearCache.confirm" = "Clear";
 "about.clearCache.done" = "Cache Cleared";
+"offline.title" = "Offline Browsing";
+"offline.description" = "Cache your favorites on this device so they stay viewable in the favorites tab, detail screen, and viewer without a network.";
+"offline.start" = "Cache All Favorites";
+"offline.cancel" = "Cancel";
+"offline.progress" = "Caching %d of %d";
+"offline.done" = "Cached %d photos for offline use";
+"offline.partial" = "Cached %d photos, %d failed";
+"offline.cancelled" = "Caching cancelled";
+"offline.empty" = "No favorites yet. Pick a few photos in the gallery first.";

@@ -210,3 +210,12 @@
 "about.clearCache.confirmMessage" = "将删除已缓存的图片，重新浏览时会再次下载。";
 "about.clearCache.confirm" = "清理";
 "about.clearCache.done" = "已清理缓存";
+"offline.title" = "离线浏览";
+"offline.description" = "把收藏的图片缓存到本机，断网时也能在收藏页、详情页和全屏查看器中查看。";
+"offline.start" = "缓存全部收藏";
+"offline.cancel" = "取消";
+"offline.progress" = "正在缓存 %d/%d";
+"offline.done" = "已缓存 %d 张，可离线查看";
+"offline.partial" = "已缓存 %d 张，%d 张失败";
+"offline.cancelled" = "已取消缓存";
+"offline.empty" = "还没有收藏，先去图库挑几张喜欢的图片吧";
