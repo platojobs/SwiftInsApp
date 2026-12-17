@@ -15,25 +15,32 @@ enum CollectionPicker {
     }
 
     /// 批量版本：把多张图片一次性加入同一个收藏夹。
+    /// - Parameters:
+    ///   - titleKey: 面板标题的本地化键，移动场景可换成「移动到收藏夹」。
+    ///   - excludedCollectionID: 不在面板中列出的收藏夹，例如移动时的当前收藏夹。
     static func present(
         from controller: UIViewController,
         photos: [Photo],
         store: any CollectionsStoring,
+        titleKey: String = "collections.addPhoto",
+        excluding excludedCollectionID: String? = nil,
         onAdded: @escaping (PhotoCollection) -> Void
     ) {
         guard !photos.isEmpty else { return }
 
         let sheet = UIAlertController(
-            title: localized("collections.addPhoto"),
+            title: localized(titleKey),
             message: nil,
             preferredStyle: .actionSheet
         )
 
-        store.collections.forEach { collection in
-            sheet.addAction(UIAlertAction(title: collection.name, style: .default) { _ in
-                add(photos, to: collection, store: store, onAdded: onAdded)
-            })
-        }
+        store.collections
+            .filter { $0.id != excludedCollectionID }
+            .forEach { collection in
+                sheet.addAction(UIAlertAction(title: collection.name, style: .default) { _ in
+                    add(photos, to: collection, store: store, onAdded: onAdded)
+                })
+            }
 
         sheet.addAction(UIAlertAction(title: localized("collections.create"), style: .default) { [weak controller] _ in
             guard let controller else { return }

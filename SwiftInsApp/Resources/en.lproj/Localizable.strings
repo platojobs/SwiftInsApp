@@ -80,6 +80,9 @@
 "collections.removedCount" = "Removed %d photos from the collection";
 "collections.added" = "Added to \"%@\"";
 "collections.addedCount" = "Added %d photos to \"%@\"";
+"collections.move" = "Move";
+"collections.moveTitle" = "Move to Collection";
+"collections.moved" = "Moved %d photos to \"%@\"";
 "collections.search.placeholder" = "Search this collection";
 "collections.sort.title" = "Sort";
 "collections.sort.recent" = "Recently Added";

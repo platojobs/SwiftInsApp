@@ -60,6 +60,12 @@ final class CollectionDetailViewController: BaseViewController {
         target: self,
         action: #selector(toggleSelectionMode)
     )
+    private lazy var moveButton = UIBarButtonItem(
+        title: localized("collections.move"),
+        style: .plain,
+        target: self,
+        action: #selector(moveSelected)
+    )
     private lazy var manageItem = UIBarButtonItem(
         image: UIImage(systemName: "ellipsis.circle"),
         menu: UIMenu(children: [
@@ -129,6 +135,7 @@ final class CollectionDetailViewController: BaseViewController {
         manageItem.accessibilityLabel = localized("collections.manage")
         selectButton.accessibilityIdentifier = "selectCollectionPhotos"
         cancelButton.accessibilityIdentifier = "cancelCollectionSelection"
+        moveButton.accessibilityIdentifier = "moveSelectedCollection"
         sortButton.accessibilityIdentifier = "sortCollection"
         sortButton.accessibilityLabel = localized("collections.sort.title")
         updateSortMenu()
@@ -165,16 +172,20 @@ final class CollectionDetailViewController: BaseViewController {
         }
 
         if isSelecting {
+            navigationItem.leftBarButtonItem = moveButton
             navigationItem.rightBarButtonItems = [cancelButton]
-        } else if photos.isEmpty {
-            navigationItem.rightBarButtonItems = [densityMenu.item, manageItem]
         } else {
-            navigationItem.rightBarButtonItems = [
-                densityMenu.item,
-                sortButton,
-                selectButton,
-                manageItem
-            ]
+            navigationItem.leftBarButtonItem = nil
+            if photos.isEmpty {
+                navigationItem.rightBarButtonItems = [densityMenu.item, manageItem]
+            } else {
+                navigationItem.rightBarButtonItems = [
+                    densityMenu.item,
+                    sortButton,
+                    selectButton,
+                    manageItem
+                ]
+            }
         }
     }
 
@@ -391,6 +402,7 @@ final class CollectionDetailViewController: BaseViewController {
         saveButton.isEnabled = !selectedIDs.isEmpty && !isBusy
         shareButton.isEnabled = !selectedIDs.isEmpty && !isBusy
         removeButton.isEnabled = !selectedIDs.isEmpty && !isBusy
+        moveButton.isEnabled = !selectedIDs.isEmpty && !isBusy
     }
 
     private func updateSelectionBar() {
@@ -503,6 +515,50 @@ final class CollectionDetailViewController: BaseViewController {
                 }
             }
         )
+    }
+
+    /// 把选中的图片移动到其他收藏夹：先加入目标收藏夹，再从当前收藏夹移除，并支持撤销。
+    @objc private func moveSelected() {
+        guard !isBusy, !selectedIDs.isEmpty else { return }
+        let selectedPhotos = photos.filter { selectedIDs.contains($0.id) }
+        guard !selectedPhotos.isEmpty else { return }
+        // 记录移动前的收藏夹快照，撤销时据此整体还原来源与目标。
+        let collectionsSnapshot = store.collections
+
+        CollectionPicker.present(
+            from: self,
+            photos: selectedPhotos,
+            store: store,
+            titleKey: "collections.moveTitle",
+            excluding: collectionID
+        ) { [weak self] target in
+            guard let self else { return }
+            let sourceSnapshot = collectionsSnapshot
+                .first(where: { $0.id == self.collectionID })?
+                .photos ?? []
+            let targetSnapshot = collectionsSnapshot
+                .first(where: { $0.id == target.id })?
+                .photos ?? []
+            let movedIDs = Set(selectedPhotos.map(\.id))
+
+            self.store.remove(photoIDs: movedIDs, from: self.collectionID)
+            self.selectedIDs.removeAll()
+            self.updateSelectionControls()
+            self.collectionView.reloadData()
+
+            self.toast.show(
+                localized("collections.moved", selectedPhotos.count, target.name),
+                in: self.view,
+                actionTitle: localized("common.undo"),
+                duration: 5
+            ) { [weak self] in
+                guard let self else { return }
+                self.store.replacePhotos(sourceSnapshot, in: self.collectionID)
+                self.store.replacePhotos(targetSnapshot, in: target.id)
+                self.updateSelectionControls()
+                self.collectionView.reloadData()
+            }
+        }
     }
 
     private func finishBatchSave(_ outcome: BatchExportOutcome) {
