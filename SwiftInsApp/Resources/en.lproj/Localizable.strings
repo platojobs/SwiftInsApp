@@ -57,6 +57,19 @@
 "author.empty.message" = "Go back and explore other authors";
 "search.history.clear" = "Clear";
 "search.history.delete" = "Remove Entry";
+"search.filter.title" = "Filter";
+"search.filter.all" = "All Ratios";
+"search.filter.landscape" = "Landscape";
+"search.filter.portrait" = "Portrait";
+"search.filter.square" = "Square";
+"search.sort.title" = "Sort";
+"search.sort.relevance" = "Default";
+"search.sort.author" = "Author Name";
+"search.sort.longestDesc" = "Largest First";
+"search.sort.longestAsc" = "Smallest First";
+"search.sort.id" = "Photo ID";
+"search.empty.filtered.title" = "No Photos Match the Filter";
+"search.empty.filtered.message" = "Try another ratio or keyword";
 
 /* Favorites */
 "favorites.empty.title" = "No Favorites Yet";

@@ -57,6 +57,19 @@
 "author.empty.message" = "返回搜索页浏览其他作者";
 "search.history.clear" = "清空";
 "search.history.delete" = "删除记录";
+"search.filter.title" = "筛选";
+"search.filter.all" = "全部比例";
+"search.filter.landscape" = "横图";
+"search.filter.portrait" = "竖图";
+"search.filter.square" = "方图";
+"search.sort.title" = "排序";
+"search.sort.relevance" = "默认排序";
+"search.sort.author" = "按作者名";
+"search.sort.longestDesc" = "尺寸从大到小";
+"search.sort.longestAsc" = "尺寸从小到大";
+"search.sort.id" = "按编号";
+"search.empty.filtered.title" = "没有符合筛选的图片";
+"search.empty.filtered.message" = "换个比例或关键词再试试";
 
 /* 收藏 */
 "favorites.empty.title" = "还没有收藏";

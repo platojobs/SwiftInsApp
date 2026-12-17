@@ -28,6 +28,13 @@ final class PhotoSearchViewController: BaseViewController {
     private let authorCarouselView = AuthorCarouselView()
     private let idleStack = UIStackView()
     private let searchController = UISearchController(searchResultsController: nil)
+    /// 搜索栏下方的筛选 / 排序条，待搜索态隐藏。
+    private let filterBar = UIStackView()
+    private let filterButton = UIButton(type: .system)
+    private let sortButton = UIButton(type: .system)
+    private var filterBarHeightConstraint: Constraint?
+    private var isFilterBarVisible = false
+    private let filterBarHeight: CGFloat = 52
     private lazy var densityMenu = GridDensityMenuController { [weak self] density in
         self?.applyGridDensity(density)
     }
@@ -129,22 +136,126 @@ final class PhotoSearchViewController: BaseViewController {
         idleStack.addArrangedSubview(historyView)
         idleStack.addArrangedSubview(authorCarouselView)
 
+        setupFilterBar()
+
+        view.addSubview(filterBar)
         view.addSubview(collectionView)
         view.addSubview(overlayView)
         view.addSubview(idleStack)
 
+        filterBar.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide)
+            make.leading.trailing.equalToSuperview()
+            filterBarHeightConstraint = make.height.equalTo(0).constraint
+        }
+
         collectionView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+            make.top.equalTo(filterBar.snp.bottom)
+            make.leading.trailing.bottom.equalToSuperview()
         }
 
         overlayView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+            make.top.equalTo(filterBar.snp.bottom)
+            make.leading.trailing.bottom.equalToSuperview()
         }
 
         idleStack.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide).offset(8)
             make.leading.trailing.equalToSuperview()
         }
+    }
+
+    private func setupFilterBar() {
+        filterBar.axis = .horizontal
+        filterBar.spacing = 8
+        filterBar.alignment = .center
+        filterBar.distribution = .fillProportionally
+        filterBar.isLayoutMarginsRelativeArrangement = true
+        filterBar.layoutMargins = UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
+        filterBar.isHidden = true
+
+        configureMenuButton(
+            filterButton,
+            identifier: "search.filterButton",
+            imageName: "aspectratio"
+        )
+        configureMenuButton(
+            sortButton,
+            identifier: "search.sortButton",
+            imageName: "arrow.up.arrow.down"
+        )
+
+        filterBar.addArrangedSubview(filterButton)
+        filterBar.addArrangedSubview(sortButton)
+
+        refreshFilterButton()
+        refreshSortButton()
+    }
+
+    private func configureMenuButton(_ button: UIButton, identifier: String, imageName: String) {
+        var configuration = UIButton.Configuration.gray()
+        configuration.image = UIImage(systemName: imageName)
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 6
+        configuration.indicator = .popup
+        configuration.cornerStyle = .capsule
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 14,
+                weight: .semibold,
+                textStyle: .subheadline,
+                maximumPointSize: 20
+            )
+            return outgoing
+        }
+        button.configuration = configuration
+        button.showsMenuAsPrimaryAction = true
+        button.accessibilityIdentifier = identifier
+    }
+
+    /// 重建筛选菜单并同步按钮标题，让当前比例始终可见。
+    private func refreshFilterButton() {
+        let current = viewModel.orientationFilter
+        filterButton.configuration?.title = localized(current.titleKey)
+        filterButton.accessibilityLabel = localized("search.filter.title")
+        filterButton.menu = UIMenu(
+            title: localized("search.filter.title"),
+            children: PhotoOrientationFilter.allCases.map { option in
+                UIAction(
+                    title: localized(option.titleKey),
+                    state: option == current ? .on : .off
+                ) { [weak self] _ in
+                    self?.viewModel.setOrientationFilter(option)
+                }
+            }
+        )
+    }
+
+    private func refreshSortButton() {
+        let current = viewModel.sortOption
+        sortButton.configuration?.title = localized(current.titleKey)
+        sortButton.accessibilityLabel = localized("search.sort.title")
+        sortButton.menu = UIMenu(
+            title: localized("search.sort.title"),
+            children: PhotoSortOption.allCases.map { option in
+                UIAction(
+                    title: localized(option.titleKey),
+                    state: option == current ? .on : .off
+                ) { [weak self] _ in
+                    self?.viewModel.setSortOption(option)
+                }
+            }
+        )
+    }
+
+    /// 待搜索态隐藏筛选条，其余状态展开，并同步网格与空态的顶部位置。
+    private func setFilterBarVisible(_ visible: Bool) {
+        guard isFilterBarVisible != visible else { return }
+        isFilterBarVisible = visible
+        filterBar.isHidden = !visible
+        filterBarHeightConstraint?.update(offset: visible ? filterBarHeight : 0)
     }
 
     private func openAuthorPhotos(_ summary: PhotoAuthorSummary) {
@@ -189,6 +300,20 @@ final class PhotoSearchViewController: BaseViewController {
                 self.render(self.viewModel.state)
             }
             .store(in: &cancellables)
+
+        viewModel.$orientationFilter
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.refreshFilterButton()
+            }
+            .store(in: &cancellables)
+
+        viewModel.$sortOption
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.refreshSortButton()
+            }
+            .store(in: &cancellables)
     }
 
     private func bindFavorites() {
@@ -224,6 +349,8 @@ final class PhotoSearchViewController: BaseViewController {
     }
 
     private func render(_ state: PhotoSearchViewModel.ViewState) {
+        setFilterBarVisible(state != .idle)
+
         switch state {
         case .idle:
             let hasHistory = !historyStore.history.isEmpty
@@ -249,10 +376,12 @@ final class PhotoSearchViewController: BaseViewController {
             overlayView.hide()
         case .empty:
             idleStack.isHidden = true
+            // 开了比例筛选时说明是筛掉了结果，提示换个比例而不是换个作者。
+            let isFiltered = viewModel.orientationFilter != .all
             overlayView.showEmpty(
-                title: localized("search.empty.title"),
-                message: localized("search.empty.message"),
-                icon: "magnifyingglass"
+                title: localized(isFiltered ? "search.empty.filtered.title" : "search.empty.title"),
+                message: localized(isFiltered ? "search.empty.filtered.message" : "search.empty.message"),
+                icon: isFiltered ? "line.3.horizontal.decrease.circle" : "magnifyingglass"
             )
         case .failed(let message):
             idleStack.isHidden = true
