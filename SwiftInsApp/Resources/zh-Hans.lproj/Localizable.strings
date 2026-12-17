@@ -86,6 +86,9 @@
 "collections.moveTitle" = "移动到收藏夹";
 "collections.moved" = "已移动 %d 张到「%@」";
 "collections.search.placeholder" = "搜索收藏夹内的图片";
+"collections.search.folders.placeholder" = "搜索收藏夹名称";
+"collections.search.empty.title" = "没有匹配的收藏夹";
+"collections.search.empty.message" = "换一个关键词再试试";
 "collections.sort.title" = "排序";
 "collections.sort.recent" = "最近加入";
 "collections.sort.author" = "按作者名";

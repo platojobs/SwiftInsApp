@@ -10,6 +10,9 @@ final class CollectionsViewController: BaseViewController {
     private let favoritesStore: any FavoritesStoring
     private var cancellables = Set<AnyCancellable>()
     private var collections: [PhotoCollection] = []
+    private var allCollections: [PhotoCollection] = []
+    private var keyword = ""
+    private let searchController = UISearchController(searchResultsController: nil)
 
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let overlayView = StateOverlayView()
@@ -39,9 +42,21 @@ final class CollectionsViewController: BaseViewController {
         super.viewDidLoad()
         title = localized("collections.title")
         setupNavigation()
+        setupSearch()
         setupViews()
         bindStore()
         render(store.collections)
+    }
+
+    private func setupSearch() {
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = localized("collections.search.folders.placeholder")
+        searchController.searchBar.autocapitalizationType = .none
+        searchController.searchBar.autocorrectionType = .no
+        searchController.searchBar.searchTextField.returnKeyType = .search
+        navigationItem.hidesSearchBarWhenScrolling = false
+        definesPresentationContext = true
     }
 
     private func setupNavigation() {
@@ -80,10 +95,16 @@ final class CollectionsViewController: BaseViewController {
     }
 
     private func render(_ collections: [PhotoCollection]) {
-        self.collections = collections
+        allCollections = collections
+        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.collections = trimmed.isEmpty
+            ? collections
+            : collections.filter { $0.name.localizedCaseInsensitiveContains(trimmed) }
+
+        updateSearchVisibility()
         tableView.reloadData()
 
-        if collections.isEmpty {
+        if allCollections.isEmpty {
             tableView.isHidden = true
             overlayView.showEmpty(
                 title: localized("collections.empty.title"),
@@ -94,9 +115,27 @@ final class CollectionsViewController: BaseViewController {
                     self?.tabBarController?.selectTab(titleKey: "tab.favorites")
                 }
             )
+        } else if self.collections.isEmpty {
+            tableView.isHidden = true
+            overlayView.showEmpty(
+                title: localized("collections.search.empty.title"),
+                message: localized("collections.search.empty.message"),
+                icon: "magnifyingglass"
+            )
         } else {
             tableView.isHidden = false
             overlayView.hide()
+        }
+    }
+
+    /// 有收藏夹时才展示搜索框，空列表交给空态页引导。
+    private func updateSearchVisibility() {
+        if allCollections.isEmpty {
+            if navigationItem.searchController != nil {
+                navigationItem.searchController = nil
+            }
+        } else if navigationItem.searchController !== searchController {
+            navigationItem.searchController = searchController
         }
     }
 
@@ -106,8 +145,17 @@ final class CollectionsViewController: BaseViewController {
             name: "",
             actionTitle: localized("collections.createAction")
         ) { [weak self] name in
-            self?.store.create(name: name)
+            guard let self else { return }
+            self.resetSearch()
+            self.store.create(name: name)
         }
+    }
+
+    /// 清空搜索，确保新建的收藏夹不会被当前关键词过滤掉。
+    private func resetSearch() {
+        keyword = ""
+        searchController.isActive = false
+        searchController.searchBar.text = ""
     }
 
     private func presentRename(_ collection: PhotoCollection) {
@@ -168,6 +216,16 @@ final class CollectionsViewController: BaseViewController {
             self?.store.delete(id: collection.id)
         })
         present(alert, animated: true)
+    }
+}
+
+extension CollectionsViewController: UISearchResultsUpdating {
+
+    func updateSearchResults(for searchController: UISearchController) {
+        let newKeyword = searchController.searchBar.text ?? ""
+        guard newKeyword != keyword else { return }
+        keyword = newKeyword
+        render(allCollections)
     }
 }
 

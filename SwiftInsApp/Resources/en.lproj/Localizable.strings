@@ -86,6 +86,9 @@
 "collections.moveTitle" = "Move to Collection";
 "collections.moved" = "Moved %d photos to \"%@\"";
 "collections.search.placeholder" = "Search this collection";
+"collections.search.folders.placeholder" = "Search collection names";
+"collections.search.empty.title" = "No Matching Collections";
+"collections.search.empty.message" = "Try another keyword";
 "collections.sort.title" = "Sort";
 "collections.sort.recent" = "Recently Added";
 "collections.sort.author" = "Author Name";
