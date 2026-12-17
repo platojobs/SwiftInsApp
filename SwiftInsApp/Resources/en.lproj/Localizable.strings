@@ -117,6 +117,16 @@
 "collections.sort.title" = "Sort";
 "collections.sort.recent" = "Recently Added";
 "collections.sort.author" = "Author Name";
+"collections.picker.title" = "Add from Favorites";
+"collections.picker.done" = "Done";
+"collections.picker.doneCount" = "Add (%d)";
+"collections.picker.selectAll" = "Select All";
+"collections.picker.deselectAll" = "Deselect All";
+"collections.picker.empty.title" = "Nothing to Add";
+"collections.picker.empty.message" = "Save some photos to favorites first";
+"collections.picker.allAdded.title" = "All Favorites Added";
+"collections.picker.allAdded.message" = "This collection already contains every favorite";
+"collections.picker.menu" = "Add from Favorites";
 "favorites.search.placeholder" = "Search favorites by author or Picsum ID";
 "favorites.search.empty.title" = "No Matching Favorites";
 "favorites.search.empty.message" = "Try another author name or Picsum ID";

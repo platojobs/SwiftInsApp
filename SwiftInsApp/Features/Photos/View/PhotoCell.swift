@@ -73,8 +73,15 @@ final class PhotoCell: UICollectionViewCell {
     }
 
     /// 切换收藏页的选择模式：选择模式下隐藏心形按钮，左上角展示勾选标记。
-    func setSelecting(_ selecting: Bool, selected: Bool) {
-        favoriteButton.isHidden = selecting
+    /// - Parameter keepsFavoriteButtonVisible: 收藏夹选择器需要同时看到收藏态与勾选态，
+    ///   传入 true 时保留心形按钮；此时心形按钮不响应点击，避免抢走整格的勾选手势。
+    func setSelecting(
+        _ selecting: Bool,
+        selected: Bool,
+        keepsFavoriteButtonVisible: Bool = false
+    ) {
+        favoriteButton.isHidden = selecting && !keepsFavoriteButtonVisible
+        favoriteButton.isUserInteractionEnabled = !selecting
         selectionBadge.isHidden = !selecting
         dimView.isHidden = !(selecting && selected)
         selectionBadge.image = UIImage(

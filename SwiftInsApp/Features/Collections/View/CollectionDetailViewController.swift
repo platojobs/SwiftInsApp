@@ -70,6 +70,12 @@ final class CollectionDetailViewController: BaseViewController {
         image: UIImage(systemName: "ellipsis.circle"),
         menu: UIMenu(children: [
             UIAction(
+                title: localized("collections.picker.menu"),
+                image: UIImage(systemName: "plus")
+            ) { [weak self] _ in
+                self?.presentFavoritePicker()
+            },
+            UIAction(
                 title: localized("collections.rename"),
                 image: UIImage(systemName: "pencil")
             ) { [weak self] _ in
@@ -635,6 +641,29 @@ final class CollectionDetailViewController: BaseViewController {
         }
         feedbackHideWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: workItem)
+    }
+
+    /// 打开收藏选择器：从收藏中多选图片加入当前收藏夹。
+    /// 添加结果由 store 的 publisher 自动刷新列表，这里只负责给出提示。
+    private func presentFavoritePicker() {
+        guard let collection else { return }
+
+        let picker = CollectionPhotoPickerViewController(
+            collectionID: collection.id,
+            store: store,
+            favoritesStore: favoritesStore
+        ) { [weak self] count in
+            guard let self, count > 0 else { return }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            self.toast.show(
+                localized("collections.addedCount", count, collection.name),
+                in: self.view
+            )
+        }
+
+        let navigation = UINavigationController(rootViewController: picker)
+        navigation.modalPresentationStyle = .pageSheet
+        present(navigation, animated: true)
     }
 
     private func presentRename() {

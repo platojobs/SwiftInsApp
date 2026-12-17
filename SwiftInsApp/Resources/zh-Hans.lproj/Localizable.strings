@@ -117,6 +117,16 @@
 "collections.sort.title" = "排序";
 "collections.sort.recent" = "最近加入";
 "collections.sort.author" = "按作者名";
+"collections.picker.title" = "从收藏添加";
+"collections.picker.done" = "完成";
+"collections.picker.doneCount" = "添加 (%d)";
+"collections.picker.selectAll" = "全选";
+"collections.picker.deselectAll" = "取消全选";
+"collections.picker.empty.title" = "没有可添加的图片";
+"collections.picker.empty.message" = "先去收藏页收藏一些图片吧";
+"collections.picker.allAdded.title" = "收藏都已加入";
+"collections.picker.allAdded.message" = "这个收藏夹已包含全部收藏";
+"collections.picker.menu" = "从收藏添加";
 "favorites.search.placeholder" = "搜索收藏的作者或 Picsum ID";
 "favorites.search.empty.title" = "没有匹配的收藏";
 "favorites.search.empty.message" = "换一个作者名字或 Picsum ID 再试试";
