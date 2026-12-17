@@ -17,7 +17,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 - **State handling**: loading, empty, and failure states with retry; empty states also suggest the next step (jump to the gallery from an empty favorites or history tab, jump to favorites from an empty collections list, or reload an empty gallery in place).
 - **Accessibility**: key text scales with Dynamic Type through `UIFontMetrics` and is capped to keep compact layouts intact; the full-screen page indicator also exposes a VoiceOver-friendly value; the UI tests include a core-flow smoke test at an accessibility text size.
 - **About**: app version, architecture notes, dependency list, image cache size and clearing, plus links to the repository and privacy policy.
-- **Appearance**: adapts to system Dark Mode, with a consistent accent color and a bundled app icon.
+- **Appearance**: follows system Dark Mode by default, and the About tab can switch between Follow System, Light, and Dark with the choice applied instantly and remembered across launches; a consistent accent color and a bundled app icon.
 
 ## Tech stack
 
