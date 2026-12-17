@@ -134,6 +134,13 @@
 "favorites.sort.title" = "Sort";
 "favorites.sort.recent" = "Recently Added";
 "favorites.sort.author" = "Author Name";
+"favorites.filter.title" = "Filter by Collection";
+"favorites.filter.all" = "All Favorites (%d)";
+"favorites.filter.item" = "%@ (%d)";
+"favorites.filter.prompt" = "Showing %@";
+"favorites.filter.empty.title" = "No Favorites in This Collection Yet";
+"favorites.filter.empty.message" = "Add photos to this collection, or switch back to all favorites.";
+"favorites.filter.clear" = "Show All Favorites";
 "favorites.removed" = "Removed from favorites";
 
 /* Browsing History */

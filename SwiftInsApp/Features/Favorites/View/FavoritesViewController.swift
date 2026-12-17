@@ -73,6 +73,15 @@ final class FavoritesViewController: BaseViewController {
         target: nil,
         action: nil
     )
+    private let filterButton = UIBarButtonItem(
+        image: UIImage(systemName: "line.3.horizontal.decrease.circle"),
+        style: .plain,
+        target: nil,
+        action: nil
+    )
+    /// 当前生效的收藏夹筛选；nil 表示看全部收藏。
+    private var filterCollectionID: String?
+    private var filterCollections: [PhotoCollection] = []
     private lazy var densityMenu = GridDensityMenuController { [weak self] density in
         self?.applyGridDensity(density)
     }
@@ -101,6 +110,7 @@ final class FavoritesViewController: BaseViewController {
         setupViews()
         setupSelectionBar()
         bindStore()
+        bindCollections()
         bindSaveQueue()
         allPhotos = store.favorites
         reloadVisiblePhotos()
@@ -115,7 +125,10 @@ final class FavoritesViewController: BaseViewController {
         addToCollectionButton.accessibilityLabel = localized("collections.addPhoto")
         sortButton.accessibilityIdentifier = "sortFavorites"
         sortButton.accessibilityLabel = localized("favorites.sort.title")
+        filterButton.accessibilityIdentifier = "filterFavorites"
+        filterButton.accessibilityLabel = localized("favorites.filter.title")
         updateSortMenu()
+        updateFilterMenu()
         updateNavigationItems()
     }
 
@@ -149,6 +162,92 @@ final class FavoritesViewController: BaseViewController {
         sortOrder = order
         updateSortMenu()
         reloadVisiblePhotos()
+    }
+
+    private func bindCollections() {
+        collectionsStore.collectionsPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] collections in
+                guard let self else { return }
+                self.filterCollections = collections
+                // 正在筛选的收藏夹被删除时自动退回「全部收藏」。
+                if let id = self.filterCollectionID,
+                   !collections.contains(where: { $0.id == id }) {
+                    self.filterCollectionID = nil
+                }
+                self.updateFilterMenu()
+                self.updateFilterPrompt()
+                self.reloadVisiblePhotos()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// 筛选菜单：全部收藏 + 每个收藏夹（带数量），当前生效项打勾。
+    private func updateFilterMenu() {
+        let allAction = UIAction(
+            title: localized("favorites.filter.all", allPhotos.count),
+            state: filterCollectionID == nil ? .on : .off
+        ) { [weak self] _ in
+            self?.applyFilterCollection(nil)
+        }
+
+        let collectionActions = filterCollections.map { collection in
+            UIAction(
+                title: localized("favorites.filter.item", collection.name, collection.photos.count),
+                state: collection.id == filterCollectionID ? .on : .off
+            ) { [weak self] _ in
+                self?.applyFilterCollection(collection.id)
+            }
+        }
+
+        var children: [UIMenuElement] = [allAction]
+        if !collectionActions.isEmpty {
+            children.append(UIMenu(options: .displayInline, children: collectionActions))
+        }
+
+        filterButton.menu = UIMenu(
+            title: localized("favorites.filter.title"),
+            children: children
+        )
+        filterButton.image = UIImage(
+            systemName: filterCollectionID == nil
+                ? "line.3.horizontal.decrease.circle"
+                : "line.3.horizontal.decrease.circle.fill"
+        )
+    }
+
+    private func applyFilterCollection(_ collectionID: String?) {
+        guard collectionID != filterCollectionID else { return }
+        filterCollectionID = collectionID
+        selectedIDs.removeAll()
+        updateFilterMenu()
+        updateFilterPrompt()
+        reloadVisiblePhotos()
+    }
+
+    /// 筛选生效时在标题下方显示当前收藏夹名，避免忘记自己正在看子集。
+    private func updateFilterPrompt() {
+        guard
+            let id = filterCollectionID,
+            let collection = filterCollections.first(where: { $0.id == id })
+        else {
+            navigationItem.prompt = nil
+            return
+        }
+        navigationItem.prompt = localized("favorites.filter.prompt", collection.name)
+    }
+
+    /// 按当前筛选与搜索条件算出应该展示的收藏。
+    private func filteredPhotos() -> [Photo] {
+        var base = allPhotos
+        if
+            let id = filterCollectionID,
+            let collection = filterCollections.first(where: { $0.id == id })
+        {
+            let ids = Set(collection.photos.map(\.id))
+            base = base.filter { ids.contains($0.id) }
+        }
+        return FavoritesQuery.sort(FavoritesQuery.filter(base, keyword: keyword), by: sortOrder)
     }
 
     private func setupSelectionBar() {
@@ -371,10 +470,7 @@ final class FavoritesViewController: BaseViewController {
     }
 
     private func reloadVisiblePhotos() {
-        photos = FavoritesQuery.sort(
-            FavoritesQuery.filter(allPhotos, keyword: keyword),
-            by: sortOrder
-        )
+        photos = filteredPhotos()
 
         if allPhotos.isEmpty && isSelecting {
             isSelecting = false
@@ -382,6 +478,7 @@ final class FavoritesViewController: BaseViewController {
         selectedIDs.formIntersection(Set(photos.map(\.id)))
 
         collectionView.reloadData()
+        updateFilterMenu()
         updateNavigationItems()
         updateSelectionControls()
         updateSelectionBar()
@@ -397,11 +494,23 @@ final class FavoritesViewController: BaseViewController {
                 }
             )
         } else if photos.isEmpty {
-            overlayView.showEmpty(
-                title: localized("favorites.search.empty.title"),
-                message: localized("favorites.search.empty.message"),
-                icon: "magnifyingglass"
-            )
+            if filterCollectionID != nil && keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                overlayView.showEmpty(
+                    title: localized("favorites.filter.empty.title"),
+                    message: localized("favorites.filter.empty.message"),
+                    icon: "folder",
+                    actionTitle: localized("favorites.filter.clear"),
+                    onAction: { [weak self] in
+                        self?.applyFilterCollection(nil)
+                    }
+                )
+            } else {
+                overlayView.showEmpty(
+                    title: localized("favorites.search.empty.title"),
+                    message: localized("favorites.search.empty.message"),
+                    icon: "magnifyingglass"
+                )
+            }
         } else {
             overlayView.hide()
         }
@@ -427,8 +536,15 @@ final class FavoritesViewController: BaseViewController {
             navigationItem.rightBarButtonItems = [cancelButton]
         } else if allPhotos.isEmpty {
             navigationItem.rightBarButtonItems = [densityMenu.item]
-        } else {
+        } else if filterCollections.isEmpty {
             navigationItem.rightBarButtonItems = [densityMenu.item, sortButton, selectButton]
+        } else {
+            navigationItem.rightBarButtonItems = [
+                densityMenu.item,
+                filterButton,
+                sortButton,
+                selectButton
+            ]
         }
     }
 
