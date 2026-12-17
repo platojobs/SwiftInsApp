@@ -23,6 +23,8 @@ final class OfflinePrefetcher: ObservableObject {
 
     private let manager: KingfisherManager
     private var task: Task<Void, Never>?
+    /// 自动缓存新收藏的任务，与手动批量缓存相互独立。
+    private var automaticTask: Task<Void, Never>?
     /// 当前这一轮任务的身份，用于丢弃取消之后残留任务的回调。
     private var runID: UUID?
 
@@ -69,6 +71,23 @@ final class OfflinePrefetcher: ObservableObject {
                     total: photos.count
                 )
             )
+        }
+    }
+
+    /// 关闭「自动缓存新收藏」时立即中止正在进行的自动缓存任务。
+    func cancelAutomatic() {
+        automaticTask?.cancel()
+        automaticTask = nil
+    }
+
+    /// 自动缓存新收藏的单张图片：开启「自动缓存新收藏」后才生效，
+    /// 与手动批量缓存互不影响（不占用它的进度与取消状态），失败静默忽略。
+    func cacheAutomatically(photo: Photo) {
+        guard OfflineCacheSettings.isAutoCacheEnabled else { return }
+
+        automaticTask = Task { [weak self] in
+            guard let self else { return }
+            _ = await self.cache(photo)
         }
     }
 

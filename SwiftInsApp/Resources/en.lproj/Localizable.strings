@@ -239,3 +239,7 @@
 "offline.partial" = "Cached %d photos, %d failed";
 "offline.cancelled" = "Caching cancelled";
 "offline.empty" = "No favorites yet. Pick a few photos in the gallery first.";
+"offline.autoCache.title" = "Auto-Cache New Favorites";
+"offline.autoCache.message" = "New favorites are cached on this device as soon as you save them. Use the button above to cache the ones you already have.";
+"offline.autoCache.on" = "On: new favorites are cached automatically";
+"offline.autoCache.off" = "Off: new favorites are no longer cached automatically";

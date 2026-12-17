@@ -11,6 +11,7 @@ final class AboutViewController: BaseViewController {
     private let cacheFeedbackLabel = UILabel()
     private let appearanceButton = UIButton(type: .system)
     private let offlineButton = UIButton(type: .system)
+    private let autoCacheSwitch = UISwitch()
     private let offlineProgressLabel = UILabel()
     private let offlineEmptyLabel = UILabel()
     private let offlineFeedbackLabel = UILabel()
@@ -369,6 +370,8 @@ final class AboutViewController: BaseViewController {
         descriptionLabel.numberOfLines = 0
         cardStack.addArrangedSubview(descriptionLabel)
 
+        cardStack.addArrangedSubview(makeAutoCacheRow())
+
         var configuration = UIButton.Configuration.filled()
         configuration.image = UIImage(systemName: "arrow.down.circle")
         configuration.imagePlacement = .leading
@@ -441,9 +444,67 @@ final class AboutViewController: BaseViewController {
         return card
     }
 
+    /// 「自动缓存新收藏」开关：开启后新收藏的图片会立刻写入本机缓存。
+    private func makeAutoCacheRow() -> UIView {
+        let titleLabel = UILabel()
+        titleLabel.text = localized("offline.autoCache.title")
+        titleLabel.font = .appFont(
+            size: 14,
+            weight: .medium,
+            textStyle: .subheadline,
+            maximumPointSize: 20
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        titleLabel.numberOfLines = 0
+
+        let messageLabel = UILabel()
+        messageLabel.text = localized("offline.autoCache.message")
+        messageLabel.font = .appFont(
+            size: 12,
+            textStyle: .caption1,
+            maximumPointSize: 16
+        )
+        messageLabel.adjustsFontForContentSizeCategory = true
+        messageLabel.textColor = AppTheme.secondaryText
+        messageLabel.numberOfLines = 0
+
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, messageLabel])
+        textStack.axis = .vertical
+        textStack.spacing = 4
+
+        autoCacheSwitch.isOn = OfflineCacheSettings.isAutoCacheEnabled
+        autoCacheSwitch.onTintColor = AppTheme.accent
+        autoCacheSwitch.accessibilityIdentifier = "offlineAutoCache"
+        autoCacheSwitch.accessibilityLabel = localized("offline.autoCache.title")
+        autoCacheSwitch.setContentHuggingPriority(.required, for: .horizontal)
+        autoCacheSwitch.setContentCompressionResistancePriority(.required, for: .horizontal)
+        autoCacheSwitch.addTarget(
+            self,
+            action: #selector(handleAutoCacheToggled),
+            for: .valueChanged
+        )
+
+        let row = UIStackView(arrangedSubviews: [textStack, autoCacheSwitch])
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 12
+        return row
+    }
+
+    @objc private func handleAutoCacheToggled() {
+        OfflineCacheSettings.isAutoCacheEnabled = autoCacheSwitch.isOn
+        if !autoCacheSwitch.isOn {
+            // 关掉开关后立刻停下还在进行的自动缓存，不再占用网络。
+            offlinePrefetcher.cancelAutomatic()
+        }
+        showOfflineFeedback(
+            localized(autoCacheSwitch.isOn ? "offline.autoCache.on" : "offline.autoCache.off")
+        )
+    }
+
     /// 观察收藏与预取进度，让按钮标题、可用状态与进度标签保持同步。
-    private func bindOfflineState() {
-        favoritesStore.favoritesPublisher
+    private func bindOfflineState() {        favoritesStore.favoritesPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] photos in
                 self?.favorites = photos

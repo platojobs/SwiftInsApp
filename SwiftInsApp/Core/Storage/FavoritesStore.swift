@@ -35,6 +35,9 @@ final class FavoritesStore: FavoritesStoring {
 
     private(set) var favoriteIDs: Set<String> = []
 
+    /// 新收藏成功后的回调，供离线缓存等能力挂钩；取消收藏不会触发。
+    var onPhotoFavorited: ((Photo) -> Void)?
+
     var favorites: [Photo] { subject.value }
 
     var favoritesPublisher: AnyPublisher<[Photo], Never> {
@@ -59,6 +62,7 @@ final class FavoritesStore: FavoritesStoring {
             apply(favorites.filter { $0.id != photo.id })
         } else {
             apply([photo] + favorites)
+            onPhotoFavorited?(photo)
         }
     }
 

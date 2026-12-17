@@ -239,3 +239,7 @@
 "offline.partial" = "已缓存 %d 张，%d 张失败";
 "offline.cancelled" = "已取消缓存";
 "offline.empty" = "还没有收藏，先去图库挑几张喜欢的图片吧";
+"offline.autoCache.title" = "自动缓存新收藏";
+"offline.autoCache.message" = "开启后，新收藏的图片会立即缓存到本机；已有的收藏仍可点上方按钮一次性缓存。";
+"offline.autoCache.on" = "已开启：新收藏会自动缓存";
+"offline.autoCache.off" = "已关闭：新收藏不再自动缓存";
