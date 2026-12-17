@@ -18,6 +18,11 @@ final class PhotoDetailViewController: BaseViewController {
     private var feedbackHideWorkItem: DispatchWorkItem?
 
     private let imageView = UIImageView()
+    private let scrollView = UIScrollView()
+    private let contentView = UIView()
+    private let contentStack = UIStackView()
+    private let authorWorks = AuthorWorksCarousel(title: localized("detail.moreFromAuthor"))
+    private let catalogStore: AuthorCatalogStore
     private let infoCard = CardView()
     private let authorButton = UIButton(type: .system)
     private let metaLabel = UILabel()
@@ -56,6 +61,7 @@ final class PhotoDetailViewController: BaseViewController {
         collectionsStore: any CollectionsStoring = CollectionsStore.shared,
         exportService: any PhotoExporting = PhotoExportService(),
         historyStore: any BrowsingHistoryStoring = BrowsingHistoryStore.shared,
+        catalogStore: AuthorCatalogStore = .shared,
         contextPhotos: [Photo] = []
     ) {
         self.viewModel = PhotoDetailViewModel(photo: photo)
@@ -63,6 +69,7 @@ final class PhotoDetailViewController: BaseViewController {
         self.collectionsStore = collectionsStore
         self.exportService = exportService
         self.historyStore = historyStore
+        self.catalogStore = catalogStore
         self.contextPhotos = contextPhotos
         super.init(nibName: nil, bundle: nil)
     }
@@ -81,6 +88,7 @@ final class PhotoDetailViewController: BaseViewController {
         bindFavorites()
         render(viewModel.photo)
         historyStore.record(viewModel.photo)
+        loadAuthorWorks()
 
         Task { [weak self] in
             await self?.viewModel.load()
@@ -314,17 +322,48 @@ final class PhotoDetailViewController: BaseViewController {
         infoStack.spacing = 8
         infoCard.addSubview(infoStack)
 
-        view.addSubview(imageView)
-        view.addSubview(expandButton)
-        view.addSubview(imageRetryButton)
-        view.addSubview(infoCard)
-        view.addSubview(actionStack)
-        view.addSubview(copyLinkButton)
-        view.addSubview(feedbackLabel)
+        authorWorks.onSelect = { [weak self] photo in
+            self?.display(photo)
+        }
+
+        [imageView, infoCard, actionStack, copyLinkButton, feedbackLabel, authorWorks]
+            .forEach(contentStack.addArrangedSubview)
+
+        scrollView.alwaysBounceVertical = true
+        scrollView.showsVerticalScrollIndicator = true
+        scrollView.contentInsetAdjustmentBehavior = .never
+
+        contentStack.axis = .vertical
+        contentStack.alignment = .fill
+        contentStack.spacing = 8
+        contentStack.setCustomSpacing(16, after: imageView)
+        contentStack.setCustomSpacing(20, after: infoCard)
+        contentStack.setCustomSpacing(12, after: actionStack)
+        contentStack.setCustomSpacing(12, after: copyLinkButton)
+        contentStack.setCustomSpacing(12, after: feedbackLabel)
+
+        view.addSubview(scrollView)
+        scrollView.addSubview(contentView)
+        contentView.addSubview(contentStack)
+        contentView.addSubview(expandButton)
+        contentView.addSubview(imageRetryButton)
+
+        scrollView.snp.makeConstraints { make in
+            make.edges.equalTo(view.safeAreaLayoutGuide)
+        }
+
+        contentView.snp.makeConstraints { make in
+            make.edges.equalTo(scrollView.contentLayoutGuide)
+            make.width.equalTo(scrollView.frameLayoutGuide)
+        }
+
+        contentStack.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(12)
+            make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
+            make.bottom.equalToSuperview().offset(-24)
+        }
 
         imageView.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide).offset(12)
-            make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
             make.height.equalTo(imageView.snp.width).multipliedBy(0.68)
         }
 
@@ -351,25 +390,11 @@ final class PhotoDetailViewController: BaseViewController {
             make.edges.equalToSuperview().inset(16)
         }
 
-        infoCard.snp.makeConstraints { make in
-            make.top.equalTo(imageView.snp.bottom).offset(16)
-            make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
-        }
-
         actionStack.snp.makeConstraints { make in
-            make.top.equalTo(infoCard.snp.bottom).offset(20)
-            make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
             make.height.equalTo(50)
         }
 
-        feedbackLabel.snp.makeConstraints { make in
-            make.top.equalTo(copyLinkButton.snp.bottom).offset(12)
-            make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
-        }
-
         copyLinkButton.snp.makeConstraints { make in
-            make.top.equalTo(actionStack.snp.bottom).offset(12)
-            make.leading.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
             make.height.equalTo(32)
         }
     }
@@ -381,8 +406,25 @@ final class PhotoDetailViewController: BaseViewController {
         view.addGestureRecognizer(pan)
     }
 
+    private var panStartPoint: CGPoint = .zero
+
     @objc private func handleHorizontalPan(_ gesture: UIPanGestureRecognizer) {
-        guard gesture.state == .ended else { return }
+        switch gesture.state {
+        case .began:
+            panStartPoint = gesture.location(in: view)
+            return
+        case .ended:
+            break
+        default:
+            return
+        }
+
+        // 从横滑作品条上开始的滑动交给它自己处理，不切换详情页图片。
+        if !authorWorks.isHidden,
+           authorWorks.bounds.contains(authorWorks.convert(panStartPoint, from: view)) {
+            return
+        }
+
         let translation = gesture.translation(in: view)
         guard abs(translation.x) > 60, abs(translation.x) > abs(translation.y) else { return }
         showAdjacentPhoto(offset: translation.x < 0 ? 1 : -1)
@@ -407,9 +449,33 @@ final class PhotoDetailViewController: BaseViewController {
         updateFavoriteAppearance()
         historyStore.record(photo)
 
+        // 从底部作品条跳过来时回到顶部，先看到大图。
+        scrollView.setContentOffset(.zero, animated: true)
+        renderAuthorWorks()
+
         Task { [weak self] in
             await self?.viewModel.load()
         }
+    }
+
+    /// 加载作者目录并渲染「该作者其他作品」；目录只在首次加载时请求，之后直接复用内存缓存。
+    private func loadAuthorWorks() {
+        let author = viewModel.photo.author
+        Task { [weak self] in
+            guard let self else { return }
+            await self.catalogStore.loadIfNeeded()
+            guard self.viewModel.photo.author == author else { return }
+            self.renderAuthorWorks()
+        }
+    }
+
+    /// 列出该作者在目录中的其他作品（排除当前这张），最多 12 张。
+    private func renderAuthorWorks() {
+        let current = viewModel.photo
+        let others = catalogStore.photos(for: current.author)
+            .filter { $0.id != current.id }
+            .prefix(12)
+        authorWorks.update(photos: Array(others))
     }
 
     private func bindViewModel() {

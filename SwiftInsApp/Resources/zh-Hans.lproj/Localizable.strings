@@ -166,6 +166,7 @@
 "detail.viewOriginal" = "查看原图";
 "detail.fullScreen" = "全屏查看";
 "detail.loadFallback" = "详情加载失败，当前展示列表中的信息";
+"detail.moreFromAuthor" = "该作者其他作品";
 
 /* 全屏查看 */
 "viewer.play" = "播放幻灯片";
