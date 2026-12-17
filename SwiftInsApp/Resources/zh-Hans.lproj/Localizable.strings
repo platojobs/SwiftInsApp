@@ -90,6 +90,7 @@
 "history.empty.title" = "还没有浏览记录";
 "history.empty.message" = "打开图片详情后，浏览过的图片会出现在这里";
 "history.clear" = "清空";
+"history.search.placeholder" = "搜索浏览过的图片";
 "history.clear.confirmTitle" = "清空浏览历史";
 "history.clear.confirmMessage" = "将删除全部浏览记录，不影响已收藏的图片。";
 "history.clear.confirm" = "清空";

@@ -11,6 +11,17 @@ final class BrowsingHistoryViewController: BaseViewController {
     private var cancellables = Set<AnyCancellable>()
     private var allEntries: [BrowsingHistoryEntry] = []
     private var days: [BrowsingHistoryDay] = []
+    private var keyword = ""
+    private let searchController = UISearchController(searchResultsController: nil)
+
+    private var visibleEntries: [BrowsingHistoryEntry] {
+        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return allEntries }
+        return allEntries.filter {
+            $0.photo.author.localizedCaseInsensitiveContains(trimmed)
+                || $0.photo.id.localizedCaseInsensitiveContains(trimmed)
+        }
+    }
 
     private var isSelecting = false
     private var selectedIDs: Set<String> = []
@@ -71,6 +82,7 @@ final class BrowsingHistoryViewController: BaseViewController {
         super.viewDidLoad()
         title = localized("tab.history")
         navigationItem.largeTitleDisplayMode = .always
+        setupSearch()
         setupNavigation()
         setupViews()
         setupSelectionBar()
@@ -84,6 +96,17 @@ final class BrowsingHistoryViewController: BaseViewController {
         selectButton.accessibilityIdentifier = "selectHistory"
         cancelButton.accessibilityIdentifier = "cancelHistorySelection"
         updateNavigationItems()
+    }
+
+    private func setupSearch() {
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = localized("history.search.placeholder")
+        searchController.searchBar.autocapitalizationType = .none
+        searchController.searchBar.autocorrectionType = .no
+        searchController.searchBar.searchTextField.returnKeyType = .search
+        navigationItem.hidesSearchBarWhenScrolling = false
+        definesPresentationContext = true
     }
 
     private func setupViews() {
@@ -241,12 +264,18 @@ final class BrowsingHistoryViewController: BaseViewController {
 
     private func render(_ entries: [BrowsingHistoryEntry]) {
         allEntries = entries
-        days = BrowsingHistoryGrouping.group(entries)
+        let shown = keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? entries
+            : entries.filter {
+                $0.photo.author.localizedCaseInsensitiveContains(keyword)
+                    || $0.photo.id.localizedCaseInsensitiveContains(keyword)
+            }
+        days = BrowsingHistoryGrouping.group(shown)
 
         if entries.isEmpty && isSelecting {
             isSelecting = false
         }
-        selectedIDs.formIntersection(Set(entries.map(\.photo.id)))
+        selectedIDs.formIntersection(Set(shown.map(\.photo.id)))
 
         collectionView.reloadData()
         updateNavigationItems()
@@ -259,12 +288,27 @@ final class BrowsingHistoryViewController: BaseViewController {
                 message: localized("history.empty.message"),
                 icon: "clock.arrow.circlepath"
             )
+        } else if shown.isEmpty {
+            overlayView.showEmpty(
+                title: localized("search.empty.title"),
+                message: localized("search.empty.message"),
+                icon: "magnifyingglass"
+            )
         } else {
             overlayView.hide()
         }
     }
 
     private func updateNavigationItems() {
+        let showsSearch = !isSelecting && !allEntries.isEmpty
+        if showsSearch {
+            if navigationItem.searchController !== searchController {
+                navigationItem.searchController = searchController
+            }
+        } else if navigationItem.searchController != nil {
+            navigationItem.searchController = nil
+        }
+
         if isSelecting {
             navigationItem.rightBarButtonItems = [cancelButton]
         } else if allEntries.isEmpty {
@@ -275,7 +319,8 @@ final class BrowsingHistoryViewController: BaseViewController {
     }
 
     private func updateSelectionControls() {
-        let isAllSelected = !allEntries.isEmpty && selectedIDs.count == allEntries.count
+        let shown = visibleEntries
+        let isAllSelected = !shown.isEmpty && selectedIDs.count == shown.count
         selectAllButton.setTitle(
             localized(isAllSelected ? "common.deselectAll" : "common.selectAll"),
             for: .normal
@@ -312,17 +357,22 @@ final class BrowsingHistoryViewController: BaseViewController {
     @objc private func toggleSelectionMode() {
         isSelecting.toggle()
         selectedIDs.removeAll()
-        collectionView.reloadData()
-        updateNavigationItems()
-        updateSelectionControls()
-        updateSelectionBar()
+
+        if isSelecting {
+            searchController.isActive = false
+            searchController.searchBar.text = ""
+            keyword = ""
+        }
+
+        render(allEntries)
     }
 
     @objc private func toggleSelectAll() {
-        if selectedIDs.count == allEntries.count {
+        let shown = visibleEntries
+        if selectedIDs.count == shown.count {
             selectedIDs.removeAll()
         } else {
-            selectedIDs = Set(allEntries.map(\.photo.id))
+            selectedIDs = Set(shown.map(\.photo.id))
         }
         collectionView.reloadData()
         updateSelectionControls()
@@ -354,7 +404,7 @@ final class BrowsingHistoryViewController: BaseViewController {
 
     @objc private func saveSelected() {
         guard !isSaving, !selectedIDs.isEmpty else { return }
-        let selectedPhotos = allEntries
+        let selectedPhotos = visibleEntries
             .filter { selectedIDs.contains($0.photo.id) }
             .map(\.photo)
         guard !selectedPhotos.isEmpty else { return }
@@ -450,6 +500,16 @@ final class BrowsingHistoryViewController: BaseViewController {
             self.showUndoToast(localized("history.cleared"), snapshot: snapshot)
         })
         present(alert, animated: true)
+    }
+}
+
+extension BrowsingHistoryViewController: UISearchResultsUpdating {
+
+    func updateSearchResults(for searchController: UISearchController) {
+        let newKeyword = searchController.searchBar.text ?? ""
+        guard newKeyword != keyword else { return }
+        keyword = newKeyword
+        render(allEntries)
     }
 }
 

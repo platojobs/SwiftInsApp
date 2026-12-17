@@ -90,6 +90,7 @@
 "history.empty.title" = "No Browsing History";
 "history.empty.message" = "Photos you open will show up here";
 "history.clear" = "Clear";
+"history.search.placeholder" = "Search history";
 "history.clear.confirmTitle" = "Clear Browsing History";
 "history.clear.confirmMessage" = "All browsing history will be removed. Your favorites stay intact.";
 "history.clear.confirm" = "Clear";
