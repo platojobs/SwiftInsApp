@@ -209,7 +209,14 @@ extension AuthorPhotosViewController: UICollectionViewDelegate {
                 self.gridExporter.share(photo)
             }
 
-            return UIMenu(children: [favorite, addToCollection, save, share])
+            let copyLink = UIAction(
+                title: localized("detail.copyLink"),
+                image: UIImage(systemName: "link")
+            ) { _ in
+                self.gridExporter.copyLink(photo)
+            }
+
+            return UIMenu(children: [favorite, addToCollection, save, share, copyLink])
         }
     }
 }

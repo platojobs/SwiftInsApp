@@ -60,6 +60,14 @@ final class PhotoGridExporter {
         }
     }
 
+    /// 复制图片的来源链接，并在提示条上确认。
+    func copyLink(_ photo: Photo) {
+        guard let controller else { return }
+        UIPasteboard.general.string = photo.url.absoluteString
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        toast.show(localized("detail.linkCopied"), in: controller.view)
+    }
+
     /// 导出失败提示：权限被拒时额外提供「去设置」入口。
     private func presentError(_ error: Error, from controller: UIViewController) {
         let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
