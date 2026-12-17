@@ -25,6 +25,7 @@ final class PhotoDetailViewController: BaseViewController {
     private let detailRetryButton = UIButton(type: .system)
     private let saveButton = UIButton(type: .system)
     private let openButton = UIButton(type: .system)
+    private let copyLinkButton = UIButton(type: .system)
     private let expandButton = UIButton(type: .custom)
     private let expandBadge = UIView()
     private let expandIcon = UIImageView()
@@ -243,6 +244,28 @@ final class PhotoDetailViewController: BaseViewController {
         openButton.configuration = openConfiguration
         openButton.addTarget(self, action: #selector(openOriginal), for: .touchUpInside)
 
+        var copyConfiguration = UIButton.Configuration.plain()
+        copyConfiguration.title = localized("detail.copyLink")
+        copyConfiguration.image = UIImage(systemName: "link")
+        copyConfiguration.imagePlacement = .leading
+        copyConfiguration.imagePadding = 6
+        copyConfiguration.baseForegroundColor = AppTheme.accent
+        copyConfiguration.contentInsets = .zero
+        copyConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 14,
+                weight: .semibold,
+                textStyle: .subheadline,
+                maximumPointSize: 18
+            )
+            return outgoing
+        }
+        copyLinkButton.configuration = copyConfiguration
+        copyLinkButton.contentHorizontalAlignment = .leading
+        copyLinkButton.accessibilityIdentifier = "detail.copyLink"
+        copyLinkButton.addTarget(self, action: #selector(copyLink), for: .touchUpInside)
+
         let actionStack = UIStackView(arrangedSubviews: [saveButton, openButton])
         actionStack.axis = .horizontal
         actionStack.distribution = .fillEqually
@@ -296,6 +319,7 @@ final class PhotoDetailViewController: BaseViewController {
         view.addSubview(imageRetryButton)
         view.addSubview(infoCard)
         view.addSubview(actionStack)
+        view.addSubview(copyLinkButton)
         view.addSubview(feedbackLabel)
 
         imageView.snp.makeConstraints { make in
@@ -339,8 +363,14 @@ final class PhotoDetailViewController: BaseViewController {
         }
 
         feedbackLabel.snp.makeConstraints { make in
-            make.top.equalTo(actionStack.snp.bottom).offset(12)
+            make.top.equalTo(copyLinkButton.snp.bottom).offset(12)
             make.leading.trailing.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
+        }
+
+        copyLinkButton.snp.makeConstraints { make in
+            make.top.equalTo(actionStack.snp.bottom).offset(12)
+            make.leading.equalToSuperview().inset(AppTheme.Metrics.screenPadding)
+            make.height.equalTo(32)
         }
     }
 
@@ -431,6 +461,13 @@ final class PhotoDetailViewController: BaseViewController {
         let safari = SFSafariViewController(url: viewModel.photo.downloadUrl)
         safari.preferredControlTintColor = AppTheme.accent
         present(safari, animated: true)
+    }
+
+    /// 复制图片的来源链接，方便粘贴到聊天或备忘中。
+    @objc private func copyLink() {
+        UIPasteboard.general.string = viewModel.photo.url.absoluteString
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        showFeedback(localized("detail.linkCopied"))
     }
 
     @objc private func openAuthorPhotos() {

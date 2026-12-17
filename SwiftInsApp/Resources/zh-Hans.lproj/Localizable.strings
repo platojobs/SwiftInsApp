@@ -125,6 +125,8 @@
 "detail.metaFormat" = "原始尺寸 %@  ·  Picsum ID %@";
 "detail.save" = "保存到相册";
 "detail.saving" = "保存中…";
+"detail.copyLink" = "复制链接";
+"detail.linkCopied" = "链接已复制";
 "detail.saved" = "已保存到相册";
 "detail.viewOriginal" = "查看原图";
 "detail.fullScreen" = "全屏查看";

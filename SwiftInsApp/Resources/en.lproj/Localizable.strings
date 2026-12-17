@@ -126,6 +126,8 @@
 "detail.save" = "Save to Library";
 "detail.saving" = "Saving…";
 "detail.saved" = "Saved to Library";
+"detail.copyLink" = "Copy Link";
+"detail.linkCopied" = "Link copied";
 "detail.viewOriginal" = "View Original";
 "detail.fullScreen" = "Full Screen";
 "detail.loadFallback" = "Couldn't load details. Showing information from the list.";
