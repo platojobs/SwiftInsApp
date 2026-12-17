@@ -128,6 +128,9 @@
 "collections.picker.allAdded.title" = "收藏都已加入";
 "collections.picker.allAdded.message" = "这个收藏夹已包含全部收藏";
 "collections.picker.menu" = "从收藏添加";
+"collections.reorder" = "调整顺序";
+"collections.reorder.done" = "完成";
+"collections.reorder.hint" = "长按并拖动图片即可调整顺序";
 "favorites.search.placeholder" = "搜索收藏的作者或 Picsum ID";
 "favorites.search.empty.title" = "没有匹配的收藏";
 "favorites.search.empty.message" = "换一个作者名字或 Picsum ID 再试试";

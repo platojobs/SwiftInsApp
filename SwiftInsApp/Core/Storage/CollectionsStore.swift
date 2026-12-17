@@ -34,6 +34,9 @@ protocol CollectionsStoring: AnyObject {
 
     func replacePhotos(_ photos: [Photo], in collectionID: String)
 
+    /// 把图片移动到集合内的新位置，供拖动排序使用。
+    func move(photoID: String, to index: Int, in collectionID: String)
+
     func contains(photoID: String, in collectionID: String) -> Bool
 }
 
@@ -134,8 +137,27 @@ final class CollectionsStore: CollectionsStoring {
         apply(updated)
     }
 
-    func contains(photoID: String, in collectionID: String) -> Bool {
-        collections
+    /// 把图片移动到集合内的新位置：先取出再按目标下标插回，下标超出范围时收敛到末尾。
+    func move(photoID: String, to index: Int, in collectionID: String) {
+        guard let collectionIndex = collections.firstIndex(where: { $0.id == collectionID }) else {
+            return
+        }
+
+        var photos = collections[collectionIndex].photos
+        guard let from = photos.firstIndex(where: { $0.id == photoID }) else { return }
+
+        let target = min(max(index, 0), photos.count - 1)
+        guard from != target else { return }
+
+        let photo = photos.remove(at: from)
+        photos.insert(photo, at: target)
+
+        var updated = collections
+        updated[collectionIndex].photos = photos
+        apply(updated)
+    }
+
+    func contains(photoID: String, in collectionID: String) -> Bool {        collections
             .first(where: { $0.id == collectionID })?
             .photos
             .contains(where: { $0.id == photoID }) ?? false

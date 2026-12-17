@@ -128,6 +128,9 @@
 "collections.picker.allAdded.title" = "All Favorites Added";
 "collections.picker.allAdded.message" = "This collection already contains every favorite";
 "collections.picker.menu" = "Add from Favorites";
+"collections.reorder" = "Reorder Photos";
+"collections.reorder.done" = "Done";
+"collections.reorder.hint" = "Press and hold a photo, then drag to reorder";
 "favorites.search.placeholder" = "Search favorites by author or Picsum ID";
 "favorites.search.empty.title" = "No Matching Favorites";
 "favorites.search.empty.message" = "Try another author name or Picsum ID";

@@ -18,6 +18,8 @@ final class CollectionDetailViewController: BaseViewController {
     private var collection: PhotoCollection?
 
     private var isSelecting = false
+    /// 拖动排序模式：只调整顺序，不进入多选，长按即可拖动。
+    private var isReordering = false
     private var selectedIDs: Set<String> = []
     private var isSaving = false
     private var isSharing = false
@@ -71,27 +73,15 @@ final class CollectionDetailViewController: BaseViewController {
     )
     private lazy var manageItem = UIBarButtonItem(
         image: UIImage(systemName: "ellipsis.circle"),
-        menu: UIMenu(children: [
-            UIAction(
-                title: localized("collections.picker.menu"),
-                image: UIImage(systemName: "plus")
-            ) { [weak self] _ in
-                self?.presentFavoritePicker()
-            },
-            UIAction(
-                title: localized("collections.rename"),
-                image: UIImage(systemName: "pencil")
-            ) { [weak self] _ in
-                self?.presentRename()
-            },
-            UIAction(
-                title: localized("collections.delete"),
-                image: UIImage(systemName: "trash"),
-                attributes: .destructive
-            ) { [weak self] _ in
-                self?.presentDelete()
-            }
-        ])
+        style: .plain,
+        target: nil,
+        action: nil
+    )
+    private lazy var reorderDoneButton = UIBarButtonItem(
+        title: localized("collections.reorder.done"),
+        style: .done,
+        target: self,
+        action: #selector(toggleReordering)
     )
 
     private var photos: [Photo] { collection?.photos ?? [] }
@@ -99,6 +89,22 @@ final class CollectionDetailViewController: BaseViewController {
     /// 经过搜索与排序后实际展示的图片。
     private var visiblePhotos: [Photo] {
         FavoritesQuery.sort(FavoritesQuery.filter(photos, keyword: keyword), by: sortOrder)
+    }
+
+    /// 「调整顺序」模式下才允许拖动，且要求当前是「最近加入」排序、没有搜索关键字。
+    private var canReorderPhotos: Bool {
+        isReordering
+            && !isSelecting
+            && sortOrder == .recent
+            && keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// 是否值得提供「调整顺序」入口：至少两张图片，且当前展示顺序与存储顺序一致。
+    private var canStartReordering: Bool {
+        !isSelecting
+            && sortOrder == .recent
+            && keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && photos.count > 1
     }
 
     init(
@@ -172,7 +178,9 @@ final class CollectionDetailViewController: BaseViewController {
     }
 
     private func updateNavigationItems() {
-        let showsSearch = !isSelecting && !photos.isEmpty
+        updateManageMenu()
+
+        let showsSearch = !isSelecting && !isReordering && !photos.isEmpty
         if showsSearch {
             if navigationItem.searchController !== searchController {
                 navigationItem.searchController = searchController
@@ -181,7 +189,10 @@ final class CollectionDetailViewController: BaseViewController {
             navigationItem.searchController = nil
         }
 
-        if isSelecting {
+        if isReordering {
+            navigationItem.leftBarButtonItem = nil
+            navigationItem.rightBarButtonItems = [reorderDoneButton]
+        } else if isSelecting {
             navigationItem.leftBarButtonItem = moveButton
             navigationItem.rightBarButtonItems = [cancelButton]
         } else {
@@ -199,6 +210,64 @@ final class CollectionDetailViewController: BaseViewController {
         }
     }
 
+    /// 管理菜单：补图、重命名、删除，图片足够多且顺序有效时提供「调整顺序」。
+    private func updateManageMenu() {
+        var actions: [UIAction] = [
+            UIAction(
+                title: localized("collections.picker.menu"),
+                image: UIImage(systemName: "plus")
+            ) { [weak self] _ in
+                self?.presentFavoritePicker()
+            }
+        ]
+
+        if canStartReordering {
+            actions.append(
+                UIAction(
+                    title: localized("collections.reorder"),
+                    image: UIImage(systemName: "arrow.up.arrow.down")
+                ) { [weak self] _ in
+                    self?.toggleReordering()
+                }
+            )
+        }
+
+        actions.append(
+            UIAction(
+                title: localized("collections.rename"),
+                image: UIImage(systemName: "pencil")
+            ) { [weak self] _ in
+                self?.presentRename()
+            }
+        )
+        actions.append(
+            UIAction(
+                title: localized("collections.delete"),
+                image: UIImage(systemName: "trash"),
+                attributes: .destructive
+            ) { [weak self] _ in
+                self?.presentDelete()
+            }
+        )
+
+        manageItem.menu = UIMenu(children: actions)
+    }
+
+    /// 进入 / 退出拖动排序：进入时清掉搜索关键字，保证展示顺序就是收藏夹内的存储顺序。
+    @objc private func toggleReordering() {
+        isReordering.toggle()
+
+        if isReordering {
+            searchController.isActive = false
+            searchController.searchBar.text = ""
+            keyword = ""
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            toast.show(localized("collections.reorder.hint"), in: view, duration: 3)
+        }
+
+        render()
+    }
+
     private func applyGridDensity(_ density: PhotoGridDensity) {
         collectionView.setCollectionViewLayout(
             PhotoGridLayout.make(columns: density.columns),
@@ -211,6 +280,8 @@ final class CollectionDetailViewController: BaseViewController {
         collectionView.alwaysBounceVertical = true
         collectionView.dataSource = self
         collectionView.delegate = self
+        collectionView.dragDelegate = self
+        collectionView.dropDelegate = self
         collectionView.accessibilityIdentifier = "collection.photos"
         collectionView.register(PhotoCell.self, forCellWithReuseIdentifier: PhotoCell.reuseIdentifier)
 
@@ -436,6 +507,7 @@ final class CollectionDetailViewController: BaseViewController {
             isSelecting = false
         }
 
+        collectionView.dragInteractionEnabled = canReorderPhotos
         collectionView.reloadData()
         updateNavigationItems()
         updateSelectionControls()
@@ -797,6 +869,10 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
         guard shown.indices.contains(indexPath.item) else { return }
 
         let photo = shown[indexPath.item]
+        if isReordering {
+            // 排序模式下点按不进入详情，避免误触打断拖动。
+            return
+        }
         if isSelecting {
             toggleSelection(of: photo)
             return
@@ -819,7 +895,7 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
         let shown = visiblePhotos
-        guard !isSelecting, shown.indices.contains(indexPath.item) else { return nil }
+        guard !isSelecting, !isReordering, shown.indices.contains(indexPath.item) else { return nil }
         let photo = shown[indexPath.item]
 
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
@@ -832,5 +908,65 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
             }
             return UIMenu(children: [remove])
         }
+    }
+}
+
+extension CollectionDetailViewController: UICollectionViewDragDelegate {
+
+    /// 在「调整顺序」模式下长按即可拖起图片。
+    func collectionView(
+        _ collectionView: UICollectionView,
+        itemsForBeginning session: UIDragSession,
+        at indexPath: IndexPath
+    ) -> [UIDragItem] {
+        let shown = visiblePhotos
+        guard canReorderPhotos, shown.indices.contains(indexPath.item) else { return [] }
+
+        let photo = shown[indexPath.item]
+        // 用图片 ID 作为拖拽载荷，localObject 直接带上 Photo 供落点时使用。
+        let item = UIDragItem(itemProvider: NSItemProvider(object: photo.id as NSString))
+        item.localObject = photo
+        return [item]
+    }
+}
+
+extension CollectionDetailViewController: UICollectionViewDropDelegate {
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        dropSessionDidUpdate session: UIDropSession,
+        withDestinationIndexPath destinationIndexPath: IndexPath?
+    ) -> UICollectionViewDropProposal {
+        guard session.localDragSession != nil, canReorderPhotos else {
+            return UICollectionViewDropProposal(operation: .cancel)
+        }
+        return UICollectionViewDropProposal(operation: .move, intent: .insertAtDestinationIndexPath)
+    }
+
+    /// 把拖起的图片移动到落点位置：先换算成收藏夹内的真实下标，再写回 store。
+    func collectionView(
+        _ collectionView: UICollectionView,
+        performDropWith coordinator: UICollectionViewDropCoordinator
+    ) {
+        guard
+            canReorderPhotos,
+            let item = coordinator.items.first,
+            let photo = item.dragItem.localObject as? Photo
+        else { return }
+
+        let shown = visiblePhotos
+        guard let from = shown.firstIndex(where: { $0.id == photo.id }) else { return }
+
+        var destination = coordinator.destinationIndexPath?.item ?? (shown.count - 1)
+        // 往下拖时先移除会让后续元素前移一位，落点下标要相应减一。
+        if from < destination {
+            destination -= 1
+        }
+        destination = min(max(destination, 0), max(shown.count - 1, 0))
+        guard destination != from else { return }
+
+        store.move(photoID: photo.id, to: destination, in: collectionID)
+        coordinator.drop(item.dragItem, toItemAt: IndexPath(item: destination, section: 0))
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 }
