@@ -27,6 +27,9 @@ final class PhotoSearchViewController: BaseViewController {
     private let historyView = SearchHistoryView()
     private let authorCarouselView = AuthorCarouselView()
     private let idleStack = UIStackView()
+    /// 待搜索态「查看全部作者」入口，容器只用于让胶囊按钮水平居中。
+    private let authorsButton = UIButton(type: .system)
+    private let authorsEntryContainer = UIView()
     private let searchController = UISearchController(searchResultsController: nil)
     /// 搜索栏下方的筛选 / 排序条，待搜索态隐藏。
     private let filterBar = UIStackView()
@@ -131,10 +134,13 @@ final class PhotoSearchViewController: BaseViewController {
             self?.openAuthorPhotos(summary)
         }
 
+        setupAuthorsEntry()
+
         idleStack.axis = .vertical
         idleStack.spacing = 20
         idleStack.addArrangedSubview(historyView)
         idleStack.addArrangedSubview(authorCarouselView)
+        idleStack.addArrangedSubview(authorsEntryContainer)
 
         setupFilterBar()
 
@@ -162,6 +168,39 @@ final class PhotoSearchViewController: BaseViewController {
         idleStack.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide).offset(8)
             make.leading.trailing.equalToSuperview()
+        }
+    }
+
+    /// 待搜索态的热门作者轮播下方的「查看全部作者」入口。
+    private func setupAuthorsEntry() {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.title = localized("authors.all")
+        configuration.image = UIImage(systemName: "person.2")
+        configuration.imagePadding = 8
+        configuration.cornerStyle = .capsule
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 18, bottom: 10, trailing: 18)
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 15,
+                weight: .semibold,
+                textStyle: .subheadline,
+                maximumPointSize: 20
+            )
+            return outgoing
+        }
+        authorsButton.configuration = configuration
+        authorsButton.accessibilityIdentifier = "search.authors.all"
+        authorsButton.addTarget(self, action: #selector(openAuthorsCatalog), for: .touchUpInside)
+
+        authorsEntryContainer.addSubview(authorsButton)
+
+        authorsButton.snp.makeConstraints { make in
+            make.top.bottom.equalToSuperview()
+            make.centerX.equalToSuperview()
+            make.leading.greaterThanOrEqualToSuperview().offset(20)
+            make.trailing.lessThanOrEqualToSuperview().offset(-20)
         }
     }
 
@@ -266,6 +305,13 @@ final class PhotoSearchViewController: BaseViewController {
                 photos: photos,
                 favoritesStore: favoritesStore
             ),
+            animated: true
+        )
+    }
+
+    @objc private func openAuthorsCatalog() {
+        navigationController?.pushViewController(
+            AuthorsViewController(favoritesStore: favoritesStore),
             animated: true
         )
     }

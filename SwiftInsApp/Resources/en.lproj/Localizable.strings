@@ -71,6 +71,17 @@
 "search.empty.filtered.title" = "No Photos Match the Filter";
 "search.empty.filtered.message" = "Try another ratio or keyword";
 
+/* Authors */
+"authors.title" = "Authors";
+"authors.row.count" = "%d photos";
+"authors.search.placeholder" = "Search author names";
+"authors.all" = "All Authors";
+"authors.empty.title" = "No Authors Yet";
+"authors.empty.message" = "Pull to refresh and try again";
+"authors.search.empty.title" = "No Matching Authors";
+"authors.search.empty.message" = "Try another keyword";
+"authors.loadFailed" = "Could not load the authors";
+
 /* Favorites */
 "favorites.empty.title" = "No Favorites Yet";
 "favorites.empty.message" = "Tap the heart on a photo in Gallery to save it here";

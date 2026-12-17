@@ -71,6 +71,17 @@
 "search.empty.filtered.title" = "没有符合筛选的图片";
 "search.empty.filtered.message" = "换个比例或关键词再试试";
 
+/* 作者目录 */
+"authors.title" = "作者";
+"authors.row.count" = "共 %d 张";
+"authors.search.placeholder" = "搜索作者名";
+"authors.all" = "查看全部作者";
+"authors.empty.title" = "还没有作者数据";
+"authors.empty.message" = "下拉刷新再试试";
+"authors.search.empty.title" = "没有匹配的作者";
+"authors.search.empty.message" = "换个关键词再试试";
+"authors.loadFailed" = "作者目录加载失败";
+
 /* 收藏 */
 "favorites.empty.title" = "还没有收藏";
 "favorites.empty.message" = "在图库里点按图片右上角的心形，收藏的图片会出现在这里";
