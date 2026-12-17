@@ -561,6 +561,21 @@ final class CollectionDetailViewController: BaseViewController {
         }
     }
 
+    /// 单张移出收藏夹：保留快照，允许在提示条上撤销误触。
+    private func removePhoto(_ photo: Photo) {
+        let snapshot = photos
+        store.remove(photoID: photo.id, from: collectionID)
+        toast.show(
+            localized("collections.removedPhoto"),
+            in: view,
+            actionTitle: localized("common.undo"),
+            duration: 4
+        ) { [weak self] in
+            guard let self else { return }
+            self.store.replacePhotos(snapshot, in: self.collectionID)
+        }
+    }
+
     private func finishBatchSave(_ outcome: BatchExportOutcome) {
         guard !outcome.permissionDenied else {
             presentPermissionAlert()
@@ -742,7 +757,7 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
                 image: UIImage(systemName: "folder.badge.minus"),
                 attributes: .destructive
             ) { _ in
-                self?.store.remove(photoID: photo.id, from: self?.collectionID ?? "")
+                self?.removePhoto(photo)
             }
             return UIMenu(children: [remove])
         }

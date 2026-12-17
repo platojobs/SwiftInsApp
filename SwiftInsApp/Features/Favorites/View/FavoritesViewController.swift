@@ -475,6 +475,20 @@ final class FavoritesViewController: BaseViewController {
         )
     }
 
+    /// 单张取消收藏：保留快照，允许在提示条上撤销误触。
+    private func removeFavorite(_ photo: Photo) {
+        let snapshot = store.favorites
+        store.remove(photo.id)
+        toast.show(
+            localized("favorites.removed"),
+            in: view,
+            actionTitle: localized("common.undo"),
+            duration: 4
+        ) { [weak self] in
+            self?.store.restore(snapshot)
+        }
+    }
+
     private func finishBatchSave(_ outcome: BatchExportOutcome) {
         guard !outcome.permissionDenied else {
             presentPermissionAlert()
@@ -624,7 +638,7 @@ extension FavoritesViewController: UICollectionViewDataSource {
         cell.setSelecting(isSelecting, selected: selectedIDs.contains(photo.id))
         cell.onFavoriteTapped = { [weak self] photo in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            self?.store.remove(photo.id)
+            self?.removeFavorite(photo)
         }
         return cell
     }
@@ -671,7 +685,7 @@ extension FavoritesViewController: UICollectionViewDelegate {
                 image: UIImage(systemName: "heart.slash"),
                 attributes: .destructive
             ) { _ in
-                self?.store.remove(photo.id)
+                self?.removeFavorite(photo)
             }
             return UIMenu(children: [addToCollection, remove])
         }

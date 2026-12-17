@@ -80,6 +80,7 @@
 "collections.removePhoto" = "从收藏夹移除";
 "collections.removeCount" = "移除(%ld)";
 "collections.removedCount" = "已从收藏夹移除 %d 张";
+"collections.removedPhoto" = "已从收藏夹移除";
 "collections.added" = "已添加到「%@」";
 "collections.addedCount" = "已添加 %d 张到「%@」";
 "collections.move" = "移动";
@@ -98,6 +99,7 @@
 "favorites.sort.title" = "排序";
 "favorites.sort.recent" = "最近收藏";
 "favorites.sort.author" = "按作者名";
+"favorites.removed" = "已取消收藏";
 
 /* 浏览历史 */
 "history.empty.title" = "还没有浏览记录";
@@ -109,6 +111,7 @@
 "history.clear.confirm" = "清空";
 "history.cleared" = "已清空浏览历史";
 "history.remove" = "从历史中移除";
+"history.removed" = "已从历史中移除";
 "history.today" = "今天";
 "history.yesterday" = "昨天";
 

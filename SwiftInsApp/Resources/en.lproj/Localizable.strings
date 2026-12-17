@@ -80,6 +80,7 @@
 "collections.removePhoto" = "Remove from Collection";
 "collections.removeCount" = "Remove (%d)";
 "collections.removedCount" = "Removed %d photos from the collection";
+"collections.removedPhoto" = "Removed from the collection";
 "collections.added" = "Added to \"%@\"";
 "collections.addedCount" = "Added %d photos to \"%@\"";
 "collections.move" = "Move";
@@ -98,6 +99,7 @@
 "favorites.sort.title" = "Sort";
 "favorites.sort.recent" = "Recently Added";
 "favorites.sort.author" = "Author Name";
+"favorites.removed" = "Removed from favorites";
 
 /* Browsing History */
 "history.empty.title" = "No Browsing History";
@@ -109,6 +111,7 @@
 "history.clear.confirm" = "Clear";
 "history.cleared" = "Browsing history cleared";
 "history.remove" = "Remove from History";
+"history.removed" = "Removed from history";
 "history.today" = "Today";
 "history.yesterday" = "Yesterday";
 

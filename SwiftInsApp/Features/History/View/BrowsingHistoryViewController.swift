@@ -408,6 +408,13 @@ final class BrowsingHistoryViewController: BaseViewController {
         )
     }
 
+    /// 单条移除：保留快照，允许在提示条上撤销误触。
+    private func removeEntry(_ photo: Photo) {
+        let snapshot = store.entries
+        store.remove(photo.id)
+        showUndoToast(localized("history.removed"), snapshot: snapshot)
+    }
+
     private func showUndoToast(_ text: String, snapshot: [BrowsingHistoryEntry]) {
         toast.show(
             text,
@@ -659,7 +666,7 @@ extension BrowsingHistoryViewController: UICollectionViewDelegate {
                 image: UIImage(systemName: "clock.badge.xmark"),
                 attributes: .destructive
             ) { _ in
-                self?.store.remove(photo.id)
+                self?.removeEntry(photo)
             }
             return UIMenu(children: [remove])
         }
