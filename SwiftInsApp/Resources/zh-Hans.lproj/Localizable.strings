@@ -171,6 +171,10 @@
 "about.privacy" = "隐私政策";
 "about.storage" = "存储";
 "about.cacheUsage" = "缓存占用";
+"appearance.title" = "外观";
+"appearance.system" = "跟随系统";
+"appearance.light" = "浅色";
+"appearance.dark" = "深色";
 "about.cacheCalculating" = "计算中…";
 "about.clearCache" = "清理缓存";
 "about.clearCache.confirmTitle" = "清理缓存";

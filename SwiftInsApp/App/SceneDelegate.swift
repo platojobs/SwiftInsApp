@@ -15,5 +15,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = MainTabBarController()
         window.makeKeyAndVisible()
         self.window = window
+
+        AppAppearanceStore.apply()
     }
 }

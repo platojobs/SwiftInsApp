@@ -8,6 +8,7 @@ final class AboutViewController: BaseViewController {
     private let contentStack = UIStackView()
     private let cacheSizeLabel = UILabel()
     private let cacheFeedbackLabel = UILabel()
+    private let appearanceButton = UIButton(type: .system)
     private var feedbackHideWorkItem: DispatchWorkItem?
 
     override func viewDidLoad() {
@@ -57,6 +58,8 @@ final class AboutViewController: BaseViewController {
         contentStack.setCustomSpacing(28, after: header)
 
         contentStack.addArrangedSubview(makeCacheCard())
+
+        contentStack.addArrangedSubview(makeAppearanceCard())
 
         contentStack.addArrangedSubview(makeCard(title: localized("about.architecture"), rows: [
             (localized("about.architectureMode"), "MVVM + Repository"),
@@ -302,6 +305,80 @@ final class AboutViewController: BaseViewController {
         }
         feedbackHideWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
+    }
+
+    /// 外观设置卡片：在跟随系统 / 浅色 / 深色之间切换，选择会立即生效并保存。
+    private func makeAppearanceCard() -> UIView {
+        let card = CardView()
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 12
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("appearance.title")
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.setCustomSpacing(14, after: titleLabel)
+
+        var configuration = UIButton.Configuration.tinted()
+        configuration.image = UIImage(systemName: "circle.lefthalf.filled")
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.cornerStyle = .medium
+        configuration.indicator = .popup
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 15,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
+            return outgoing
+        }
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+        appearanceButton.configuration = configuration
+        appearanceButton.contentHorizontalAlignment = .leading
+        appearanceButton.showsMenuAsPrimaryAction = true
+        appearanceButton.accessibilityIdentifier = "appearanceButton"
+        refreshAppearanceButton()
+        cardStack.addArrangedSubview(appearanceButton)
+        appearanceButton.snp.makeConstraints { make in
+            make.height.equalTo(44)
+        }
+
+        card.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+
+        return card
+    }
+
+    private func refreshAppearanceButton() {
+        let current = AppAppearanceStore.current
+        appearanceButton.configuration?.title = localized(current.titleKey)
+        appearanceButton.menu = UIMenu(
+            title: localized("appearance.title"),
+            children: AppAppearance.allCases.map { option in
+                UIAction(
+                    title: localized(option.titleKey),
+                    state: option == current ? .on : .off
+                ) { [weak self] _ in
+                    AppAppearanceStore.current = option
+                    self?.refreshAppearanceButton()
+                }
+            }
+        )
     }
 
     private func makeCard(title: String, rows: [(String, String)]) -> UIView {

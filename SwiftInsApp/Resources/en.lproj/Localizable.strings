@@ -171,6 +171,10 @@
 "about.privacy" = "Privacy Policy";
 "about.storage" = "Storage";
 "about.cacheUsage" = "Cache Usage";
+"appearance.title" = "Appearance";
+"appearance.system" = "Follow System";
+"appearance.light" = "Light";
+"appearance.dark" = "Dark";
 "about.cacheCalculating" = "Calculating…";
 "about.clearCache" = "Clear Cache";
 "about.clearCache.confirmTitle" = "Clear Cache";
