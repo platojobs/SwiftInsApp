@@ -17,6 +17,11 @@
 "common.deleteCount" = "删除(%ld)";
 "common.saveSelected" = "保存";
 "common.savingSelected" = "保存中…";
+"common.shareSelected" = "分享";
+"common.preparingShare" = "正在准备分享…";
+"common.shareProgress" = "正在准备 %d/%d";
+"common.shareResultPartial" = "已准备 %d 张，%d 张下载失败";
+"common.shareFailed" = "无法下载原图，请稍后重试";
 "common.saveProgress" = "正在保存 %d/%d";
 "common.saveResult" = "已保存 %d 张到相册";
 "common.saveResultPartial" = "已保存 %d 张，%d 张保存失败";

@@ -10,12 +10,16 @@ final class CollectionDetailViewController: BaseViewController {
     private let store: any CollectionsStoring
     private let favoritesStore: any FavoritesStoring
     private let exporter: FavoritesBatchExporter
+    private lazy var sharer = BatchPhotoSharer(exporter: exporter)
     private var cancellables = Set<AnyCancellable>()
     private var collection: PhotoCollection?
 
     private var isSelecting = false
     private var selectedIDs: Set<String> = []
     private var isSaving = false
+    private var isSharing = false
+    /// 保存或分享进行中时，禁掉其余选择模式操作，避免重复点击。
+    private var isBusy: Bool { isSaving || isSharing }
     private var keyword = ""
     private var sortOrder: FavoritesSortOrder = .recent
     private let searchController = UISearchController(searchResultsController: nil)
@@ -32,6 +36,7 @@ final class CollectionDetailViewController: BaseViewController {
     private let selectionBar = UIView()
     private let selectAllButton = UIButton(type: .system)
     private let saveButton = UIButton(type: .system)
+    private let shareButton = UIButton(type: .system)
     private let removeButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
     private let toast = FeedbackToast()
@@ -233,7 +238,7 @@ final class CollectionDetailViewController: BaseViewController {
         divider.backgroundColor = AppTheme.separator
         selectionBar.addSubview(divider)
 
-        [selectAllButton, saveButton, removeButton].forEach { button in
+        [selectAllButton, saveButton, shareButton, removeButton].forEach { button in
             button.titleLabel?.font = .appFont(
                 size: 15,
                 weight: .semibold,
@@ -252,9 +257,19 @@ final class CollectionDetailViewController: BaseViewController {
         saveButton.accessibilityIdentifier = "saveSelectedCollection"
         saveButton.addTarget(self, action: #selector(saveSelected), for: .touchUpInside)
 
+        shareButton.setTitle(localized("common.shareSelected"), for: .normal)
+        shareButton.accessibilityIdentifier = "shareSelectedCollection"
+        shareButton.addTarget(self, action: #selector(shareSelected), for: .touchUpInside)
+
         removeButton.setTitleColor(.systemRed, for: .normal)
         removeButton.accessibilityIdentifier = "removeSelectedCollection"
         removeButton.addTarget(self, action: #selector(removeSelected), for: .touchUpInside)
+
+        let actionStack = UIStackView(arrangedSubviews: [saveButton, shareButton, removeButton])
+        actionStack.axis = .horizontal
+        actionStack.alignment = .center
+        actionStack.spacing = 20
+        selectionBar.addSubview(actionStack)
 
         view.addSubview(selectionBar)
 
@@ -272,13 +287,10 @@ final class CollectionDetailViewController: BaseViewController {
         selectAllButton.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(20)
             make.centerY.equalToSuperview()
+            make.trailing.lessThanOrEqualTo(actionStack.snp.leading).offset(-12)
         }
 
-        saveButton.snp.makeConstraints { make in
-            make.center.equalToSuperview()
-        }
-
-        removeButton.snp.makeConstraints { make in
+        actionStack.snp.makeConstraints { make in
             make.trailing.equalToSuperview().offset(-20)
             make.centerY.equalToSuperview()
         }
@@ -365,7 +377,7 @@ final class CollectionDetailViewController: BaseViewController {
             localized(isAllSelected ? "common.deselectAll" : "common.selectAll"),
             for: .normal
         )
-        selectAllButton.isEnabled = !isSaving
+        selectAllButton.isEnabled = !isBusy
         saveButton.setTitle(
             localized(isSaving ? "common.savingSelected" : "common.saveSelected"),
             for: .normal
@@ -376,8 +388,9 @@ final class CollectionDetailViewController: BaseViewController {
                 : localized("collections.removeCount", selectedIDs.count),
             for: .normal
         )
-        saveButton.isEnabled = !selectedIDs.isEmpty && !isSaving
-        removeButton.isEnabled = !selectedIDs.isEmpty && !isSaving
+        saveButton.isEnabled = !selectedIDs.isEmpty && !isBusy
+        shareButton.isEnabled = !selectedIDs.isEmpty && !isBusy
+        removeButton.isEnabled = !selectedIDs.isEmpty && !isBusy
     }
 
     private func updateSelectionBar() {
@@ -434,7 +447,7 @@ final class CollectionDetailViewController: BaseViewController {
     }
 
     @objc private func saveSelected() {
-        guard !isSaving, !selectedIDs.isEmpty else { return }
+        guard !isBusy, !selectedIDs.isEmpty else { return }
         let selectedPhotos = visiblePhotos.filter { selectedIDs.contains($0.id) }
         guard !selectedPhotos.isEmpty else { return }
 
@@ -451,6 +464,45 @@ final class CollectionDetailViewController: BaseViewController {
             self.updateSelectionControls()
             self.finishBatchSave(outcome)
         }
+    }
+
+    @objc private func shareSelected() {
+        guard !isBusy, !selectedIDs.isEmpty else { return }
+        let selectedPhotos = visiblePhotos.filter { selectedIDs.contains($0.id) }
+        guard !selectedPhotos.isEmpty else { return }
+
+        isSharing = true
+        updateSelectionControls()
+        showFeedback(localized("common.preparingShare"))
+
+        sharer.share(
+            photos: selectedPhotos,
+            from: self,
+            progress: { [weak self] completed, total in
+                self?.showFeedback(localized("common.shareProgress", completed, total))
+            },
+            completion: { [weak self] presented, failedCount in
+                guard let self else { return }
+                self.isSharing = false
+                self.updateSelectionControls()
+
+                guard presented else {
+                    UINotificationFeedbackGenerator().notificationOccurred(.error)
+                    self.toast.show(localized("common.shareFailed"), in: self.view)
+                    return
+                }
+
+                if failedCount > 0 {
+                    self.showFeedback(
+                        localized(
+                            "common.shareResultPartial",
+                            selectedPhotos.count - failedCount,
+                            failedCount
+                        )
+                    )
+                }
+            }
+        )
     }
 
     private func finishBatchSave(_ outcome: BatchExportOutcome) {

@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// 批量保存的结果统计。
 struct BatchExportOutcome {
@@ -6,6 +6,12 @@ struct BatchExportOutcome {
     let failedCount: Int
     /// 相册权限被拒绝时为 true，此时剩余图片不再尝试保存。
     let permissionDenied: Bool
+}
+
+/// 批量下载的结果统计。
+struct BatchDownloadOutcome {
+    let images: [UIImage]
+    let failedCount: Int
 }
 
 /// 串行把多张图片保存到相册：避免并发下载与重复的权限请求，并能逐张回报进度。
@@ -48,5 +54,25 @@ final class FavoritesBatchExporter {
             failedCount: failedCount,
             permissionDenied: false
         )
+    }
+
+    /// 串行下载原图用于分享：单张失败时跳过该张，最后返回成功的图片与失败数量。
+    func download(
+        photos: [Photo],
+        progress: ((Int, Int) -> Void)? = nil
+    ) async -> BatchDownloadOutcome {
+        var images: [UIImage] = []
+        var failedCount = 0
+
+        for (index, photo) in photos.enumerated() {
+            do {
+                images.append(try await exportService.downloadOriginal(for: photo))
+            } catch {
+                failedCount += 1
+            }
+            progress?(index + 1, photos.count)
+        }
+
+        return BatchDownloadOutcome(images: images, failedCount: failedCount)
     }
 }

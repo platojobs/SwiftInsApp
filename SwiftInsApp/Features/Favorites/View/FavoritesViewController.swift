@@ -41,12 +41,17 @@ final class FavoritesViewController: BaseViewController {
     private let selectionBar = UIView()
     private let selectAllButton = UIButton(type: .system)
     private let saveButton = UIButton(type: .system)
+    private let shareButton = UIButton(type: .system)
     private let deleteButton = UIButton(type: .system)
     private let feedbackLabel = UILabel()
     private let toast = FeedbackToast()
     private var feedbackHideWorkItem: DispatchWorkItem?
     private let exporter: FavoritesBatchExporter
+    private lazy var sharer = BatchPhotoSharer(exporter: exporter)
     private var isSaving = false
+    private var isSharing = false
+    /// 保存或分享进行中时，禁掉其余选择模式操作，避免重复点击。
+    private var isBusy: Bool { isSaving || isSharing }
     private lazy var collectionsButton = UIBarButtonItem(
         image: UIImage(systemName: "folder"),
         style: .plain,
@@ -188,10 +193,30 @@ final class FavoritesViewController: BaseViewController {
         saveButton.accessibilityIdentifier = "saveSelected"
         saveButton.addTarget(self, action: #selector(saveSelected), for: .touchUpInside)
 
+        shareButton.setTitle(localized("common.shareSelected"), for: .normal)
+        shareButton.titleLabel?.font = .appFont(
+            size: 15,
+            weight: .semibold,
+            textStyle: .body,
+            maximumPointSize: 20
+        )
+        shareButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        shareButton.setTitleColor(AppTheme.accent, for: .normal)
+        shareButton.setTitleColor(.systemGray3, for: .disabled)
+        shareButton.accessibilityIdentifier = "shareSelected"
+        shareButton.addTarget(self, action: #selector(shareSelected), for: .touchUpInside)
+
         selectionBar.addSubview(selectAllButton)
         selectionBar.addSubview(saveButton)
+        selectionBar.addSubview(shareButton)
         selectionBar.addSubview(deleteButton)
         view.addSubview(selectionBar)
+
+        let actionStack = UIStackView(arrangedSubviews: [saveButton, shareButton, deleteButton])
+        actionStack.axis = .horizontal
+        actionStack.alignment = .center
+        actionStack.spacing = 20
+        selectionBar.addSubview(actionStack)
 
         divider.snp.makeConstraints { make in
             make.top.leading.trailing.equalToSuperview()
@@ -207,13 +232,10 @@ final class FavoritesViewController: BaseViewController {
         selectAllButton.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(20)
             make.centerY.equalToSuperview()
+            make.trailing.lessThanOrEqualTo(actionStack.snp.leading).offset(-12)
         }
 
-        saveButton.snp.makeConstraints { make in
-            make.center.equalToSuperview()
-        }
-
-        deleteButton.snp.makeConstraints { make in
+        actionStack.snp.makeConstraints { make in
             make.trailing.equalToSuperview().offset(-20)
             make.centerY.equalToSuperview()
         }
@@ -344,7 +366,7 @@ final class FavoritesViewController: BaseViewController {
             localized(isAllSelected ? "common.deselectAll" : "common.selectAll"),
             for: .normal
         )
-        selectAllButton.isEnabled = !isSaving
+        selectAllButton.isEnabled = !isBusy
         deleteButton.setTitle(
             selectedIDs.isEmpty
                 ? localized("common.delete")
@@ -355,8 +377,9 @@ final class FavoritesViewController: BaseViewController {
             localized(isSaving ? "common.savingSelected" : "common.saveSelected"),
             for: .normal
         )
-        saveButton.isEnabled = !selectedIDs.isEmpty && !isSaving
-        deleteButton.isEnabled = !selectedIDs.isEmpty && !isSaving
+        saveButton.isEnabled = !selectedIDs.isEmpty && !isBusy
+        shareButton.isEnabled = !selectedIDs.isEmpty && !isBusy
+        deleteButton.isEnabled = !selectedIDs.isEmpty && !isBusy
     }
 
     private func updateSelectionBar() {
@@ -390,7 +413,7 @@ final class FavoritesViewController: BaseViewController {
     }
 
     @objc private func saveSelected() {
-        guard !isSaving, !selectedIDs.isEmpty else { return }
+        guard !isBusy, !selectedIDs.isEmpty else { return }
         let selectedPhotos = photos.filter { selectedIDs.contains($0.id) }
         guard !selectedPhotos.isEmpty else { return }
 
@@ -407,6 +430,45 @@ final class FavoritesViewController: BaseViewController {
             self.updateSelectionControls()
             self.finishBatchSave(outcome)
         }
+    }
+
+    @objc private func shareSelected() {
+        guard !isBusy, !selectedIDs.isEmpty else { return }
+        let selectedPhotos = photos.filter { selectedIDs.contains($0.id) }
+        guard !selectedPhotos.isEmpty else { return }
+
+        isSharing = true
+        updateSelectionControls()
+        showFeedback(localized("common.preparingShare"))
+
+        sharer.share(
+            photos: selectedPhotos,
+            from: self,
+            progress: { [weak self] completed, total in
+                self?.showFeedback(localized("common.shareProgress", completed, total))
+            },
+            completion: { [weak self] presented, failedCount in
+                guard let self else { return }
+                self.isSharing = false
+                self.updateSelectionControls()
+
+                guard presented else {
+                    UINotificationFeedbackGenerator().notificationOccurred(.error)
+                    self.toast.show(localized("common.shareFailed"), in: self.view)
+                    return
+                }
+
+                if failedCount > 0 {
+                    self.showFeedback(
+                        localized(
+                            "common.shareResultPartial",
+                            selectedPhotos.count - failedCount,
+                            failedCount
+                        )
+                    )
+                }
+            }
+        )
     }
 
     private func finishBatchSave(_ outcome: BatchExportOutcome) {

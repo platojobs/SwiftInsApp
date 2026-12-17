@@ -17,6 +17,11 @@
 "common.deleteCount" = "Delete (%ld)";
 "common.saveSelected" = "Save";
 "common.savingSelected" = "Saving…";
+"common.shareSelected" = "Share";
+"common.preparingShare" = "Preparing to share…";
+"common.shareProgress" = "Preparing %d of %d";
+"common.shareResultPartial" = "Ready to share %d, %d failed";
+"common.shareFailed" = "Could not download the original photos. Please try again.";
 "common.saveProgress" = "Saving %d of %d";
 "common.saveResult" = "Saved %d photos to your library";
 "common.saveResultPartial" = "Saved %d, %d failed";

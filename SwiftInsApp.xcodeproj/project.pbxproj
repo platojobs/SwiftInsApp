@@ -41,6 +41,7 @@
 		4DFD9A1665032A6DE2958E1A /* PhotoGridQuickActionsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6EB1CC52316EEA3806E7E0 /* PhotoGridQuickActionsUITests.swift */; };
 		4E4E9E0574D44DD13AD86568 /* CollectionsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9FEF10AFC41493E0AF33DA8 /* CollectionsStoreTests.swift */; };
 		54643893C81D40D96278DE37 /* FavoritesQueryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E9418FFF0BDCB95F110CA0 /* FavoritesQueryTests.swift */; };
+		577828C17E9A905823D1030D /* BatchPhotoSharer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07604670DDBD921FD48C7CC5 /* BatchPhotoSharer.swift */; };
 		592F77088AE1812D7E687589 /* PhotoExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82AB0122BDD43163FA0022B4 /* PhotoExportService.swift */; };
 		59741ED86FED43B8BCD09710 /* AboutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD605EEFD3CC0E4E482CD74 /* AboutViewController.swift */; };
 		5B85FE9E5AB24C4629C942E2 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E7D96A0E8721E1C3B02795C /* L10n.swift */; };
@@ -111,6 +112,7 @@
 
 /* Begin PBXFileReference section */
 		003B07B1D34CBBE78B379C53 /* HistoryBatchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryBatchUITests.swift; sourceTree = "<group>"; };
+		07604670DDBD921FD48C7CC5 /* BatchPhotoSharer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchPhotoSharer.swift; sourceTree = "<group>"; };
 		119318620C3C718E8F8C4958 /* PhotoSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSearchViewModel.swift; sourceTree = "<group>"; };
 		11B6A4A6F6619F29668B76A1 /* GridDensityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridDensityUITests.swift; sourceTree = "<group>"; };
 		1CD169ED0168F4AC92208588 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -419,6 +421,7 @@
 			isa = PBXGroup;
 			children = (
 				4073151F2F25204A7BD88D3B /* AppOrientation.swift */,
+				07604670DDBD921FD48C7CC5 /* BatchPhotoSharer.swift */,
 				F47B1CCC300D588B73778EDC /* CardView.swift */,
 				817622D441C0E965F17260C1 /* FeedbackToast.swift */,
 				BDC87368742DFDC9FDCADA1E /* PhotoGridDensity.swift */,
@@ -692,6 +695,7 @@
 				45A3767002582E18293F023F /* AuthorCarouselView.swift in Sources */,
 				F6FD14F743728A962D87CFEC /* AuthorPhotosViewController.swift in Sources */,
 				A3A6CFD979ADD286A7596B1D /* BaseViewController.swift in Sources */,
+				577828C17E9A905823D1030D /* BatchPhotoSharer.swift in Sources */,
 				982D06CF6E24E52A0F8C4DAB /* BrowsingHistoryGrouping.swift in Sources */,
 				325F2395DE5CDEF6A2E85CB5 /* BrowsingHistoryStore.swift in Sources */,
 				06EB87CA163B082F1C3F3CA5 /* BrowsingHistoryViewController.swift in Sources */,
