@@ -167,6 +167,9 @@
 "favorites.sort.title" = "Sort";
 "favorites.sort.recent" = "Recently Added";
 "favorites.sort.author" = "Author Name";
+"favorites.group.toggle" = "Group by Author";
+"favorites.group.header" = "%@ · %d photos";
+"favorites.group.unknown" = "Unknown Author";
 "favorites.filter.title" = "Filter by Collection";
 "favorites.filter.all" = "All Favorites (%d)";
 "favorites.filter.item" = "%@ (%d)";

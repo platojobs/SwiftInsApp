@@ -162,8 +162,11 @@
 		EE94E1902C739F423BCB8697 /* DailyPicksLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98364F72ED4BADFEDDDC76B2 /* DailyPicksLauncher.swift */; };
 		F0CCB5643F3404A44644F7AC /* FollowedAuthorsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B560C5D66271217D775187B /* FollowedAuthorsViewModel.swift */; };
 		F6FD14F743728A962D87CFEC /* AuthorPhotosViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32DDEB5B56AEA60E8647D81F /* AuthorPhotosViewController.swift */; };
+		F70A4C66259A8AF7150DB8D9 /* FavoritesGroupingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D7DA7FDA7E9C598906E821 /* FavoritesGroupingUITests.swift */; };
 		F74B3C477B81C3E012466730 /* PhotoListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC57D00D40A87CC3931E022B /* PhotoListViewModel.swift */; };
 		F8F9F5815B04B6DA3B353310 /* CollectionsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 999C845CB1A6F9CB7DFFAE2E /* CollectionsViewController.swift */; };
+		FA7CB30B79FE7E8BE4C485EE /* FavoritesGroupingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB18A9D24FBECC08255EDA2 /* FavoritesGroupingTests.swift */; };
+		FCD94FE3E2280E032358D874 /* FavoritesGrouping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEB6955B1DCB0FB99AF2C8D /* FavoritesGrouping.swift */; };
 		FF1FAF67ADFE4DC6F08B7DAA /* PhotoExportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E811DC1B1CB31F60B2EF2F7 /* PhotoExportUITests.swift */; };
 		FF7A837ADC17B4122B005AA5 /* CollectionsQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6DF01D4F1335734D26D7AAE /* CollectionsQuery.swift */; };
 /* End PBXBuildFile section */
@@ -196,6 +199,7 @@
 		1017D9468FCE715505913E45 /* DailyPicksUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPicksUITests.swift; sourceTree = "<group>"; };
 		119318620C3C718E8F8C4958 /* PhotoSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSearchViewModel.swift; sourceTree = "<group>"; };
 		11B6A4A6F6619F29668B76A1 /* GridDensityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridDensityUITests.swift; sourceTree = "<group>"; };
+		12D7DA7FDA7E9C598906E821 /* FavoritesGroupingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesGroupingUITests.swift; sourceTree = "<group>"; };
 		1ADC655A00A58544D4C2D46D /* BrowsingHistoryDateFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowsingHistoryDateFilterTests.swift; sourceTree = "<group>"; };
 		1B36ED445444F723F4AADE3E /* BrowsingHistoryFilterUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowsingHistoryFilterUITests.swift; sourceTree = "<group>"; };
 		1CD169ED0168F4AC92208588 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -250,6 +254,7 @@
 		6B70BC96C2CC6FD0A2995FBD /* LanguageStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageStoreTests.swift; sourceTree = "<group>"; };
 		6C353764C23D28359B60AAF4 /* CollagePreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollagePreviewViewController.swift; sourceTree = "<group>"; };
 		6D87A1C18A1CCF46ABD9B5EB /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		6DEB6955B1DCB0FB99AF2C8D /* FavoritesGrouping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesGrouping.swift; sourceTree = "<group>"; };
 		71D259F105ABED3A3ABA1A92 /* CacheManagementUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheManagementUITests.swift; sourceTree = "<group>"; };
 		7445061BD0030686A8C75F82 /* CollectionDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionDetailViewController.swift; sourceTree = "<group>"; };
 		7623700B555D94CDA85AE59B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -324,6 +329,7 @@
 		DC3DE48D83B848794BA31A53 /* LibraryStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStats.swift; sourceTree = "<group>"; };
 		DD0BEC54EBFE80EE31002B75 /* MoyaNetworkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoyaNetworkClient.swift; sourceTree = "<group>"; };
 		DD73E1DC9A05666F6F87D129 /* FavoritesBatchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesBatchUITests.swift; sourceTree = "<group>"; };
+		DDB18A9D24FBECC08255EDA2 /* FavoritesGroupingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesGroupingTests.swift; sourceTree = "<group>"; };
 		DE6EB1CC52316EEA3806E7E0 /* PhotoGridQuickActionsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoGridQuickActionsUITests.swift; sourceTree = "<group>"; };
 		E01401008F6667381A8563E1 /* SimilarPhotoRecommenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarPhotoRecommenderTests.swift; sourceTree = "<group>"; };
 		E2E91DF5A5C0D63D90C5E9DE /* SearchHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHistoryView.swift; sourceTree = "<group>"; };
@@ -513,6 +519,7 @@
 				1017D9468FCE715505913E45 /* DailyPicksUITests.swift */,
 				9640F6A6CA4FE85A71B401A6 /* FavoritesBatchSaveUITests.swift */,
 				DD73E1DC9A05666F6F87D129 /* FavoritesBatchUITests.swift */,
+				12D7DA7FDA7E9C598906E821 /* FavoritesGroupingUITests.swift */,
 				21992EB297A04A2AD49EA2BD /* FavoritesSearchUITests.swift */,
 				B93D7154FDB317917545103C /* FollowedAuthorsUITests.swift */,
 				11B6A4A6F6619F29668B76A1 /* GridDensityUITests.swift */,
@@ -622,6 +629,7 @@
 				F56A46F8D9BBBCB31DFCD27C /* DailyPicksReminderTests.swift */,
 				4C882B1CF0280B19183F156B /* DailyPicksViewModelTests.swift */,
 				E8BF170DFB20396A7EE9A22E /* FavoritesBatchExporterTests.swift */,
+				DDB18A9D24FBECC08255EDA2 /* FavoritesGroupingTests.swift */,
 				98E9418FFF0BDCB95F110CA0 /* FavoritesQueryTests.swift */,
 				27694D8410512F454942CBB9 /* FollowedAuthorsStoreTests.swift */,
 				FA3EAD666DB12678F7110DCC /* FollowedAuthorsViewModelTests.swift */,
@@ -847,6 +855,7 @@
 		D2EDE5C80D36B88196E504AF /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				6DEB6955B1DCB0FB99AF2C8D /* FavoritesGrouping.swift */,
 				FA37CCF6B76B2D5C1BE2CC2F /* FavoritesQuery.swift */,
 			);
 			path = Model;
@@ -1100,6 +1109,7 @@
 				698B0520251E25AAE88990EA /* DailyPicksViewController.swift in Sources */,
 				4E27F36ED67C3CEF1F3E589C /* DailyPicksViewModel.swift in Sources */,
 				C3EAB7F2BDDC03034C4F1C6C /* FavoritesBatchExporter.swift in Sources */,
+				FCD94FE3E2280E032358D874 /* FavoritesGrouping.swift in Sources */,
 				0E146964253B15F03CAA50E4 /* FavoritesQuery.swift in Sources */,
 				357E6E362F88F2C9AC018BA6 /* FavoritesStore.swift in Sources */,
 				151365DE88DEDF7EEC3992A2 /* FavoritesViewController.swift in Sources */,
@@ -1167,6 +1177,7 @@
 				6BD0AC792F7A75F8CB2CCBCC /* DailyPicksReminderTests.swift in Sources */,
 				160B2D4FB7D75513AFDC0AFC /* DailyPicksViewModelTests.swift in Sources */,
 				B16519E222A60F8859A66E1C /* FavoritesBatchExporterTests.swift in Sources */,
+				FA7CB30B79FE7E8BE4C485EE /* FavoritesGroupingTests.swift in Sources */,
 				54643893C81D40D96278DE37 /* FavoritesQueryTests.swift in Sources */,
 				31BFD5575DBC27869FDD66FB /* FollowedAuthorsStoreTests.swift in Sources */,
 				B7522D447F90FC99EAD22554 /* FollowedAuthorsViewModelTests.swift in Sources */,
@@ -1199,6 +1210,7 @@
 				C15DA3BF55BAD74FEC0C362B /* DailyPicksUITests.swift in Sources */,
 				882E44082938D5C412A2D61D /* FavoritesBatchSaveUITests.swift in Sources */,
 				1AFABCFB04B03DBF9AA5CA54 /* FavoritesBatchUITests.swift in Sources */,
+				F70A4C66259A8AF7150DB8D9 /* FavoritesGroupingUITests.swift in Sources */,
 				2CBE3A5B5FB068F0D55CEA75 /* FavoritesSearchUITests.swift in Sources */,
 				572F54063EB55CBBC5366587 /* FollowedAuthorsUITests.swift in Sources */,
 				45AF07670C61B231F22184CB /* GridDensityUITests.swift in Sources */,

@@ -12,6 +12,10 @@ final class FavoritesViewController: BaseViewController {
     private var allPhotos: [Photo] = []
     /// 经过搜索与排序后实际展示的收藏。
     private var photos: [Photo] = []
+    /// 是否按作者分组展示；分组后每个作者一个分区。
+    private var isGroupedByAuthor = false
+    /// 当前展示的分区：未分组时只有一个不带标题的分区。
+    private var sections: [FavoritesAuthorSection] = []
     private var keyword = ""
     private var sortOrder: FavoritesSortOrder = .recent
 
@@ -144,17 +148,35 @@ final class FavoritesViewController: BaseViewController {
     }
 
     private func updateSortMenu() {
+        let sortActions = FavoritesSortOrder.allCases.map { order in
+            UIAction(
+                title: localized(order.titleKey),
+                state: order == sortOrder ? .on : .off
+            ) { [weak self] _ in
+                self?.applySortOrder(order)
+            }
+        }
+
+        let groupAction = UIAction(
+            title: localized("favorites.group.toggle"),
+            image: UIImage(systemName: "person.2"),
+            state: isGroupedByAuthor ? .on : .off
+        ) { [weak self] _ in
+            self?.toggleGrouping()
+        }
+
         sortButton.menu = UIMenu(
             title: localized("favorites.sort.title"),
-            children: FavoritesSortOrder.allCases.map { order in
-                UIAction(
-                    title: localized(order.titleKey),
-                    state: order == sortOrder ? .on : .off
-                ) { [weak self] _ in
-                    self?.applySortOrder(order)
-                }
-            }
+            children: sortActions + [UIMenu(options: .displayInline, children: [groupAction])]
         )
+    }
+
+    /// 切换按作者分组：同步换掉网格布局（分区标题只在分组时显示）。
+    private func toggleGrouping() {
+        isGroupedByAuthor.toggle()
+        updateSortMenu()
+        collectionView.setCollectionViewLayout(currentGridLayout(), animated: false)
+        reloadVisiblePhotos()
     }
 
     private func applySortOrder(_ order: FavoritesSortOrder) {
@@ -350,6 +372,11 @@ final class FavoritesViewController: BaseViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.register(PhotoCell.self, forCellWithReuseIdentifier: PhotoCell.reuseIdentifier)
+        collectionView.register(
+            FavoritesSectionHeaderView.self,
+            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+            withReuseIdentifier: FavoritesSectionHeaderView.reuseIdentifier
+        )
 
         view.addSubview(collectionView)
         view.addSubview(overlayView)
@@ -471,6 +498,12 @@ final class FavoritesViewController: BaseViewController {
 
     private func reloadVisiblePhotos() {
         photos = filteredPhotos()
+        sections = isGroupedByAuthor
+            ? FavoritesGrouping.sections(
+                for: photos,
+                unknownAuthor: localized("favorites.group.unknown")
+            )
+            : [FavoritesAuthorSection(author: "", photos: photos)]
 
         if allPhotos.isEmpty && isSelecting {
             isSelecting = false
@@ -550,8 +583,19 @@ final class FavoritesViewController: BaseViewController {
 
     private func applyGridDensity(_ density: PhotoGridDensity) {
         collectionView.setCollectionViewLayout(
-            PhotoGridLayout.make(columns: density.columns),
+            PhotoGridLayout.make(
+                columns: density.columns,
+                showsSectionHeader: isGroupedByAuthor
+            ),
             animated: false
+        )
+    }
+
+    /// 当前生效的网格布局：列数跟随网格密度，分区标题只在按作者分组时显示。
+    private func currentGridLayout() -> UICollectionViewLayout {
+        PhotoGridLayout.make(
+            columns: GridDensityStore.shared.density.columns,
+            showsSectionHeader: isGroupedByAuthor
         )
     }
 
@@ -709,10 +753,20 @@ final class FavoritesViewController: BaseViewController {
         }
         UISelectionFeedbackGenerator().selectionChanged()
 
-        if let index = photos.firstIndex(where: { $0.id == photo.id }) {
-            collectionView.reloadItems(at: [IndexPath(item: index, section: 0)])
+        if let indexPath = indexPath(for: photo) {
+            collectionView.reloadItems(at: [indexPath])
         }
         updateSelectionControls()
+    }
+
+    /// 图片在分组后的网格里的位置。
+    private func indexPath(for photo: Photo) -> IndexPath? {
+        for (sectionIndex, section) in sections.enumerated() {
+            if let item = section.photos.firstIndex(where: { $0.id == photo.id }) {
+                return IndexPath(item: item, section: sectionIndex)
+            }
+        }
+        return nil
     }
 
     @objc private func openCollections() {
@@ -777,8 +831,37 @@ extension FavoritesViewController: UISearchResultsUpdating {
 
 extension FavoritesViewController: UICollectionViewDataSource {
 
+    func numberOfSections(in collectionView: UICollectionView) -> Int {
+        sections.count
+    }
+
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        photos.count
+        sections[section].photos.count
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        viewForSupplementaryElementOfKind kind: String,
+        at indexPath: IndexPath
+    ) -> UICollectionReusableView {
+        guard
+            kind == UICollectionView.elementKindSectionHeader,
+            isGroupedByAuthor,
+            sections.indices.contains(indexPath.section),
+            let header = collectionView.dequeueReusableSupplementaryView(
+                ofKind: kind,
+                withReuseIdentifier: FavoritesSectionHeaderView.reuseIdentifier,
+                for: indexPath
+            ) as? FavoritesSectionHeaderView
+        else {
+            return UICollectionReusableView()
+        }
+
+        let section = sections[indexPath.section]
+        header.configure(
+            title: localized("favorites.group.header", section.author, section.photos.count)
+        )
+        return header
     }
 
     func collectionView(
@@ -792,7 +875,7 @@ extension FavoritesViewController: UICollectionViewDataSource {
             return UICollectionViewCell()
         }
 
-        let photo = photos[indexPath.item]
+        let photo = photo(at: indexPath)
         cell.configure(with: photo, isFavorite: true)
         cell.setSelecting(isSelecting, selected: selectedIDs.contains(photo.id))
         cell.onFavoriteTapped = { [weak self] photo in
@@ -801,13 +884,17 @@ extension FavoritesViewController: UICollectionViewDataSource {
         }
         return cell
     }
+
+    private func photo(at indexPath: IndexPath) -> Photo {
+        sections[indexPath.section].photos[indexPath.item]
+    }
 }
 
 extension FavoritesViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: false)
-        let photo = photos[indexPath.item]
+        let photo = photo(at: indexPath)
 
         if isSelecting {
             toggleSelection(of: photo)
@@ -830,7 +917,7 @@ extension FavoritesViewController: UICollectionViewDelegate {
     ) -> UIContextMenuConfiguration? {
         guard !isSelecting else { return nil }
 
-        let photo = photos[indexPath.item]
+        let photo = photo(at: indexPath)
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             let addToCollection = UIAction(
                 title: localized("collections.addPhoto"),
@@ -848,5 +935,42 @@ extension FavoritesViewController: UICollectionViewDelegate {
             }
             return UIMenu(children: [addToCollection, remove])
         }
+    }
+}
+
+/// 按作者分组时的分区标题：作者名 + 该组图片数。
+private final class FavoritesSectionHeaderView: UICollectionReusableView {
+
+    static let reuseIdentifier = "FavoritesSectionHeaderView"
+
+    private let titleLabel = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+
+        titleLabel.font = .appFont(
+            size: 17,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        titleLabel.accessibilityIdentifier = "favorites.sectionHeader"
+
+        addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(16)
+            make.trailing.lessThanOrEqualToSuperview().offset(-16)
+            make.centerY.equalToSuperview()
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func configure(title: String) {
+        titleLabel.text = title
     }
 }

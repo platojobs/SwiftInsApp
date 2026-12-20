@@ -167,6 +167,9 @@
 "favorites.sort.title" = "排序";
 "favorites.sort.recent" = "最近收藏";
 "favorites.sort.author" = "按作者名";
+"favorites.group.toggle" = "按作者分组";
+"favorites.group.header" = "%@ · %d 张";
+"favorites.group.unknown" = "未知作者";
 "favorites.filter.title" = "筛选收藏夹";
 "favorites.filter.all" = "全部收藏（%d）";
 "favorites.filter.item" = "%@（%d）";
