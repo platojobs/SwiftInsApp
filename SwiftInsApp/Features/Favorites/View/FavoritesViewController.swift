@@ -651,6 +651,20 @@ final class FavoritesViewController: BaseViewController {
         updateSelectionControls()
     }
 
+    /// 从长按菜单进入选择模式，并选中当前列表里与这张图片同作者的全部收藏。
+    private func selectSameAuthor(as photo: Photo) {
+        let ids = SameAuthorSelection.ids(sharingAuthorOf: photo, in: photos)
+        guard !ids.isEmpty else { return }
+
+        if !isSelecting {
+            toggleSelectionMode()
+        }
+        selectedIDs = ids
+        collectionView.reloadData()
+        updateSelectionControls()
+        showFeedback(localized("photos.selectSameAuthor.result", ids.count))
+    }
+
     @objc private func saveSelected() {
         guard !isBusy, !selectedIDs.isEmpty else { return }
         let selectedPhotos = photos.filter { selectedIDs.contains($0.id) }
@@ -919,6 +933,13 @@ extension FavoritesViewController: UICollectionViewDelegate {
 
         let photo = photo(at: indexPath)
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            let selectSameAuthor = UIAction(
+                title: localized("photos.selectSameAuthor"),
+                image: UIImage(systemName: "person.2")
+            ) { _ in
+                self?.selectSameAuthor(as: photo)
+            }
+
             let addToCollection = UIAction(
                 title: localized("collections.addPhoto"),
                 image: UIImage(systemName: "folder.badge.plus")
@@ -933,7 +954,7 @@ extension FavoritesViewController: UICollectionViewDelegate {
             ) { _ in
                 self?.removeFavorite(photo)
             }
-            return UIMenu(children: [addToCollection, remove])
+            return UIMenu(children: [selectSameAuthor, addToCollection, remove])
         }
     }
 }

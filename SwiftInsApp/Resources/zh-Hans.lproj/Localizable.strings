@@ -50,6 +50,8 @@
 "photos.imageRetry" = "重新加载图片";
 "photos.surprise" = "随机一张";
 "photos.surprise.empty" = "还没有可以随机的图片，等图库加载完再试试";
+"photos.selectSameAuthor" = "选择同作者";
+"photos.selectSameAuthor.result" = "已选中同一作者的 %d 张图片";
 
 /* 搜索 */
 "search.placeholder" = "搜索作者或 Picsum ID";

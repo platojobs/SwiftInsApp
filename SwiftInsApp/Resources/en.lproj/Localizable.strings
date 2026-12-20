@@ -50,6 +50,8 @@
 "photos.imageRetry" = "Reload image";
 "photos.surprise" = "Surprise Me";
 "photos.surprise.empty" = "No photos to shuffle yet. Wait for the gallery to load and try again";
+"photos.selectSameAuthor" = "Select Same Author";
+"photos.selectSameAuthor.result" = "Selected %d photos by the same author";
 
 /* Search */
 "search.placeholder" = "Search by author or Picsum ID";

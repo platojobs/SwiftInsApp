@@ -614,6 +614,20 @@ final class PhotoListViewController: BaseViewController {
         updateSelectionControls()
     }
 
+    /// 从长按菜单进入选择模式，并选中已加载列表里与这张图片同作者的全部图片。
+    private func selectSameAuthor(as photo: Photo) {
+        let ids = SameAuthorSelection.ids(sharingAuthorOf: photo, in: viewModel.photos)
+        guard !ids.isEmpty else { return }
+
+        isSelecting = true
+        selectedIDs = ids
+        UISelectionFeedbackGenerator().selectionChanged()
+        updateNavigationItems()
+        updateSelectionControls()
+        collectionView.reloadData()
+        toast.show(localized("photos.selectSameAuthor.result", ids.count), in: view)
+    }
+
     private func updateSelectionControls() {
         let photos = viewModel.photos
         let isAllSelected = !photos.isEmpty && selectedIDs.count == photos.count
@@ -901,6 +915,13 @@ extension PhotoListViewController: UICollectionViewDelegate {
                 self.toggleFavorite(photo)
             }
 
+            let selectSameAuthor = UIAction(
+                title: localized("photos.selectSameAuthor"),
+                image: UIImage(systemName: "person.2")
+            ) { _ in
+                self.selectSameAuthor(as: photo)
+            }
+
             let addToCollection = UIAction(
                 title: localized("collections.addPhoto"),
                 image: UIImage(systemName: "folder.badge.plus")
@@ -938,7 +959,7 @@ extension PhotoListViewController: UICollectionViewDelegate {
                 self.gridExporter.copyLink(photo)
             }
 
-            return UIMenu(children: [favorite, addToCollection, save, share, copyLink])
+            return UIMenu(children: [favorite, selectSameAuthor, addToCollection, save, share, copyLink])
         }
     }
 
