@@ -112,6 +112,8 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
 
 Materials that do not require an Apple Developer account live in [docs/app-store](docs/app-store/README.md): store copy, screenshot captions, privacy policy, privacy and export-compliance notes, versioning rules, and a release checklist. Steps that need an account or certificates are listed separately in that checklist.
 
+The privacy policy is published on GitHub Pages: https://platojobs.github.io/SwiftInsApp/app-store/privacy-policy.html
+
 ## Data source
 
 Images and metadata come from the public [picsum.photos](https://picsum.photos) API for demonstration purposes only. The app ships no local mock data.

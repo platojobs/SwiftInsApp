@@ -122,6 +122,8 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
 
 无需 Apple Developer 账号即可完成的上架材料放在 [docs/app-store](docs/app-store/README.md)：商店文案、截图文案、隐私政策、隐私与导出合规判断、版本约定与发布检查清单；需要账号或证书的步骤单独列在清单中。
 
+隐私政策已发布到 GitHub Pages，可直接访问：https://platojobs.github.io/SwiftInsApp/app-store/privacy-policy.html
+
 ## 数据来源
 
 图片与元数据来自 [picsum.photos](https://picsum.photos) 公开 API，仅用于演示；应用不包含本地假数据。

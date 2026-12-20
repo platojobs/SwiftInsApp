@@ -64,7 +64,7 @@ App 使用 `UserDefaults` 保存搜索历史，属于 Required Reason API，需�
 
 | 材料 | 状态 | 是否需账号 |
 | --- | --- | --- |
-| 隐私政策公开 URL | 文案已完成，待托管 | 否 |
+| 隐私政策公开 URL | 已发布并验证：https://platojobs.github.io/SwiftInsApp/app-store/privacy-policy.html （GitHub Pages，main 分支 `docs/` 目录） | 否 |
 | 支持网址 | 使用 GitHub Issues，可直接填写 | 否 |
 | App 隐私问卷 | 答案已确认，待后台填写 | 是（App Store Connect） |
 | 出口合规 | 已判断并写入构建配置 | 否 |

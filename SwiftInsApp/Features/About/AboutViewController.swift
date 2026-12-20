@@ -788,7 +788,7 @@ final class AboutViewController: BaseViewController {
     }
 
     @objc private func openPrivacyPolicy() {
-        guard let url = URL(string: "https://platojobs.github.io/SwiftInsApp/privacy-policy") else { return }
+        guard let url = URL(string: "https://platojobs.github.io/SwiftInsApp/app-store/privacy-policy.html") else { return }
         UIApplication.shared.open(url)
     }
 }

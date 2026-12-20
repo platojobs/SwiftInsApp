@@ -13,7 +13,7 @@
 | 年龄分级 | 4+ | — |
 | 版权 | `2026 platojobs` | — |
 | 支持网址 | https://github.com/platojobs/SwiftInsApp/issues | 必填 |
-| 隐私政策网址 | `https://platojobs.github.io/SwiftInsApp/privacy-policy`（待发布，见 [privacy-policy.md](privacy-policy.md)） | 必填 |
+| 隐私政策网址 | https://platojobs.github.io/SwiftInsApp/app-store/privacy-policy.html （由 GitHub Pages 发布，正文见 [privacy-policy.md](privacy-policy.md)） | 必填 |
 | 营销网址（可选） | https://github.com/platojobs/SwiftInsApp | — |
 
 ## 推广文本（≤ 170 字符）
@@ -49,7 +49,7 @@ SwiftIns 是一款极简的图片浏览 App：打开即进入双列图库，没�
 • 不需要账号，不上传任何个人信息，收藏、历史与搜索记录仅保存在本机。
 • 图片与元数据来自 picsum.photos 公开接口，仅用于展示；App 不包含广告与统计 SDK。
 
-隐私政策：https://platojobs.github.io/SwiftInsApp/privacy-policy
+隐私政策：https://platojobs.github.io/SwiftInsApp/app-store/privacy-policy.html
 ```
 
 ## 关键词（≤ 100 字符，逗号分隔）

@@ -61,4 +61,6 @@ SwiftIns（以下简称「本 App」）是一款本地优先的图片浏览应�
 
 ---
 
-托管建议：将本文件发布为 GitHub Pages（仓库 `docs/` 目录或单独 `gh-pages` 分支），得到公开 URL 后填入 App Store Connect 的「隐私政策网址」。这项操作不需要 Apple Developer 账号。
+公开地址：https://platojobs.github.io/SwiftInsApp/app-store/privacy-policy.html
+
+本页由 GitHub Pages 发布（仓库 `docs/` 目录，main 分支），可直接填入 App Store Connect 的「隐私政策网址」。这项操作不需要 Apple Developer 账号。
