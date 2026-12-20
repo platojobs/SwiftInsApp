@@ -18,16 +18,18 @@ final class BrowsingHistoryViewController: BaseViewController {
     private var keyword = ""
     /// 当前生效的时间范围筛选，默认看全部记录。
     private var dateFilter: BrowsingHistoryDateFilter = .all
+    /// 是否只看已收藏的记录，默认关闭。
+    private var favoritesOnly = false
     private let searchController = UISearchController(searchResultsController: nil)
 
     private var visibleEntries: [BrowsingHistoryEntry] {
-        let filtered = dateFilter.filter(allEntries)
-        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return filtered }
-        return filtered.filter {
-            $0.photo.author.localizedCaseInsensitiveContains(trimmed)
-                || $0.photo.id.localizedCaseInsensitiveContains(trimmed)
-        }
+        BrowsingHistoryQuery.filter(
+            allEntries,
+            dateFilter: dateFilter,
+            keyword: keyword,
+            favoritesOnly: favoritesOnly,
+            favoriteIDs: Set(favoritesStore.favorites.map(\.id))
+        )
     }
 
     private var isSelecting = false
@@ -267,7 +269,13 @@ final class BrowsingHistoryViewController: BaseViewController {
         favoritesStore.favoritesPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                self?.refreshVisibleFavoriteStates()
+                guard let self else { return }
+                // 「只看已收藏」依赖收藏状态，收藏变化后要整体重算筛选结果。
+                if self.favoritesOnly {
+                    self.render(self.allEntries)
+                } else {
+                    self.refreshVisibleFavoriteStates()
+                }
             }
             .store(in: &cancellables)
     }
@@ -393,6 +401,17 @@ final class BrowsingHistoryViewController: BaseViewController {
                 message: localized("search.empty.message"),
                 icon: "magnifyingglass"
             )
+        } else if shown.isEmpty && favoritesOnly {
+            // 打开「只看已收藏」却没有匹配记录，给出直接回到全部记录的入口。
+            overlayView.showEmpty(
+                title: localized("history.favoritesOnly.empty.title"),
+                message: localized("history.favoritesOnly.empty.message"),
+                icon: "heart",
+                actionTitle: localized("history.filter.clear"),
+                onAction: { [weak self] in
+                    self?.clearFilters()
+                }
+            )
         } else if shown.isEmpty {
             // 关键词为空却筛不出记录，说明是时间范围把记录都排除了。
             overlayView.showEmpty(
@@ -410,26 +429,60 @@ final class BrowsingHistoryViewController: BaseViewController {
     }
 
     private func updateFilterMenu() {
+        let dateActions = BrowsingHistoryDateFilter.allCases.map { filter in
+            UIAction(
+                title: localized(filter.titleKey),
+                state: filter == dateFilter ? .on : .off
+            ) { [weak self] _ in
+                self?.applyDateFilter(filter)
+            }
+        }
+
+        let favoritesAction = UIAction(
+            title: localized("history.favoritesOnly"),
+            image: UIImage(systemName: "heart"),
+            state: favoritesOnly ? .on : .off
+        ) { [weak self] _ in
+            self?.toggleFavoritesOnly()
+        }
+
         filterButton.menu = UIMenu(
             title: localized("history.filter.title"),
-            children: BrowsingHistoryDateFilter.allCases.map { filter in
-                UIAction(
-                    title: localized(filter.titleKey),
-                    state: filter == dateFilter ? .on : .off
-                ) { [weak self] _ in
-                    self?.applyDateFilter(filter)
-                }
-            }
+            children: [
+                UIMenu(options: .displayInline, children: dateActions),
+                UIMenu(options: .displayInline, children: [favoritesAction])
+            ]
         )
         filterButton.image = UIImage(
-            systemName: dateFilter == .all ? "calendar" : "calendar.badge.clock"
+            systemName: dateFilter == .all && !favoritesOnly ? "calendar" : "calendar.badge.clock"
         )
         filterButton.accessibilityValue = localized(dateFilter.titleKey)
+        updateFilterPrompt()
+    }
+
+    /// 「只看已收藏」生效时在标题下方提示，避免误以为历史记录变少了。
+    private func updateFilterPrompt() {
+        navigationItem.prompt = favoritesOnly ? localized("history.favoritesOnly") : nil
     }
 
     private func applyDateFilter(_ filter: BrowsingHistoryDateFilter) {
         guard filter != dateFilter else { return }
         dateFilter = filter
+        updateFilterMenu()
+        render(allEntries)
+    }
+
+    private func toggleFavoritesOnly() {
+        favoritesOnly.toggle()
+        updateFilterMenu()
+        render(allEntries)
+    }
+
+    /// 一键回到全部记录：时间范围与已收藏筛选一并重置。
+    private func clearFilters() {
+        guard dateFilter != .all || favoritesOnly else { return }
+        dateFilter = .all
+        favoritesOnly = false
         updateFilterMenu()
         render(allEntries)
     }

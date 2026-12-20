@@ -197,7 +197,7 @@
 "history.removed" = "已从历史中移除";
 "history.today" = "今天";
 "history.yesterday" = "昨天";
-"history.filter.title" = "按时间筛选";
+"history.filter.title" = "筛选浏览记录";
 "history.filter.all" = "全部记录";
 "history.filter.today" = "今天";
 "history.filter.last7Days" = "近 7 天";
@@ -205,6 +205,9 @@
 "history.filter.empty.title" = "这段时间没有浏览记录";
 "history.filter.empty.message" = "换个时间范围，或查看全部记录";
 "history.filter.clear" = "查看全部记录";
+"history.favoritesOnly" = "只看已收藏";
+"history.favoritesOnly.empty.title" = "没有已收藏的浏览记录";
+"history.favoritesOnly.empty.message" = "收藏浏览过的图片后，就能在这里只看已收藏的记录";
 
 /* 网格显示 */
 "grid.density.title" = "网格显示";
