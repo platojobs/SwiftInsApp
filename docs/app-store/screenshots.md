@@ -1,6 +1,6 @@
 # App Store 截图方案
 
-App 仅支持 iPhone、竖屏，因此只需准备 iPhone 尺寸截图，不需要 iPad 与横屏素材。
+App 仅支持 iPhone；全屏查看器内可旋转到横屏，其余页面保持竖屏，因此只需准备 iPhone 竖屏尺寸截图，不需要 iPad 与横屏素材。
 
 ## 规格要求
 

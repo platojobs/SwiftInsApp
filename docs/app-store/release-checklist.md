@@ -10,7 +10,7 @@
 | 版本号（`MARKETING_VERSION`） | `1.0.0` | [project.yml](../../project.yml) |
 | 构建号（`CURRENT_PROJECT_VERSION`） | `1` | [project.yml](../../project.yml) |
 | 最低系统 | iOS 16.0 | 同上 |
-| 设备 | 仅 iPhone，竖屏 | 同上 |
+| 设备 | 仅 iPhone；除全屏查看器支持横屏外，其余页面为竖屏 | 同上 |
 | 出口合规 | `ITSAppUsesNonExemptEncryption = false` | 同上 |
 
 发版约定：
@@ -32,7 +32,7 @@
 ## 3. 商店素材
 
 - [ ] 商品页文案按 [listing.md](listing.md) 填写（名称、副标题、描述、关键词、推广文本）。
-- [ ] 6.9 英寸截图 5 张按 [screenshots.md](screenshots.md) 准备并合成文案。
+- [ ] 6.9 英寸截图 7 张按 [screenshots.md](screenshots.md) 准备并合成文案。
 - [ ] 6.5 英寸素材确认（可复用 6.9 英寸）。
 - [ ] App 图标无透明通道、无圆角、1024 × 1024。
 - [ ] 支持网址可访问；隐私政策 URL 已托管且内容与 [privacy-policy.md](privacy-policy.md) 一致。
