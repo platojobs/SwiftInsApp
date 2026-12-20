@@ -215,6 +215,26 @@
 "wallpaper.share" = "Share";
 "wallpaper.saved" = "Saved to your photo library";
 
+/* Privacy Lock */
+"appLock.title" = "Privacy Lock";
+"appLock.switch.title" = "Enable Privacy Lock";
+"appLock.switch.message" = "Unlock with Face ID, Touch ID, or your passcode. Coming back to the app asks for verification.";
+"appLock.enabled" = "Privacy Lock is on. The app locks when you leave it.";
+"appLock.disabled" = "Privacy Lock is off";
+"appLock.locked.title" = "SwiftIns Is Locked";
+"appLock.locked.message" = "Unlock to get back to your favorites, history, and photos.";
+"appLock.unlock" = "Unlock";
+"appLock.unlocking" = "Verifying…";
+"appLock.hint" = "Unlock with %@";
+"appLock.reason" = "Unlock SwiftIns to see your favorites and history";
+"appLock.enableReason" = "Verify your identity to turn on Privacy Lock";
+"appLock.failed" = "Verification failed. Please try again.";
+"appLock.unavailable" = "Set up Face ID, Touch ID, or a passcode on this device to turn on Privacy Lock";
+"appLock.faceID" = "Face ID";
+"appLock.touchID" = "Touch ID";
+"appLock.opticID" = "Optic ID";
+"appLock.passcode" = "your passcode";
+
 /* Daily Picks */
 "dailyPicks.entry" = "Daily Picks";
 "dailyPicks.title" = "Daily Picks";

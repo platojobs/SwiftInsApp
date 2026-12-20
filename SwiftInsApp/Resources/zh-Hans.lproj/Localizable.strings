@@ -215,6 +215,26 @@
 "wallpaper.share" = "分享";
 "wallpaper.saved" = "已保存到相册";
 
+/* 隐私锁 */
+"appLock.title" = "隐私锁";
+"appLock.switch.title" = "开启隐私锁";
+"appLock.switch.message" = "用面容 ID / 触控 ID 或设备密码解锁；离开 App 后再次进入需要验证。";
+"appLock.enabled" = "已开启隐私锁，离开 App 后会自动上锁";
+"appLock.disabled" = "已关闭隐私锁";
+"appLock.locked.title" = "SwiftIns 已锁定";
+"appLock.locked.message" = "解锁后继续查看你的收藏、浏览记录与图片。";
+"appLock.unlock" = "解锁";
+"appLock.unlocking" = "正在验证…";
+"appLock.hint" = "解锁方式：%@";
+"appLock.reason" = "解锁 SwiftIns，查看你的收藏与浏览记录";
+"appLock.enableReason" = "验证身份后开启隐私锁";
+"appLock.failed" = "验证未通过，请重试";
+"appLock.unavailable" = "当前设备还没有设置面容 ID、触控 ID 或设备密码，暂时无法开启隐私锁";
+"appLock.faceID" = "面容 ID";
+"appLock.touchID" = "触控 ID";
+"appLock.opticID" = "光学 ID";
+"appLock.passcode" = "设备密码";
+
 /* 今日精选 */
 "dailyPicks.entry" = "今日精选";
 "dailyPicks.title" = "今日精选";

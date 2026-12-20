@@ -19,9 +19,12 @@ final class AboutViewController: BaseViewController {
     private let backupExportButton = UIButton(type: .system)
     private let backupImportButton = UIButton(type: .system)
     private let backupFeedbackLabel = UILabel()
+    private let appLockSwitch = UISwitch()
+    private let appLockFeedbackLabel = UILabel()
     private var feedbackHideWorkItem: DispatchWorkItem?
     private var offlineFeedbackHideWorkItem: DispatchWorkItem?
     private var backupFeedbackHideWorkItem: DispatchWorkItem?
+    private var appLockFeedbackHideWorkItem: DispatchWorkItem?
     private var cancellables = Set<AnyCancellable>()
     private var favorites: [Photo] = []
 
@@ -103,6 +106,8 @@ final class AboutViewController: BaseViewController {
         contentStack.addArrangedSubview(makeBackupCard())
 
         contentStack.addArrangedSubview(makeAppearanceCard())
+
+        contentStack.addArrangedSubview(makeAppLockCard())
 
         contentStack.addArrangedSubview(makeCard(title: localized("about.architecture"), rows: [
             (localized("about.architectureMode"), "MVVM + Repository"),
@@ -925,6 +930,132 @@ final class AboutViewController: BaseViewController {
         }
 
         return card
+    }
+
+    /// 隐私锁卡片：开启后离开 App 再回来需要先验证身份。
+    private func makeAppLockCard() -> UIView {
+        let card = CardView()
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 12
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("appLock.title")
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.setCustomSpacing(14, after: titleLabel)
+
+        let rowTitle = UILabel()
+        rowTitle.text = localized("appLock.switch.title")
+        rowTitle.font = .appFont(
+            size: 14,
+            weight: .medium,
+            textStyle: .subheadline,
+            maximumPointSize: 20
+        )
+        rowTitle.adjustsFontForContentSizeCategory = true
+        rowTitle.textColor = AppTheme.primaryText
+        rowTitle.numberOfLines = 0
+
+        let rowMessage = UILabel()
+        rowMessage.text = localized("appLock.switch.message")
+        rowMessage.font = .appFont(
+            size: 12,
+            textStyle: .caption1,
+            maximumPointSize: 16
+        )
+        rowMessage.adjustsFontForContentSizeCategory = true
+        rowMessage.textColor = AppTheme.secondaryText
+        rowMessage.numberOfLines = 0
+
+        let textStack = UIStackView(arrangedSubviews: [rowTitle, rowMessage])
+        textStack.axis = .vertical
+        textStack.spacing = 4
+
+        appLockSwitch.isOn = AppLockManager.shared.isEnabled
+        appLockSwitch.onTintColor = AppTheme.accent
+        appLockSwitch.accessibilityIdentifier = "appLockSwitch"
+        appLockSwitch.accessibilityLabel = localized("appLock.title")
+        appLockSwitch.setContentHuggingPriority(.required, for: .horizontal)
+        appLockSwitch.setContentCompressionResistancePriority(.required, for: .horizontal)
+        appLockSwitch.addTarget(self, action: #selector(handleAppLockToggled), for: .valueChanged)
+
+        let row = UIStackView(arrangedSubviews: [textStack, appLockSwitch])
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 12
+        cardStack.addArrangedSubview(row)
+
+        appLockFeedbackLabel.font = .appFont(
+            size: 12,
+            textStyle: .caption1,
+            maximumPointSize: 16
+        )
+        appLockFeedbackLabel.adjustsFontForContentSizeCategory = true
+        appLockFeedbackLabel.textColor = AppTheme.secondaryText
+        appLockFeedbackLabel.numberOfLines = 0
+        appLockFeedbackLabel.isHidden = true
+        cardStack.addArrangedSubview(appLockFeedbackLabel)
+
+        card.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+
+        return card
+    }
+
+    @objc private func handleAppLockToggled() {
+        guard appLockSwitch.isOn else {
+            AppLockManager.shared.disable()
+            showAppLockFeedback(localized("appLock.disabled"))
+            return
+        }
+
+        // 开启前要先验证一次身份，验证期间锁住开关避免重复触发。
+        appLockSwitch.isEnabled = false
+        Task { [weak self] in
+            let enabled = await AppLockManager.shared.enable()
+            guard let self else { return }
+            self.appLockSwitch.isEnabled = true
+            self.appLockSwitch.isOn = enabled
+
+            if enabled {
+                self.showAppLockFeedback(localized("appLock.enabled"))
+            } else {
+                self.presentAppLockError()
+            }
+        }
+    }
+
+    private func presentAppLockError() {
+        let alert = UIAlertController(
+            title: localized("appLock.title"),
+            message: AppLockManager.shared.errorMessage ?? localized("appLock.failed"),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func showAppLockFeedback(_ text: String) {
+        appLockFeedbackHideWorkItem?.cancel()
+        appLockFeedbackLabel.text = text
+        appLockFeedbackLabel.isHidden = false
+
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.appLockFeedbackLabel.isHidden = true
+        }
+        appLockFeedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
     }
 
     private func refreshAppearanceButton() {
