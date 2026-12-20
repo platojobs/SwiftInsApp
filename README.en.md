@@ -6,7 +6,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 
 ## Features
 
-- **Gallery**: fetches the public [picsum.photos](https://picsum.photos) API through Moya and renders a two-column grid; supports pull-to-refresh, pagination (20 items per page), and Kingfisher image loading/caching; long-press a photo to favorite it, add it to a collection, save it to the photo library, share the original, or copy its source link; the top-right Select button enters a selection mode that can batch-save to the photo library (cancellable progress with one-tap retry for failures), batch-share, or add every selected photo to a collection at once; the top-right menu can also narrow the grid to landscape, portrait, or square photos, keeps loading pages until the filtered grid is filled, and offers a one-tap way to clear the filter when nothing matches.
+- **Gallery**: fetches the public [picsum.photos](https://picsum.photos) API through Moya and renders a two-column grid; supports pull-to-refresh, pagination (20 items per page), and Kingfisher image loading/caching; long-press a photo to favorite it, add it to a collection, save it to the photo library, share the original, or copy its source link; the top-right Select button enters a selection mode that can batch-save to the photo library (cancellable progress with one-tap retry for failures), batch-share, or add every selected photo to a collection at once, or combine 2–9 selected photos into a single collage (one photo fills the canvas, the rest lay out in two or three columns) with a preview before saving or sharing; the top-right menu can also narrow the grid to landscape, portrait, or square photos, keeps loading pages until the filtered grid is filled, and offers a one-tap way to clear the filter when nothing matches.
 - **Daily Picks**: the button in the gallery's top-left corner opens Daily Picks, which deterministically picks six photos from the day's date so the same day always shows the same batch, labels the sheet with today's date, and offers a Shuffle action that moves to a different batch without repeating the same page back to back; tap any pick to open its detail screen and favorite, save, or share it.
 - **Daily Picks reminder**: once enabled in the About tab, the app schedules a local notification every day at 9:00 (the first enable asks for notification permission); tapping the notification opens Daily Picks directly. The switch is stored on the device and can be turned off at any time.
 - **Grid layout**: gallery, search, author photos, favorites, history, and collection detail all support switching between two and three columns; the choice is stored locally and restored on relaunch.
@@ -74,6 +74,7 @@ SwiftInsApp/
 │   ├── Authors/            # author directory and followed authors
 │   ├── History/            # browsing history screen (grouped by day, batch save / delete)
 │   ├── Stats/              # library stats (favorites, collections, history, authors, ratios)
+│   ├── Collage/            # collage (grid composition and preview screen)
 │   ├── Lock/               # privacy lock screen
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets, Info.plist
@@ -108,7 +109,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI tests (launch the app and exercise search, favorites search and batch save, collection organization and batch actions, gallery long-press shortcuts, daily picks, following authors, the privacy lock entry, the in-app language switch, the offline banner, the Daily Picks reminder, library stats, history grouping and batch actions, history date filtering, grid density, save-to-library, detail swiping and similar photos, the full-screen viewer, paging, the slideshow, viewer rotation, and its actions):
+Run the UI tests (launch the app and exercise search, favorites search and batch save, collection organization and batch actions, gallery long-press shortcuts, daily picks, following authors, the privacy lock entry, the in-app language switch, the offline banner, the Daily Picks reminder, library stats, history grouping and batch actions, history date filtering, collage composition, grid density, save-to-library, detail swiping and similar photos, the full-screen viewer, paging, the slideshow, viewer rotation, and its actions):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
