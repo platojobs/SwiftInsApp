@@ -191,6 +191,19 @@
 "detail.loadFallback" = "Couldn't load details. Showing information from the list.";
 "detail.moreFromAuthor" = "More from this author";
 
+/* Wallpaper */
+"wallpaper.entry" = "Set as Wallpaper";
+"wallpaper.title" = "Set as Wallpaper";
+"wallpaper.preview" = "Wallpaper preview";
+"wallpaper.aspect.screen" = "Screen";
+"wallpaper.aspect.square" = "Square";
+"wallpaper.aspect.classic" = "Classic";
+"wallpaper.aspect.original" = "Original";
+"wallpaper.hint" = "Center-crops the original to the selected ratio without stretching; the longest side is capped at 2,400 pixels";
+"wallpaper.save" = "Save to Photos";
+"wallpaper.share" = "Share";
+"wallpaper.saved" = "Saved to your photo library";
+
 /* Full Screen Viewer */
 "viewer.play" = "Play Slideshow";
 "viewer.pause" = "Pause Slideshow";

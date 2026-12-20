@@ -191,6 +191,19 @@
 "detail.loadFallback" = "详情加载失败，当前展示列表中的信息";
 "detail.moreFromAuthor" = "该作者其他作品";
 
+/* 壁纸生成 */
+"wallpaper.entry" = "设为壁纸";
+"wallpaper.title" = "设为壁纸";
+"wallpaper.preview" = "壁纸预览";
+"wallpaper.aspect.screen" = "屏幕";
+"wallpaper.aspect.square" = "方形";
+"wallpaper.aspect.classic" = "经典";
+"wallpaper.aspect.original" = "原始";
+"wallpaper.hint" = "按所选比例居中裁切原图，不拉伸变形；长边最大 2400 像素";
+"wallpaper.save" = "保存到相册";
+"wallpaper.share" = "分享";
+"wallpaper.saved" = "已保存到相册";
+
 /* 全屏查看 */
 "viewer.play" = "播放幻灯片";
 "viewer.pause" = "暂停幻灯片";

@@ -23,6 +23,7 @@
 		1AFABCFB04B03DBF9AA5CA54 /* FavoritesBatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD73E1DC9A05666F6F87D129 /* FavoritesBatchUITests.swift */; };
 		1EC3F388CF510725B6DEE13D /* PhotoDetailViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53EE7DB454E101A546E52373 /* PhotoDetailViewModelTests.swift */; };
 		24BA7A71F3D90A123567CF28 /* PhotoAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A73B533F4CE1D9A311465E51 /* PhotoAPI.swift */; };
+		25580D94C65AA056596747AF /* WallpaperComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E05BC29E9B0D1F2397C4C89 /* WallpaperComposer.swift */; };
 		26049842B40CE9EBE5F03D99 /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9CCFDADF009AE5473A790C /* MainTabBarController.swift */; };
 		2876431B414B19DB83828452 /* PhotoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668E0C7F8AD53BF373519ABA /* PhotoCell.swift */; };
 		296682C3DF936026A8830FE4 /* PhotoSearchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEFBD62A9522854BE0364CEC /* PhotoSearchUITests.swift */; };
@@ -33,6 +34,7 @@
 		320825A8E5BEC3D2D3B14CD4 /* PhotoStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4BAD83B91CC68F68892E96B /* PhotoStripView.swift */; };
 		325F2395DE5CDEF6A2E85CB5 /* BrowsingHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE42B27904519A1306E435B /* BrowsingHistoryStore.swift */; };
 		357E6E362F88F2C9AC018BA6 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C573102371FB0BD03C940E /* FavoritesStore.swift */; };
+		386C3495AA7E6BDD74E940B6 /* WallpaperViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81CB9279F3EEDA3AFBDBC13 /* WallpaperViewController.swift */; };
 		41370F58B417F74AB9582FE2 /* PhotoGridDensity.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC87368742DFDC9FDCADA1E /* PhotoGridDensity.swift */; };
 		43E7AF7D23057772E51AC907 /* HistoryBatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 003B07B1D34CBBE78B379C53 /* HistoryBatchUITests.swift */; };
 		43F7AEED85F43A3B7FFC5743 /* CollectionPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55846D60BA082A05873D64ED /* CollectionPicker.swift */; };
@@ -43,6 +45,7 @@
 		4D6052EC3CC333EA32BC9E08 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1B90E9D0A96ED038C87A45AD /* InfoPlist.strings */; };
 		4DFD9A1665032A6DE2958E1A /* PhotoGridQuickActionsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6EB1CC52316EEA3806E7E0 /* PhotoGridQuickActionsUITests.swift */; };
 		4E4E9E0574D44DD13AD86568 /* CollectionsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9FEF10AFC41493E0AF33DA8 /* CollectionsStoreTests.swift */; };
+		50EF61D896AF45F0E9CDABF4 /* WallpaperComposerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A7371727629DDDE70673DCE /* WallpaperComposerTests.swift */; };
 		54643893C81D40D96278DE37 /* FavoritesQueryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E9418FFF0BDCB95F110CA0 /* FavoritesQueryTests.swift */; };
 		5502BBF63B37F9CB2856930E /* BackupRestorer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224D7E2ABDEADB7EB2AC9863 /* BackupRestorer.swift */; };
 		577828C17E9A905823D1030D /* BatchPhotoSharer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07604670DDBD921FD48C7CC5 /* BatchPhotoSharer.swift */; };
@@ -100,6 +103,7 @@
 		D93D9907A33909BEDD9A3099 /* PhotoAuthorUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8485276B180D88A1084313B4 /* PhotoAuthorUITests.swift */; };
 		DB8DE1F656E1546E9295B5CB /* AppBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8F325843B61E197291EC9D /* AppBackup.swift */; };
 		DDDEB4BE70EBA95248F87D57 /* CardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F47B1CCC300D588B73778EDC /* CardView.swift */; };
+		DE3A58CDFA28DC10F8473E03 /* WallpaperUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3FAA743AB4F02667FB7AC21 /* WallpaperUITests.swift */; };
 		E1D6442E23D444FA6AD6A794 /* UITabBarController+Selection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38EBCE4505A0F5DD1A4C817C /* UITabBarController+Selection.swift */; };
 		E27CE2BED14B0A0E890DE380 /* PhotoGridExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 498566B4067A377283A4302A /* PhotoGridExporter.swift */; };
 		E57CE16DAE2A873FE0F755D3 /* PhotoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A259E8D95BDB1C582B89D021 /* PhotoService.swift */; };
@@ -130,6 +134,7 @@
 /* Begin PBXFileReference section */
 		003B07B1D34CBBE78B379C53 /* HistoryBatchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryBatchUITests.swift; sourceTree = "<group>"; };
 		07604670DDBD921FD48C7CC5 /* BatchPhotoSharer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchPhotoSharer.swift; sourceTree = "<group>"; };
+		0E05BC29E9B0D1F2397C4C89 /* WallpaperComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperComposer.swift; sourceTree = "<group>"; };
 		119318620C3C718E8F8C4958 /* PhotoSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSearchViewModel.swift; sourceTree = "<group>"; };
 		11B6A4A6F6619F29668B76A1 /* GridDensityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridDensityUITests.swift; sourceTree = "<group>"; };
 		1CD169ED0168F4AC92208588 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -139,6 +144,7 @@
 		24660E597DAD48DF626B2070 /* BrowsingHistoryStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowsingHistoryStoreTests.swift; sourceTree = "<group>"; };
 		28C2CD00249878144559E61F /* PhotoViewerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewerViewController.swift; sourceTree = "<group>"; };
 		2926474FB9E34B0A76EF3C4B /* PhotoViewerOrientationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewerOrientationUITests.swift; sourceTree = "<group>"; };
+		2A7371727629DDDE70673DCE /* WallpaperComposerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperComposerTests.swift; sourceTree = "<group>"; };
 		2AE7B7AA213AE1D87B1086CB /* PhotoSearchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSearchViewController.swift; sourceTree = "<group>"; };
 		2E1A0B49226C3A2D3A5EF514 /* AuthorCatalogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorCatalogStore.swift; sourceTree = "<group>"; };
 		320EA1B73000DF6E68682DF4 /* PhotoViewerSlideshowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewerSlideshowUITests.swift; sourceTree = "<group>"; };
@@ -193,6 +199,7 @@
 		9BD605EEFD3CC0E4E482CD74 /* AboutViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutViewController.swift; sourceTree = "<group>"; };
 		9E811DC1B1CB31F60B2EF2F7 /* PhotoExportUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoExportUITests.swift; sourceTree = "<group>"; };
 		A259E8D95BDB1C582B89D021 /* PhotoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoService.swift; sourceTree = "<group>"; };
+		A3FAA743AB4F02667FB7AC21 /* WallpaperUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperUITests.swift; sourceTree = "<group>"; };
 		A43D20259E6C9A2CD7E4ADA8 /* PhotoListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoListViewModelTests.swift; sourceTree = "<group>"; };
 		A73B533F4CE1D9A311465E51 /* PhotoAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAPI.swift; sourceTree = "<group>"; };
 		A95A4D47117833975E9C1E29 /* SwiftInsAppUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwiftInsAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -219,6 +226,7 @@
 		E3D30A63AB5B7ADE56C197A0 /* BrowsingHistoryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowsingHistoryViewController.swift; sourceTree = "<group>"; };
 		E50DF230E8383740769CFFF2 /* AuthorWorksCarousel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorWorksCarousel.swift; sourceTree = "<group>"; };
 		E65BCA069B005FCEDA2C3004 /* BatchSaveQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchSaveQueue.swift; sourceTree = "<group>"; };
+		E81CB9279F3EEDA3AFBDBC13 /* WallpaperViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperViewController.swift; sourceTree = "<group>"; };
 		E8BF170DFB20396A7EE9A22E /* FavoritesBatchExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesBatchExporterTests.swift; sourceTree = "<group>"; };
 		E91D3C3E4EFE73400E474C0E /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		EAD045976463BB12C28A0B6E /* PhotoViewerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewerUITests.swift; sourceTree = "<group>"; };
@@ -373,6 +381,7 @@
 				9931086973E375364245ED53 /* PhotoViewerPagingUITests.swift */,
 				320EA1B73000DF6E68682DF4 /* PhotoViewerSlideshowUITests.swift */,
 				EAD045976463BB12C28A0B6E /* PhotoViewerUITests.swift */,
+				A3FAA743AB4F02667FB7AC21 /* WallpaperUITests.swift */,
 			);
 			path = SwiftInsAppUITests;
 			sourceTree = "<group>";
@@ -452,6 +461,7 @@
 				53EE7DB454E101A546E52373 /* PhotoDetailViewModelTests.swift */,
 				A43D20259E6C9A2CD7E4ADA8 /* PhotoListViewModelTests.swift */,
 				766A11E07D45283251F33DED /* PhotoSearchViewModelTests.swift */,
+				2A7371727629DDDE70673DCE /* WallpaperComposerTests.swift */,
 			);
 			path = SwiftInsAppTests;
 			sourceTree = "<group>";
@@ -501,6 +511,7 @@
 				454DF1A22FC42A126DF64E12 /* PhotoListViewController.swift */,
 				B4BAD83B91CC68F68892E96B /* PhotoStripView.swift */,
 				28C2CD00249878144559E61F /* PhotoViewerViewController.swift */,
+				E81CB9279F3EEDA3AFBDBC13 /* WallpaperViewController.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -579,6 +590,7 @@
 				BA1FD923664E5EE0A1A6CCBD /* OfflinePrefetcher.swift */,
 				82AB0122BDD43163FA0022B4 /* PhotoExportService.swift */,
 				A259E8D95BDB1C582B89D021 /* PhotoService.swift */,
+				0E05BC29E9B0D1F2397C4C89 /* WallpaperComposer.swift */,
 			);
 			path = Service;
 			sourceTree = "<group>";
@@ -841,6 +853,8 @@
 				C7C8EACE0A740DA2DBF0E124 /* StateOverlayView.swift in Sources */,
 				0647664F518EDBEFC82A9CE8 /* UIColor+Hex.swift in Sources */,
 				E1D6442E23D444FA6AD6A794 /* UITabBarController+Selection.swift in Sources */,
+				25580D94C65AA056596747AF /* WallpaperComposer.swift in Sources */,
+				386C3495AA7E6BDD74E940B6 /* WallpaperViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -858,6 +872,7 @@
 				1EC3F388CF510725B6DEE13D /* PhotoDetailViewModelTests.swift in Sources */,
 				8723C1EDF24C3412D93D267F /* PhotoListViewModelTests.swift in Sources */,
 				625244C66C045D439008A2EE /* PhotoSearchViewModelTests.swift in Sources */,
+				50EF61D896AF45F0E9CDABF4 /* WallpaperComposerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -887,6 +902,7 @@
 				15AEE78ACEE3F96CD373A52B /* PhotoViewerPagingUITests.swift in Sources */,
 				C543D312DA50037E7589BF01 /* PhotoViewerSlideshowUITests.swift in Sources */,
 				30121CD165FD9CCFA54EB20B /* PhotoViewerUITests.swift in Sources */,
+				DE3A58CDFA28DC10F8473E03 /* WallpaperUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

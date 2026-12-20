@@ -20,11 +20,18 @@ final class PhotoExportUITests: XCTestCase {
         saveButton.tap()
 
         let confirmation = app.staticTexts["已保存到相册"]
-        XCTAssertTrue(waitForConfirmation(confirmation, timeout: 120), "保存成功后应出现确认提示")
+        XCTAssertTrue(
+            waitForConfirmation(confirmation, app: app, timeout: 120),
+            "保存成功后应出现确认提示"
+        )
     }
 
     /// 保存过程需要下载原图，期间同时处理首次保存可能出现的系统「仅添加照片」授权弹窗。
-    private func waitForConfirmation(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
+    private func waitForConfirmation(
+        _ element: XCUIElement,
+        app: XCUIApplication,
+        timeout: TimeInterval
+    ) -> Bool {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let deadline = Date().addingTimeInterval(timeout)
         var handledPermissionAlert = false
@@ -34,7 +41,8 @@ final class PhotoExportUITests: XCTestCase {
 
             if !handledPermissionAlert {
                 for label in ["允许", "Allow", "好"] {
-                    let button = springboard.buttons[label]
+                    // 系统弹窗可能同时存在多个同名按钮，取第一个避免匹配歧义。
+                    let button = springboard.buttons[label].firstMatch
                     if button.exists {
                         button.tap()
                         handledPermissionAlert = true

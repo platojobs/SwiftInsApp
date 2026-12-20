@@ -31,6 +31,7 @@ final class PhotoDetailViewController: BaseViewController {
     private let saveButton = UIButton(type: .system)
     private let openButton = UIButton(type: .system)
     private let copyLinkButton = UIButton(type: .system)
+    private let wallpaperButton = UIButton(type: .system)
     private let expandButton = UIButton(type: .custom)
     private let expandBadge = UIView()
     private let expandIcon = UIImageView()
@@ -274,6 +275,34 @@ final class PhotoDetailViewController: BaseViewController {
         copyLinkButton.accessibilityIdentifier = "detail.copyLink"
         copyLinkButton.addTarget(self, action: #selector(copyLink), for: .touchUpInside)
 
+        var wallpaperConfiguration = UIButton.Configuration.plain()
+        wallpaperConfiguration.title = localized("wallpaper.entry")
+        wallpaperConfiguration.image = UIImage(systemName: "crop")
+        wallpaperConfiguration.imagePlacement = .leading
+        wallpaperConfiguration.imagePadding = 6
+        wallpaperConfiguration.baseForegroundColor = AppTheme.accent
+        wallpaperConfiguration.contentInsets = .zero
+        wallpaperConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 14,
+                weight: .semibold,
+                textStyle: .subheadline,
+                maximumPointSize: 18
+            )
+            return outgoing
+        }
+        wallpaperButton.configuration = wallpaperConfiguration
+        wallpaperButton.contentHorizontalAlignment = .trailing
+        wallpaperButton.accessibilityIdentifier = "detail.wallpaper"
+        wallpaperButton.addTarget(self, action: #selector(presentWallpaper), for: .touchUpInside)
+
+        // 链接与壁纸入口并排：左侧复制链接，右侧进入壁纸生成页。
+        let linkStack = UIStackView(arrangedSubviews: [copyLinkButton, UIView(), wallpaperButton])
+        linkStack.axis = .horizontal
+        linkStack.alignment = .center
+        linkStack.spacing = 12
+
         let actionStack = UIStackView(arrangedSubviews: [saveButton, openButton])
         actionStack.axis = .horizontal
         actionStack.distribution = .fillEqually
@@ -326,7 +355,7 @@ final class PhotoDetailViewController: BaseViewController {
             self?.display(photo)
         }
 
-        [imageView, infoCard, actionStack, copyLinkButton, feedbackLabel, authorWorks]
+        [imageView, infoCard, actionStack, linkStack, feedbackLabel, authorWorks]
             .forEach(contentStack.addArrangedSubview)
 
         scrollView.alwaysBounceVertical = true
@@ -339,7 +368,7 @@ final class PhotoDetailViewController: BaseViewController {
         contentStack.setCustomSpacing(16, after: imageView)
         contentStack.setCustomSpacing(20, after: infoCard)
         contentStack.setCustomSpacing(12, after: actionStack)
-        contentStack.setCustomSpacing(12, after: copyLinkButton)
+        contentStack.setCustomSpacing(12, after: linkStack)
         contentStack.setCustomSpacing(12, after: feedbackLabel)
 
         view.addSubview(scrollView)
@@ -394,7 +423,7 @@ final class PhotoDetailViewController: BaseViewController {
             make.height.equalTo(50)
         }
 
-        copyLinkButton.snp.makeConstraints { make in
+        linkStack.snp.makeConstraints { make in
             make.height.equalTo(32)
         }
     }
@@ -534,6 +563,17 @@ final class PhotoDetailViewController: BaseViewController {
         UIPasteboard.general.string = viewModel.photo.url.absoluteString
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         showFeedback(localized("detail.linkCopied"))
+    }
+
+    /// 进入壁纸生成页：按屏幕 / 方形 / 经典 / 原始比例裁切后可保存或分享。
+    @objc private func presentWallpaper() {
+        let controller = WallpaperViewController(
+            photo: viewModel.photo,
+            exportService: exportService
+        )
+        let navigation = UINavigationController(rootViewController: controller)
+        navigation.modalPresentationStyle = .pageSheet
+        present(navigation, animated: true)
     }
 
     @objc private func openAuthorPhotos() {
