@@ -42,6 +42,10 @@
 "photos.empty.title" = "No Photos";
 "photos.empty.message" = "Pull down to reload";
 "photos.refreshFailed.title" = "Refresh Failed";
+"photos.filter.title" = "Filter by Ratio";
+"photos.filter.empty.title" = "No Photos Match";
+"photos.filter.empty.message" = "Only the selected ratio is shown. Try another ratio or clear the filter";
+"photos.filter.clear" = "Clear Filter";
 "photos.loadMore.retry" = "Failed to load more. Tap to retry";
 "photos.imageRetry" = "Reload image";
 

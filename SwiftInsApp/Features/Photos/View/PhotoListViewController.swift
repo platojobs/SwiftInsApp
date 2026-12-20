@@ -46,6 +46,13 @@ final class PhotoListViewController: BaseViewController {
         target: self,
         action: #selector(toggleSelectionMode)
     )
+    /// 比例筛选按钮：菜单里切换全部 / 横图 / 竖图 / 方图，图标随筛选状态换成实心。
+    private let filterItem = UIBarButtonItem(
+        image: UIImage(systemName: "line.3.horizontal.decrease.circle"),
+        style: .plain,
+        target: nil,
+        action: nil
+    )
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -93,6 +100,9 @@ final class PhotoListViewController: BaseViewController {
         navigationItem.largeTitleDisplayMode = .always
         selectButton.accessibilityIdentifier = "selectGallery"
         cancelButton.accessibilityIdentifier = "cancelGallerySelection"
+        filterItem.accessibilityIdentifier = "photoFilter"
+        filterItem.accessibilityLabel = localized("photos.filter.title")
+        rebuildFilterMenu()
         updateNavigationItems()
     }
 
@@ -100,11 +110,35 @@ final class PhotoListViewController: BaseViewController {
         if isSelecting {
             navigationItem.rightBarButtonItems = [cancelButton]
         } else {
+            let hasContent = !viewModel.photos.isEmpty
             navigationItem.rightBarButtonItems = [
-                viewModel.photos.isEmpty ? nil : densityMenu.item,
-                viewModel.photos.isEmpty ? nil : selectButton
+                hasContent || viewModel.orientationFilter != .all ? filterItem : nil,
+                hasContent ? densityMenu.item : nil,
+                hasContent ? selectButton : nil
             ].compactMap { $0 }
         }
+    }
+
+    /// 重建筛选菜单：勾选当前比例，图标在筛选生效时变成实心。
+    private func rebuildFilterMenu() {
+        let current = viewModel.orientationFilter
+        filterItem.image = UIImage(
+            systemName: current == .all
+                ? "line.3.horizontal.decrease.circle"
+                : "line.3.horizontal.decrease.circle.fill"
+        )
+        filterItem.accessibilityValue = localized(current.titleKey)
+        filterItem.menu = UIMenu(
+            title: localized("photos.filter.title"),
+            children: PhotoOrientationFilter.allCases.map { filter in
+                UIAction(
+                    title: localized(filter.titleKey),
+                    state: filter == current ? .on : .off
+                ) { [weak self] _ in
+                    self?.viewModel.setOrientationFilter(filter)
+                }
+            }
+        )
     }
 
     private func applyGridDensity(_ density: PhotoGridDensity) {
@@ -288,6 +322,15 @@ final class PhotoListViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
+        viewModel.$orientationFilter
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.rebuildFilterMenu()
+                self.updateNavigationItems()
+            }
+            .store(in: &cancellables)
+
         viewModel.$isRefreshing
             .receive(on: RunLoop.main)
             .sink { [weak self] isRefreshing in
@@ -356,6 +399,20 @@ final class PhotoListViewController: BaseViewController {
         case .loaded:
             overlayView.hide()
         case .empty:
+            // 比例筛选把内容筛空时，给出「清除筛选」的出口，而不是只让用户重试。
+            if viewModel.orientationFilter != .all {
+                overlayView.showEmpty(
+                    title: localized("photos.filter.empty.title"),
+                    message: localized("photos.filter.empty.message"),
+                    icon: "line.3.horizontal.decrease.circle",
+                    actionTitle: localized("photos.filter.clear"),
+                    onAction: { [weak self] in
+                        self?.viewModel.setOrientationFilter(.all)
+                    }
+                )
+                return
+            }
+
             overlayView.showEmpty(
                 title: localized("photos.empty.title"),
                 message: localized("photos.empty.message"),

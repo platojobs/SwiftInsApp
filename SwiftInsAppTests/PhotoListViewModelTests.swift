@@ -63,6 +63,62 @@ final class PhotoListViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.refreshErrorMessage)
     }
 
+    func testOrientationFilterKeepsMatchingPhotosAndReportsEmpty() async {
+        let service = StubPhotoService(responses: [
+            1: [.success(Self.makePhotos(count: 20, offset: 0, width: 800, height: 1000))]
+        ])
+        let viewModel = PhotoListViewModel(service: service, pageSize: 20)
+
+        viewModel.loadInitial()
+        await waitUntil { viewModel.state == .loaded }
+
+        viewModel.setOrientationFilter(.portrait)
+        XCTAssertEqual(viewModel.photos.count, 20, "竖图筛选应保留全部竖图")
+        XCTAssertTrue(viewModel.photos.allSatisfy { $0.width < $0.height })
+
+        // 当前页没有横图，翻页也无更多数据时进入空态，由界面给出清除筛选入口。
+        viewModel.setOrientationFilter(.landscape)
+        await waitUntil { viewModel.state == .empty }
+        XCTAssertTrue(viewModel.photos.isEmpty)
+        XCTAssertEqual(viewModel.orientationFilter, .landscape)
+    }
+
+    func testOrientationFilterKeepsLoadingUntilEnoughResults() async {
+        let service = StubPhotoService(responses: [
+            1: [.success(Self.makePhotos(count: 20, offset: 0))],
+            2: [.success(Self.makePhotos(count: 20, offset: 20))],
+            3: [.success(Self.makePhotos(count: 20, offset: 40, width: 800, height: 1000))]
+        ])
+        let viewModel = PhotoListViewModel(service: service, pageSize: 20)
+
+        viewModel.loadInitial()
+        await waitUntil { viewModel.state == .loaded }
+
+        viewModel.setOrientationFilter(.portrait)
+        await waitUntil { viewModel.photos.count == 20 }
+
+        XCTAssertTrue(viewModel.photos.allSatisfy { $0.width < $0.height }, "只展示竖图")
+        XCTAssertEqual(viewModel.state, .loaded)
+    }
+
+    func testClearingOrientationFilterRestoresLoadedPhotos() async {
+        let service = StubPhotoService(responses: [
+            1: [.success(Self.makePhotos(count: 20, offset: 0))],
+            2: [.success(Self.makePhotos(count: 20, offset: 20, width: 800, height: 1000))]
+        ])
+        let viewModel = PhotoListViewModel(service: service, pageSize: 20)
+
+        viewModel.loadInitial()
+        await waitUntil { viewModel.state == .loaded }
+
+        viewModel.setOrientationFilter(.portrait)
+        await waitUntil { viewModel.photos.count == 20 }
+
+        viewModel.setOrientationFilter(.all)
+        XCTAssertEqual(viewModel.photos.count, 40, "清除筛选后应恢复已加载的全部图片")
+        XCTAssertEqual(viewModel.state, .loaded)
+    }
+
     /// 等待异步请求在后台 Task 中完成后满足条件。
     private func waitUntil(
         timeout: TimeInterval = 5,
@@ -77,15 +133,20 @@ final class PhotoListViewModelTests: XCTestCase {
         XCTAssertTrue(condition(), "等待条件超时", file: file, line: line)
     }
 
-    private static func makePhotos(count: Int, offset: Int) -> [Photo] {
+    private static func makePhotos(
+        count: Int,
+        offset: Int,
+        width: Int = 1000,
+        height: Int = 800
+    ) -> [Photo] {
         (0..<count).map { index in
             let id = String(offset + index)
-            let url = URL(string: "https://picsum.photos/id/\(id)/1000/800")!
+            let url = URL(string: "https://picsum.photos/id/\(id)/\(width)/\(height)")!
             return Photo(
                 id: id,
                 author: "Author \(id)",
-                width: 1000,
-                height: 800,
+                width: width,
+                height: height,
                 url: url,
                 downloadUrl: url
             )
