@@ -218,6 +218,10 @@
 "detail.saving" = "保存中…";
 "detail.copyLink" = "复制链接";
 "detail.linkCopied" = "链接已复制";
+"detail.authorActions" = "作者操作";
+"detail.authorCopy" = "复制作者名";
+"detail.authorCopied" = "已复制作者名「%@」";
+"detail.authorWorks" = "查看全部作品";
 "detail.saved" = "已保存到相册";
 "detail.viewOriginal" = "查看原图";
 "detail.fullScreen" = "全屏查看";

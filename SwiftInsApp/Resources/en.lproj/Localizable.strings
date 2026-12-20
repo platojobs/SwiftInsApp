@@ -219,6 +219,10 @@
 "detail.saved" = "Saved to Library";
 "detail.copyLink" = "Copy Link";
 "detail.linkCopied" = "Link copied";
+"detail.authorActions" = "Author Actions";
+"detail.authorCopy" = "Copy Author Name";
+"detail.authorCopied" = "Copied author name \"%@\"";
+"detail.authorWorks" = "View All Works";
 "detail.viewOriginal" = "View Original";
 "detail.fullScreen" = "Full Screen";
 "detail.loadFallback" = "Couldn't load details. Showing information from the list.";

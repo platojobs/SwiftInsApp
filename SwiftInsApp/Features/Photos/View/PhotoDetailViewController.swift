@@ -9,6 +9,7 @@ final class PhotoDetailViewController: BaseViewController {
     private var viewModel: PhotoDetailViewModel
     private let favoritesStore: any FavoritesStoring
     private let collectionsStore: any CollectionsStoring
+    private let followedAuthorsStore: any FollowedAuthorsStoring
     private let exportService: any PhotoExporting
     private let historyStore: any BrowsingHistoryStoring
     private let contextPhotos: [Photo]
@@ -72,11 +73,13 @@ final class PhotoDetailViewController: BaseViewController {
         exportService: any PhotoExporting = PhotoExportService(),
         historyStore: any BrowsingHistoryStoring = BrowsingHistoryStore.shared,
         catalogStore: AuthorCatalogStore = .shared,
+        followedAuthorsStore: (any FollowedAuthorsStoring)? = nil,
         contextPhotos: [Photo] = []
     ) {
         self.viewModel = PhotoDetailViewModel(photo: photo)
         self.favoritesStore = favoritesStore
         self.collectionsStore = collectionsStore
+        self.followedAuthorsStore = followedAuthorsStore ?? FollowedAuthorsStore.shared
         self.exportService = exportService
         self.historyStore = historyStore
         self.catalogStore = catalogStore
@@ -96,6 +99,7 @@ final class PhotoDetailViewController: BaseViewController {
         setupSwipeGestures()
         bindViewModel()
         bindFavorites()
+        bindFollowState()
         render(viewModel.photo)
         historyStore.record(viewModel.photo)
         loadCatalogSections()
@@ -170,6 +174,8 @@ final class PhotoDetailViewController: BaseViewController {
         authorButton.contentHorizontalAlignment = .leading
         authorButton.accessibilityIdentifier = "authorLink"
         authorButton.addTarget(self, action: #selector(openAuthorPhotos), for: .touchUpInside)
+        authorButton.menu = makeAuthorMenu()
+        authorButton.showsMenuAsPrimaryAction = false
 
         metaLabel.font = .appFont(
             size: 14,
@@ -566,6 +572,8 @@ final class PhotoDetailViewController: BaseViewController {
 
     private func render(_ photo: Photo) {
         authorButton.configuration?.title = photo.author
+        // 作者随换图变化，作者菜单里的关注状态也要跟着刷新。
+        updateAuthorMenu()
         metaLabel.text = localized("detail.metaFormat", photo.resolutionText, photo.id)
         imageRetryButton.isHidden = true
         // 换图时先收起旧的主色板，等新图加载完成再重新提取。
@@ -730,6 +738,70 @@ final class PhotoDetailViewController: BaseViewController {
         showFeedback(localized("detail.linkCopied"))
     }
 
+    private func bindFollowState() {
+        followedAuthorsStore.authorsPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateAuthorMenu()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// 长按作者名弹出的快捷菜单：复制作者名、关注 / 取消关注、查看全部作品。
+    private func makeAuthorMenu() -> UIMenu {
+        let author = viewModel.photo.author
+        let isFollowing = followedAuthorsStore.isFollowing(author)
+
+        let copy = UIAction(
+            title: localized("detail.authorCopy"),
+            image: UIImage(systemName: "doc.on.doc")
+        ) { [weak self] _ in
+            self?.copyAuthorName()
+        }
+
+        let follow = UIAction(
+            title: localized(isFollowing ? "authors.unfollow" : "authors.follow"),
+            image: UIImage(systemName: isFollowing ? "person.badge.minus" : "person.badge.plus"),
+            state: isFollowing ? .on : .off
+        ) { [weak self] _ in
+            self?.toggleAuthorFollow()
+        }
+
+        let works = UIAction(
+            title: localized("detail.authorWorks"),
+            image: UIImage(systemName: "square.grid.2x2")
+        ) { [weak self] _ in
+            self?.openAuthorPhotos()
+        }
+
+        return UIMenu(title: localized("detail.authorActions"), children: [copy, follow, works])
+    }
+
+    private func updateAuthorMenu() {
+        authorButton.menu = makeAuthorMenu()
+    }
+
+    @objc private func copyAuthorName() {
+        let author = viewModel.photo.author
+        UIPasteboard.general.string = author
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        // 菜单收起后用户需要多看一眼提示，这里停留得比普通操作久一些。
+        showFeedback(localized("detail.authorCopied", author), duration: 6)
+    }
+
+    /// 在详情页直接关注 / 取消关注当前作者，和作者作品页共用同一份关注列表。
+    @objc private func toggleAuthorFollow() {
+        let author = viewModel.photo.author
+        let isFollowing = followedAuthorsStore.isFollowing(author)
+        followedAuthorsStore.toggle(author)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        showFeedback(
+            localized(isFollowing ? "authors.unfollowed.toast" : "authors.followed.toast", author),
+            duration: 6
+        )
+        updateAuthorMenu()
+    }
+
     /// 进入壁纸生成页：按屏幕 / 方形 / 经典 / 原始比例裁切后可保存或分享。
     @objc private func presentWallpaper() {
         let controller = WallpaperViewController(
@@ -760,7 +832,7 @@ final class PhotoDetailViewController: BaseViewController {
         }
     }
 
-    private func showFeedback(_ text: String) {
+    private func showFeedback(_ text: String, duration: TimeInterval = 1.8) {
         feedbackLabel.text = text
         feedbackLabel.isHidden = false
 
@@ -769,7 +841,7 @@ final class PhotoDetailViewController: BaseViewController {
             self?.feedbackLabel.isHidden = true
         }
         feedbackHideWorkItem = workItem
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8, execute: workItem)
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: workItem)
     }
 
     @objc private func openViewer() {
