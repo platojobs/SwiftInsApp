@@ -226,6 +226,8 @@
 "detail.saved" = "Saved to Library";
 "detail.copyLink" = "Copy Link";
 "detail.linkCopied" = "Link copied";
+"detail.copyInfo" = "Copy Photo Info";
+"detail.copyInfoCopied" = "Photo info copied";
 "detail.authorActions" = "Author Actions";
 "detail.authorCopy" = "Copy Author Name";
 "detail.authorCopied" = "Copied author name \"%@\"";

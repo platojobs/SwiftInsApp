@@ -41,6 +41,7 @@ final class PhotoDetailViewController: BaseViewController {
     private let saveButton = UIButton(type: .system)
     private let openButton = UIButton(type: .system)
     private let copyLinkButton = UIButton(type: .system)
+    private let copyInfoButton = UIButton(type: .system)
     private let wallpaperButton = UIButton(type: .system)
     private let expandButton = UIButton(type: .custom)
     private let expandBadge = UIView()
@@ -290,6 +291,18 @@ final class PhotoDetailViewController: BaseViewController {
         copyLinkButton.accessibilityIdentifier = "detail.copyLink"
         copyLinkButton.addTarget(self, action: #selector(copyLink), for: .touchUpInside)
 
+        var copyInfoConfiguration = UIButton.Configuration.plain()
+        copyInfoConfiguration.image = UIImage(
+            systemName: "doc.on.doc",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
+        )
+        copyInfoConfiguration.baseForegroundColor = AppTheme.accent
+        copyInfoConfiguration.contentInsets = .zero
+        copyInfoButton.configuration = copyInfoConfiguration
+        copyInfoButton.accessibilityIdentifier = "detail.copyInfo"
+        copyInfoButton.accessibilityLabel = localized("detail.copyInfo")
+        copyInfoButton.addTarget(self, action: #selector(copyPhotoInfo), for: .touchUpInside)
+
         var wallpaperConfiguration = UIButton.Configuration.plain()
         wallpaperConfiguration.title = localized("wallpaper.entry")
         wallpaperConfiguration.image = UIImage(systemName: "crop")
@@ -312,8 +325,10 @@ final class PhotoDetailViewController: BaseViewController {
         wallpaperButton.accessibilityIdentifier = "detail.wallpaper"
         wallpaperButton.addTarget(self, action: #selector(presentWallpaper), for: .touchUpInside)
 
-        // 链接与壁纸入口并排：左侧复制链接，右侧进入壁纸生成页。
-        let linkStack = UIStackView(arrangedSubviews: [copyLinkButton, UIView(), wallpaperButton])
+        // 链接与壁纸入口并排：左侧复制链接，中间复制图片信息，右侧进入壁纸生成页。
+        let linkStack = UIStackView(
+            arrangedSubviews: [copyLinkButton, UIView(), copyInfoButton, wallpaperButton]
+        )
         linkStack.axis = .horizontal
         linkStack.alignment = .center
         linkStack.spacing = 12
@@ -736,6 +751,13 @@ final class PhotoDetailViewController: BaseViewController {
         UIPasteboard.general.string = viewModel.photo.url.absoluteString
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         showFeedback(localized("detail.linkCopied"))
+    }
+
+    /// 复制作者、尺寸、Picsum ID 与来源链接，一次粘贴即可带上完整出处。
+    @objc private func copyPhotoInfo() {
+        UIPasteboard.general.string = PhotoInfoText.make(for: viewModel.photo)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        showFeedback(localized("detail.copyInfoCopied"))
     }
 
     private func bindFollowState() {

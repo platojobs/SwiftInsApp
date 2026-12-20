@@ -225,6 +225,8 @@
 "detail.saving" = "保存中…";
 "detail.copyLink" = "复制链接";
 "detail.linkCopied" = "链接已复制";
+"detail.copyInfo" = "复制图片信息";
+"detail.copyInfoCopied" = "图片信息已复制";
 "detail.authorActions" = "作者操作";
 "detail.authorCopy" = "复制作者名";
 "detail.authorCopied" = "已复制作者名「%@」";
