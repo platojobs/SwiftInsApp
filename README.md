@@ -23,6 +23,7 @@
 - **备份与恢复**：在关于页把收藏、收藏夹与浏览历史导出为一个 JSON 文件，可存到「文件」或直接发给他人；换机或重装后从这里选择文件恢复，恢复时可选择「合并到现有数据」或「覆盖现有数据」，完成后展示恢复到的收藏、收藏夹与历史数量；备份文件带格式版本号，空文件、损坏文件或版本过高的文件都会给出明确提示。
 - **关于**：展示版本号、架构说明、依赖清单、图片缓存占用与清理、离线浏览缓存，以及仓库与隐私政策入口。
 - **外观**：默认跟随系统深色模式，也可在关于页手动切换「跟随系统 / 浅色 / 深色」，选择立即生效并在重启后保留；统一主题色，并内置 App 图标。
+- **隐私锁**：关于页可开启隐私锁，开启前先用面容 ID / 触控 ID 或设备密码验证一次；之后每次离开 App 再回来都会先显示锁屏，验证通过才恢复内容，验证失败保留锁屏并允许重试；关闭后立即失效，开关状态保存在本机。
 
 ## 技术栈
 
@@ -50,6 +51,7 @@ SwiftInsApp/
 ├── Core/
 │   ├── Base/               # BaseViewController
 │   ├── Networking/         # PhotoAPI、NetworkClient、MoyaNetworkClient、NetworkError
+│   ├── Security/           # 隐私锁开关、生物识别 / 设备密码验证封装
 │   ├── Storage/            # FavoritesStore（收藏）、FollowedAuthorsStore（关注作者）等本地持久化
 │   ├── Theme/              # AppTheme、UIColor+Hex
 │   └── UI/                 # CardView、StateOverlayView、PhotoGridLayout、PhotoGridDensity
@@ -65,6 +67,7 @@ SwiftInsApp/
 │   ├── Search/             # 搜索页（ViewModel 负责目录索引与过滤）
 │   ├── Authors/            # 作者目录（全部作者、按作品数排序、搜索作者）与关注的作者
 │   ├── History/            # 浏览历史页（按日期分组、批量保存与删除）
+│   ├── Lock/               # 隐私锁锁屏
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets、Info.plist
 
@@ -107,7 +110,7 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
   -only-testing:SwiftInsAppTests
 ```
 
-运行 UI 测试（真实启动 App，覆盖搜索、收藏搜索与批量保存、收藏夹整理与批量管理、图库比例筛选、图库长按快捷操作、今日精选、关注作者、浏览历史分组与批量管理、网格密度、保存到相册、壁纸生成、详情滑动、全屏查看、翻页、幻灯片、查看器横屏与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
+运行 UI 测试（真实启动 App，覆盖搜索、收藏搜索与批量保存、收藏夹整理与批量管理、图库比例筛选、图库长按快捷操作、今日精选、关注作者、隐私锁入口、浏览历史分组与批量管理、网格密度、保存到相册、壁纸生成、详情滑动、全屏查看、翻页、幻灯片、查看器横屏与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \

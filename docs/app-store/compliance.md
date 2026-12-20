@@ -18,8 +18,9 @@
 | 权限 | Info.plist Key | 文案 | 触发时机 |
 | --- | --- | --- | --- |
 | 仅添加照片 | `NSPhotoLibraryAddUsageDescription` | 保存图片到你的系统相册。 | 用户主动点击「保存到相册」 |
+| 面容 ID | `NSFaceIDUsageDescription` | 使用面容 ID 解锁 SwiftIns，保护你的收藏与浏览记录。 | 用户在关于页开启隐私锁或解锁 App 时 |
 
-未申请相机、麦克风、定位、通讯录、通知等权限。
+未申请相机、麦克风、定位、通讯录、通知等权限。隐私锁使用系统 LocalAuthentication，可回退到设备密码，验证过程与数据均不出本机。
 
 ## 3. Required Reason API 与隐私清单
 
