@@ -275,6 +275,11 @@
 "export.permissionDenied" = "没有相册写入权限，请在设置中允许 SwiftIns 添加照片";
 "export.saveFailed" = "保存到相册失败，请稍后重试";
 
+/* 主色板 */
+"detail.palette.title" = "主色";
+"detail.palette.hint" = "从当前图片里提取的高频颜色，点按色块可复制色值";
+"detail.palette.copied" = "已复制 %@";
+
 /* 拼贴 */
 "collage.action" = "拼贴";
 "collage.title" = "拼贴预览";

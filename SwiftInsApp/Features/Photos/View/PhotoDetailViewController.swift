@@ -29,6 +29,10 @@ final class PhotoDetailViewController: BaseViewController {
     )
     private let catalogStore: AuthorCatalogStore
     private let infoCard = CardView()
+    /// 主色板：从展示图里提取的高频颜色，点按色块可复制色值。
+    private let paletteCard = CardView()
+    private let paletteStack = UIStackView()
+    private var paletteColors: [PaletteColor] = []
     private let authorButton = UIButton(type: .system)
     private let metaLabel = UILabel()
     private let statusLabel = UILabel()
@@ -313,6 +317,8 @@ final class PhotoDetailViewController: BaseViewController {
         actionStack.distribution = .fillEqually
         actionStack.spacing = 12
 
+        configurePaletteCard()
+
         feedbackLabel.font = .appFont(
             size: 13,
             weight: .medium,
@@ -363,7 +369,7 @@ final class PhotoDetailViewController: BaseViewController {
             self?.display(photo)
         }
 
-        [imageView, infoCard, actionStack, linkStack, feedbackLabel, authorWorks, similarPhotos]
+        [imageView, infoCard, paletteCard, actionStack, linkStack, feedbackLabel, authorWorks, similarPhotos]
             .forEach(contentStack.addArrangedSubview)
 
         scrollView.alwaysBounceVertical = true
@@ -375,6 +381,7 @@ final class PhotoDetailViewController: BaseViewController {
         contentStack.spacing = 8
         contentStack.setCustomSpacing(16, after: imageView)
         contentStack.setCustomSpacing(20, after: infoCard)
+        contentStack.setCustomSpacing(16, after: paletteCard)
         contentStack.setCustomSpacing(12, after: actionStack)
         contentStack.setCustomSpacing(12, after: linkStack)
         contentStack.setCustomSpacing(12, after: feedbackLabel)
@@ -561,15 +568,149 @@ final class PhotoDetailViewController: BaseViewController {
         authorButton.configuration?.title = photo.author
         metaLabel.text = localized("detail.metaFormat", photo.resolutionText, photo.id)
         imageRetryButton.isHidden = true
+        // 换图时先收起旧的主色板，等新图加载完成再重新提取。
+        paletteColors = []
+        paletteCard.isHidden = true
         imageView.kf.setImage(
             with: photo.previewURL,
             options: [.transition(.fade(0.25))]
         ) { [weak self] result in
             guard let self, self.viewModel.photo.id == photo.id else { return }
-            if case .failure = result {
+            switch result {
+            case .success(let value):
+                self.updatePalette(from: value.image)
+            case .failure:
                 self.imageRetryButton.isHidden = false
             }
         }
+    }
+
+    /// 主色板卡片：标题与说明固定，色块在图片加载完成后按需填充。
+    private func configurePaletteCard() {
+        paletteCard.isHidden = true
+        paletteCard.accessibilityIdentifier = "detailPalette"
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 10
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("detail.palette.title")
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+
+        let hintLabel = UILabel()
+        hintLabel.text = localized("detail.palette.hint")
+        hintLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        hintLabel.adjustsFontForContentSizeCategory = true
+        hintLabel.textColor = AppTheme.secondaryText
+        hintLabel.numberOfLines = 0
+
+        paletteStack.axis = .horizontal
+        paletteStack.alignment = .top
+        paletteStack.distribution = .fillEqually
+        paletteStack.spacing = 12
+
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.addArrangedSubview(hintLabel)
+        cardStack.addArrangedSubview(paletteStack)
+        cardStack.setCustomSpacing(4, after: titleLabel)
+
+        paletteCard.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+    }
+
+    private func updatePalette(from image: UIImage) {
+        let colors = ColorPaletteExtractor.palette(from: image)
+        paletteColors = colors
+        paletteStack.arrangedSubviews.forEach { view in
+            paletteStack.removeArrangedSubview(view)
+            view.removeFromSuperview()
+        }
+
+        guard !colors.isEmpty else {
+            paletteCard.isHidden = true
+            return
+        }
+
+        for (index, color) in colors.enumerated() {
+            paletteStack.addArrangedSubview(makeSwatch(color, index: index))
+        }
+        paletteCard.isHidden = false
+    }
+
+    /// 单个色块：展示颜色与色值，点按复制十六进制文案。
+    private func makeSwatch(_ color: PaletteColor, index: Int) -> UIView {
+        let container = UIView()
+        container.tag = index
+        container.isAccessibilityElement = true
+        container.accessibilityTraits = .button
+        container.accessibilityIdentifier = "paletteColor\(index)"
+        container.accessibilityLabel = color.hex
+        container.accessibilityHint = localized("detail.palette.hint")
+        container.addGestureRecognizer(
+            UITapGestureRecognizer(target: self, action: #selector(handlePaletteTap(_:)))
+        )
+
+        let colorView = UIView()
+        colorView.backgroundColor = color.uiColor
+        colorView.layer.cornerRadius = 12
+        colorView.layer.cornerCurve = .continuous
+        colorView.layer.borderWidth = 1 / UIScreen.main.scale
+        colorView.layer.borderColor = AppTheme.separator.cgColor
+        colorView.isUserInteractionEnabled = false
+
+        let hexLabel = UILabel()
+        hexLabel.text = color.hex
+        hexLabel.font = .appFont(
+            size: 12,
+            weight: .medium,
+            textStyle: .caption1,
+            maximumPointSize: 16
+        )
+        hexLabel.adjustsFontForContentSizeCategory = true
+        hexLabel.textColor = AppTheme.secondaryText
+        hexLabel.textAlignment = .center
+        hexLabel.isUserInteractionEnabled = false
+
+        container.addSubview(colorView)
+        container.addSubview(hexLabel)
+
+        colorView.snp.makeConstraints { make in
+            make.top.centerX.equalToSuperview()
+            make.width.height.equalTo(36)
+        }
+
+        hexLabel.snp.makeConstraints { make in
+            make.top.equalTo(colorView.snp.bottom).offset(6)
+            make.leading.trailing.bottom.equalToSuperview()
+        }
+
+        return container
+    }
+
+    @objc private func handlePaletteTap(_ gesture: UITapGestureRecognizer) {
+        guard
+            let index = gesture.view?.tag,
+            paletteColors.indices.contains(index)
+        else { return }
+
+        let hex = paletteColors[index].hex
+        UIPasteboard.general.string = hex
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        showFeedback(localized("detail.palette.copied", hex))
     }
 
     @objc private func retryImageLoad() {

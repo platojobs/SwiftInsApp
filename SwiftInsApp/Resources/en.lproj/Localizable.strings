@@ -275,6 +275,11 @@
 "export.permissionDenied" = "SwiftIns doesn't have permission to add photos. Allow it in Settings.";
 "export.saveFailed" = "Couldn't save to your library. Try again later.";
 
+/* Color palette */
+"detail.palette.title" = "Colors";
+"detail.palette.hint" = "Dominant colors in this photo. Tap a swatch to copy its hex value.";
+"detail.palette.copied" = "Copied %@";
+
 /* Collage */
 "collage.action" = "Collage";
 "collage.title" = "Collage Preview";
