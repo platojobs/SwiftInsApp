@@ -23,6 +23,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 - **Offline browsing**: the About tab can cache the thumbnails and previews of every favorite on the device with live progress and a cancel option, and "Auto-Cache New Favorites" caches each photo as soon as you favorite it (the choice survives relaunches, and turning it off stops any automatic cache in flight). Once cached, the favorites grid, detail screen, and viewer keep working without a network, and the cached data counts toward the image cache size that can be cleared at any time.
 - **Connectivity**: a shared network monitor floats a "No network connection. Cached content is still available." banner above the tab bar while the device is offline, keeps it visible across tabs, and hides it as soon as the connection returns; if the gallery failed to load while offline, it reloads automatically once the network is back.
 - **Backup & restore**: the About tab exports your favorites, collections, and browsing history as a single JSON file you can save to Files or send anywhere, and restores it after switching devices or reinstalling. Restoring lets you merge into the current data or replace it, then reports how many favorites, collections, and history entries were restored. The file carries a format version, and empty, damaged, or too-new files are rejected with a clear message.
+- **Library stats**: the About tab opens a stats page that summarizes how many favorites, collections, and collection photos you have, how many history entries the app recorded, your top three authors, and the landscape / portrait / square split of your favorites. The numbers refresh as soon as favorites or history change, and an empty library gets a hint pointing to the gallery.
 - **About**: app version, architecture notes, dependency list, image cache size and clearing, offline browsing cache, plus links to the repository and privacy policy.
 - **Appearance**: follows system Dark Mode by default, and the About tab can switch between Follow System, Light, and Dark with the choice applied instantly and remembered across launches; a consistent accent color and a bundled app icon.
 - **Languages**: the About tab switches the interface between Follow System, Simplified Chinese, and English. The UI rebuilds instantly on the current tab, the choice is stored on the device and survives relaunches, and Follow System picks Chinese or English from the device's preferred language, falling back to Chinese for unsupported languages.
@@ -72,6 +73,7 @@ SwiftInsApp/
 │   ├── Search/             # search screen (ViewModel indexes the catalog and filters it)
 │   ├── Authors/            # author directory and followed authors
 │   ├── History/            # browsing history screen (grouped by day, batch save / delete)
+│   ├── Stats/              # library stats (favorites, collections, history, authors, ratios)
 │   ├── Lock/               # privacy lock screen
 │   └── About/              # AboutViewController
 └── Resources/              # Assets.xcassets, Info.plist
@@ -106,7 +108,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI tests (launch the app and exercise search, favorites search and batch save, collection organization and batch actions, gallery long-press shortcuts, daily picks, following authors, the privacy lock entry, the in-app language switch, the offline banner, the Daily Picks reminder, history grouping and batch actions, grid density, save-to-library, detail swiping and similar photos, the full-screen viewer, paging, the slideshow, viewer rotation, and its actions):
+Run the UI tests (launch the app and exercise search, favorites search and batch save, collection organization and batch actions, gallery long-press shortcuts, daily picks, following authors, the privacy lock entry, the in-app language switch, the offline banner, the Daily Picks reminder, library stats, history grouping and batch actions, grid density, save-to-library, detail swiping and similar photos, the full-screen viewer, paging, the slideshow, viewer rotation, and its actions):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
