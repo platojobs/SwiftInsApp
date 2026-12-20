@@ -11,6 +11,7 @@ final class AboutViewController: BaseViewController {
     private let cacheSizeLabel = UILabel()
     private let cacheFeedbackLabel = UILabel()
     private let appearanceButton = UIButton(type: .system)
+    private let languageButton = UIButton(type: .system)
     private let offlineButton = UIButton(type: .system)
     private let autoCacheSwitch = UISwitch()
     private let offlineProgressLabel = UILabel()
@@ -106,6 +107,8 @@ final class AboutViewController: BaseViewController {
         contentStack.addArrangedSubview(makeBackupCard())
 
         contentStack.addArrangedSubview(makeAppearanceCard())
+
+        contentStack.addArrangedSubview(makeLanguageCard())
 
         contentStack.addArrangedSubview(makeAppLockCard())
 
@@ -1070,6 +1073,94 @@ final class AboutViewController: BaseViewController {
                 ) { [weak self] _ in
                     AppAppearanceStore.current = option
                     self?.refreshAppearanceButton()
+                }
+            }
+        )
+    }
+
+    /// 语言设置卡片：跟随系统 / 简体中文 / English，切换后整个界面立即重建。
+    private func makeLanguageCard() -> UIView {
+        let card = CardView()
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 12
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("language.title")
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.setCustomSpacing(14, after: titleLabel)
+
+        let descriptionLabel = UILabel()
+        descriptionLabel.text = localized("language.description")
+        descriptionLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        descriptionLabel.adjustsFontForContentSizeCategory = true
+        descriptionLabel.textColor = AppTheme.secondaryText
+        descriptionLabel.numberOfLines = 0
+        cardStack.addArrangedSubview(descriptionLabel)
+
+        var configuration = UIButton.Configuration.tinted()
+        configuration.image = UIImage(systemName: "globe")
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.cornerStyle = .medium
+        configuration.indicator = .popup
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 15,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
+            return outgoing
+        }
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+        languageButton.configuration = configuration
+        languageButton.contentHorizontalAlignment = .leading
+        languageButton.showsMenuAsPrimaryAction = true
+        languageButton.accessibilityIdentifier = "languageButton"
+        refreshLanguageButton()
+        cardStack.addArrangedSubview(languageButton)
+        languageButton.snp.makeConstraints { make in
+            make.height.equalTo(44)
+        }
+
+        card.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+
+        return card
+    }
+
+    /// 语言按钮：展示当前选择，菜单切换后由 SceneDelegate 重建界面，无需在这里刷新。
+    private func refreshLanguageButton() {
+        let current = LanguageStore.shared.selection
+        let title = current.displayName
+        languageButton.configuration?.title = title
+        languageButton.accessibilityValue = title
+        languageButton.menu = UIMenu(
+            title: localized("language.title"),
+            children: AppLanguage.allCases.map { language in
+                UIAction(
+                    title: language.displayName,
+                    state: language == current ? .on : .off
+                ) { _ in
+                    LanguageStore.shared.select(language)
                 }
             }
         )

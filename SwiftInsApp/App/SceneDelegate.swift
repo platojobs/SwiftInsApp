@@ -33,6 +33,29 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 self?.updateLockScreen()
             }
             .store(in: &cancellables)
+
+        // 切换界面语言后重建根界面，让所有文案立即以新语言呈现。
+        LanguageStore.shared.$selection
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.rebuildRoot()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// 重建标签页并停留在当前标签；收藏、收藏夹等数据都来自本地单例，不受影响。
+    private func rebuildRoot() {
+        guard let window else { return }
+        let selectedTab = (window.rootViewController as? UITabBarController)?.selectedIndex ?? 0
+
+        let root = MainTabBarController()
+        root.loadViewIfNeeded()
+        root.selectedIndex = selectedTab
+
+        UIView.transition(with: window, duration: 0.25, options: .transitionCrossDissolve) {
+            window.rootViewController = root
+        }
     }
 
     /// 进入后台时上锁，下次回到 App 需要验证。

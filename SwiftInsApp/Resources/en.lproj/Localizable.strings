@@ -294,6 +294,9 @@
 "appearance.system" = "Follow System";
 "appearance.light" = "Light";
 "appearance.dark" = "Dark";
+"language.title" = "Language";
+"language.system" = "Follow System";
+"language.description" = "The interface switches instantly and your choice is saved on this device. Follow System uses your device language.";
 "about.cacheCalculating" = "Calculating…";
 "about.clearCache" = "Clear Cache";
 "about.clearCache.confirmTitle" = "Clear Cache";

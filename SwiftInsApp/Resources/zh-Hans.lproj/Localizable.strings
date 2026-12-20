@@ -294,6 +294,9 @@
 "appearance.system" = "跟随系统";
 "appearance.light" = "浅色";
 "appearance.dark" = "深色";
+"language.title" = "语言";
+"language.system" = "跟随系统";
+"language.description" = "切换后界面立即生效，选择保存在本机；跟随系统时使用设备语言。";
 "about.cacheCalculating" = "计算中…";
 "about.clearCache" = "清理缓存";
 "about.clearCache.confirmTitle" = "清理缓存";
