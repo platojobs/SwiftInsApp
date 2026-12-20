@@ -20,6 +20,7 @@
 - **状态处理**：加载中、空数据、请求失败（含重试）三种状态视图，空态还会给出下一步引导（收藏与历史为空时可直接跳到图库，收藏夹为空时跳到收藏页，图库为空时可原地重新加载）；图片加载失败时，卡片、详情与全屏查看器均会展示重试按钮；详情信息加载失败时同样可直接重试，且继续展示列表中的图片信息。
 - **无障碍**：主要文字通过 `UIFontMetrics` 适配 Dynamic Type，并限制最大字号以避免撑破紧凑布局；全屏查看器的页码同时提供 VoiceOver 语义；UI 测试包含辅助功能大字号下的核心链路冒烟验证。
 - **离线浏览**：在关于页一键把全部收藏的缩略图与预览图缓存到本机，过程中显示进度并可随时取消；也可以打开「自动缓存新收藏」，之后每次收藏都会立刻把该图缓存到本机（开关状态重启后保留，关闭时立即中止进行中的自动缓存）。缓存完成后即使断网，收藏页、图片详情与全屏查看器仍能正常看图，缓存计入关于页的图片缓存占用，可随时一键清理。
+- **网络状态**：全 App 共享网络状态，断网时在标签栏上方浮出「当前无网络，已缓存的内容仍可查看」提示，切换标签也持续可见，恢复联网后自动收起；图库因断网加载失败时，网络恢复后会自动重新加载，无需手动重试。
 - **备份与恢复**：在关于页把收藏、收藏夹与浏览历史导出为一个 JSON 文件，可存到「文件」或直接发给他人；换机或重装后从这里选择文件恢复，恢复时可选择「合并到现有数据」或「覆盖现有数据」，完成后展示恢复到的收藏、收藏夹与历史数量；备份文件带格式版本号，空文件、损坏文件或版本过高的文件都会给出明确提示。
 - **关于**：展示版本号、架构说明、依赖清单、图片缓存占用与清理、离线浏览缓存，以及仓库与隐私政策入口。
 - **外观**：默认跟随系统深色模式，也可在关于页手动切换「跟随系统 / 浅色 / 深色」，选择立即生效并在重启后保留；统一主题色，并内置 App 图标。
@@ -51,12 +52,12 @@ SwiftInsApp/
 ├── App/                    # AppDelegate、SceneDelegate、MainTabBarController
 ├── Core/
 │   ├── Base/               # BaseViewController
-│   ├── Networking/         # PhotoAPI、NetworkClient、MoyaNetworkClient、NetworkError
+│   ├── Networking/         # PhotoAPI、NetworkClient、MoyaNetworkClient、NetworkError、ConnectivityStore
 │   ├── Security/           # 隐私锁开关、生物识别 / 设备密码验证封装
 │   ├── Localization/       # 应用内语言偏好与 localized 取词入口
 │   ├── Storage/            # FavoritesStore（收藏）、FollowedAuthorsStore（关注作者）等本地持久化
 │   ├── Theme/              # AppTheme、UIColor+Hex
-│   └── UI/                 # CardView、StateOverlayView、PhotoGridLayout、PhotoGridDensity
+│   └── UI/                 # CardView、StateOverlayView、PhotoGridLayout、PhotoGridDensity、OfflineBannerView
 ├── Features/
 │   ├── Photos/
 │   │   ├── Model/          # Photo、SimilarPhotoRecommender（相似图片推荐）
@@ -112,7 +113,7 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
   -only-testing:SwiftInsAppTests
 ```
 
-运行 UI 测试（真实启动 App，覆盖搜索、收藏搜索与批量保存、收藏夹整理与批量管理、图库比例筛选、图库长按快捷操作、今日精选、关注作者、隐私锁入口、多语言切换、浏览历史分组与批量管理、网格密度、保存到相册、壁纸生成、详情滑动与相似图片、全屏查看、翻页、幻灯片、查看器横屏与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
+运行 UI 测试（真实启动 App，覆盖搜索、收藏搜索与批量保存、收藏夹整理与批量管理、图库比例筛选、图库长按快捷操作、今日精选、关注作者、隐私锁入口、多语言切换、断网提示、浏览历史分组与批量管理、网格密度、保存到相册、壁纸生成、详情滑动与相似图片、全屏查看、翻页、幻灯片、查看器横屏与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
