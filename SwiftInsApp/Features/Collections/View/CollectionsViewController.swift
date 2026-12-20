@@ -205,6 +205,26 @@ final class CollectionsViewController: BaseViewController {
         }
     }
 
+    /// 弹出封面选择面板：从收藏夹里的图片中挑一张，或恢复「自动（第一张）」。
+    private func presentCover(_ collection: PhotoCollection) {
+        guard !collection.photos.isEmpty else {
+            toast.show(localized("collections.cover.emptyToast"), in: view)
+            return
+        }
+
+        let picker = CollectionCoverPickerViewController(collectionID: collection.id, store: store) {
+            [weak self] updated in
+            guard let self else { return }
+            self.toast.show(
+                localized("collections.cover.updated", updated.name),
+                in: self.view
+            )
+        }
+        let navigation = UINavigationController(rootViewController: picker)
+        navigation.modalPresentationStyle = .pageSheet
+        present(navigation, animated: true)
+    }
+
     private func presentDelete(_ collection: PhotoCollection) {
         let alert = UIAlertController(
             title: localized("collections.delete"),
@@ -287,6 +307,36 @@ extension CollectionsViewController: UITableViewDelegate {
 
         return UISwipeActionsConfiguration(actions: [delete, rename])
     }
+
+    /// 长按收藏夹行弹出快捷菜单：换一张封面，或直接重命名。
+    func tableView(
+        _ tableView: UITableView,
+        contextMenuConfigurationForRowAt indexPath: IndexPath,
+        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard collections.indices.contains(indexPath.row) else { return nil }
+        let collection = collections[indexPath.row]
+
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            guard let self else { return nil }
+
+            let cover = UIAction(
+                title: localized("collections.cover"),
+                image: UIImage(systemName: "photo.on.rectangle.angled")
+            ) { _ in
+                self.presentCover(collection)
+            }
+
+            let rename = UIAction(
+                title: localized("collections.rename"),
+                image: UIImage(systemName: "pencil")
+            ) { _ in
+                self.presentRename(collection)
+            }
+
+            return UIMenu(children: [cover, rename])
+        }
+    }
 }
 
 /// 收藏夹行：封面、名称与图片数量。
@@ -317,7 +367,7 @@ private final class CollectionCell: UITableViewCell {
         nameLabel.text = collection.name
         countLabel.text = localized("collections.count", collection.photos.count)
 
-        if let cover = collection.photos.first {
+        if let cover = collection.coverPhoto {
             coverView.image = UIImage(systemName: "photo")
             coverView.tintColor = AppTheme.secondaryText
             coverView.kf.setImage(

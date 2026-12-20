@@ -97,6 +97,66 @@ final class CollectionsStoreTests: XCTestCase {
         XCTAssertEqual(reloaded?.collections.first?.photos.first?.id, "7")
     }
 
+    func testCoverFallsBackToFirstPhoto() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        let collection = store.create(name: "旅行")
+
+        XCTAssertNil(store.collections.first?.coverPhoto, "空收藏夹没有封面")
+        XCTAssertNil(store.collections.first?.coverPhotoID, "新建收藏夹使用自动封面")
+
+        ["1", "2"].forEach { store.add(Self.makePhoto(id: $0), to: collection.id) }
+
+        XCTAssertEqual(store.collections.first?.coverPhoto?.id, "1", "未设置封面时取第一张")
+    }
+
+    func testSetCustomCoverAndResetToAutomatic() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        let collection = store.create(name: "旅行")
+        ["1", "2"].forEach { store.add(Self.makePhoto(id: $0), to: collection.id) }
+
+        store.setCover(photoID: "2", in: collection.id)
+        XCTAssertEqual(store.collections.first?.coverPhotoID, "2")
+        XCTAssertEqual(store.collections.first?.coverPhoto?.id, "2")
+
+        store.setCover(photoID: nil, in: collection.id)
+        XCTAssertNil(store.collections.first?.coverPhotoID)
+        XCTAssertEqual(store.collections.first?.coverPhoto?.id, "1", "恢复自动后回到第一张")
+    }
+
+    func testSetCoverIgnoresPhotoOutsideCollection() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        let collection = store.create(name: "旅行")
+        ["1", "2"].forEach { store.add(Self.makePhoto(id: $0), to: collection.id) }
+
+        store.setCover(photoID: "99", in: collection.id)
+        XCTAssertNil(store.collections.first?.coverPhotoID, "不在收藏夹里的图片不能当封面")
+
+        // 自定义封面被移出收藏夹后，列表退回第一张，避免出现空白封面。
+        store.setCover(photoID: "2", in: collection.id)
+        store.remove(photoID: "2", from: collection.id)
+        XCTAssertEqual(store.collections.first?.coverPhoto?.id, "1")
+    }
+
+    func testLegacyJSONWithoutCoverPhotoIDDecodesAsAutomatic() throws {
+        let legacy = """
+        [{
+          "id": "legacy",
+          "name": "旅行",
+          "createdAt": 0,
+          "photos": []
+        }]
+        """
+
+        let collections = try JSONDecoder().decode(
+            [PhotoCollection].self,
+            from: Data(legacy.utf8)
+        )
+
+        XCTAssertEqual(collections.first?.id, "legacy")
+        XCTAssertNil(collections.first?.coverPhotoID, "旧版本 JSON 缺少封面字段时应视为自动封面")
+        XCTAssertNil(collections.first?.coverPhoto)
+    }
+
     private static func makeTempFileURL() -> URL {
         FileManager.default.temporaryDirectory
             .appendingPathComponent("collections-tests-\(UUID().uuidString)", isDirectory: true)

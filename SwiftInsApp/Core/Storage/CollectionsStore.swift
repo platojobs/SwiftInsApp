@@ -8,6 +8,15 @@ struct PhotoCollection: Codable, Identifiable, Equatable {
     var name: String
     let createdAt: Date
     var photos: [Photo]
+    /// 自定义封面图片；为空表示自动使用收藏夹里的第一张。
+    /// 可选属性在解码时缺失即为 nil，旧版本写入的 JSON 无需迁移。
+    var coverPhotoID: String? = nil
+
+    /// 列表实际展示的封面：自定义封面不在收藏夹里（例如已被移出）时退回第一张。
+    var coverPhoto: Photo? {
+        guard let coverPhotoID else { return photos.first }
+        return photos.first(where: { $0.id == coverPhotoID }) ?? photos.first
+    }
 }
 
 @MainActor
@@ -36,6 +45,9 @@ protocol CollectionsStoring: AnyObject {
 
     /// 把图片移动到集合内的新位置，供拖动排序使用。
     func move(photoID: String, to index: Int, in collectionID: String)
+
+    /// 设置自定义封面；传入 nil 表示恢复「自动（第一张）」。
+    func setCover(photoID: String?, in collectionID: String)
 
     func contains(photoID: String, in collectionID: String) -> Bool
 }
@@ -157,7 +169,22 @@ final class CollectionsStore: CollectionsStoring {
         apply(updated)
     }
 
-    func contains(photoID: String, in collectionID: String) -> Bool {        collections
+    /// 设置自定义封面：只接受收藏夹里已有的图片，传 nil 则清除自定义封面。
+    func setCover(photoID: String?, in collectionID: String) {
+        guard let index = collections.firstIndex(where: { $0.id == collectionID }) else { return }
+
+        if let photoID, !collections[index].photos.contains(where: { $0.id == photoID }) {
+            return
+        }
+        guard collections[index].coverPhotoID != photoID else { return }
+
+        var updated = collections
+        updated[index].coverPhotoID = photoID
+        apply(updated)
+    }
+
+    func contains(photoID: String, in collectionID: String) -> Bool {
+        collections
             .first(where: { $0.id == collectionID })?
             .photos
             .contains(where: { $0.id == photoID }) ?? false

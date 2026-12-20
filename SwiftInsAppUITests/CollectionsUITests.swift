@@ -79,6 +79,27 @@ final class CollectionsUITests: XCTestCase {
             "收藏夹内应展示已加入的图片"
         )
         XCTAssertEqual(app.navigationBars.firstMatch.identifier, "Travel")
+
+        // 返回列表，长按收藏夹给它换一张封面。
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(collectionCell.waitForExistence(timeout: 10), "应返回收藏夹列表")
+        collectionCell.press(forDuration: 1.2)
+
+        let coverAction = app.buttons["封面"].firstMatch
+        XCTAssertTrue(coverAction.waitForExistence(timeout: 10), "长按收藏夹应提供设置封面")
+        coverAction.tap()
+
+        let autoCover = app.buttons["coverAuto"]
+        XCTAssertTrue(autoCover.waitForExistence(timeout: 10), "封面面板应提供自动封面选项")
+        XCTAssertEqual(autoCover.value as? String, "已选中", "未设置过封面时应选中自动封面")
+
+        let coverPhotos = app.collectionViews["cover.photos"]
+        XCTAssertTrue(coverPhotos.waitForExistence(timeout: 10), "封面面板应展示收藏夹里的图片")
+        coverPhotos.cells.element(boundBy: 0).tap()
+
+        let coverToast = app.staticTexts["toast"]
+        XCTAssertTrue(coverToast.waitForExistence(timeout: 10), "设置封面后应展示成功反馈")
+        XCTAssertEqual(coverToast.label, "已更新「Travel」的封面")
     }
 
     private func clearFavoritesIfNeeded(in app: XCUIApplication) {

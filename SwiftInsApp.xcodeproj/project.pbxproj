@@ -74,6 +74,7 @@
 		938466CC46A82CA4C11B8383 /* PhotoSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 119318620C3C718E8F8C4958 /* PhotoSearchViewModel.swift */; };
 		95BCC832B56A93C87B22521A /* CollectionPhotoPickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA87D3A61E29206857D90835 /* CollectionPhotoPickerViewController.swift */; };
 		982D06CF6E24E52A0F8C4DAB /* BrowsingHistoryGrouping.swift in Sources */ = {isa = PBXBuildFile; fileRef = EED16E9DFD1B6D5C5323E2F4 /* BrowsingHistoryGrouping.swift */; };
+		9C3AC67458BA56A48AF8BC3B /* CollectionCoverPickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB6C1ACC26E8BD4EEDAE8D4 /* CollectionCoverPickerViewController.swift */; };
 		9EE400819694B738C6AF425D /* NetworkError.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA151EC2C0C203AF24E440DE /* NetworkError.swift */; };
 		9F418C27569E384E99519C67 /* PhotoDetailSwipeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C7C9AD6B28618DA51C8FE4D /* PhotoDetailSwipeUITests.swift */; };
 		A3A6CFD979ADD286A7596B1D /* BaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3536317837D44E7F591B37C0 /* BaseViewController.swift */; };
@@ -178,6 +179,7 @@
 		86010DEB5327C3FBD9B872B4 /* OfflineCacheSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineCacheSettings.swift; sourceTree = "<group>"; };
 		861CA5F1D3A688861083C8D7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8911094463C3B2BF242EADDD /* Photo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photo.swift; sourceTree = "<group>"; };
+		8AB6C1ACC26E8BD4EEDAE8D4 /* CollectionCoverPickerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionCoverPickerViewController.swift; sourceTree = "<group>"; };
 		8B61ED0DF058AA0E38CC8845 /* AuthorsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorsViewController.swift; sourceTree = "<group>"; };
 		8CCE347CF9CD20332EBDEE33 /* AuthorsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorsViewModel.swift; sourceTree = "<group>"; };
 		8EE45F329607EA157836000F /* SwiftInsAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwiftInsAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -398,6 +400,7 @@
 		4CF3489CB56D097587C26E95 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				8AB6C1ACC26E8BD4EEDAE8D4 /* CollectionCoverPickerViewController.swift */,
 				7445061BD0030686A8C75F82 /* CollectionDetailViewController.swift */,
 				DA87D3A61E29206857D90835 /* CollectionPhotoPickerViewController.swift */,
 				55846D60BA082A05873D64ED /* CollectionPicker.swift */,
@@ -794,6 +797,7 @@
 				325F2395DE5CDEF6A2E85CB5 /* BrowsingHistoryStore.swift in Sources */,
 				06EB87CA163B082F1C3F3CA5 /* BrowsingHistoryViewController.swift in Sources */,
 				DDDEB4BE70EBA95248F87D57 /* CardView.swift in Sources */,
+				9C3AC67458BA56A48AF8BC3B /* CollectionCoverPickerViewController.swift in Sources */,
 				AEC91DDAFAC48E9AFF8F8D78 /* CollectionDetailViewController.swift in Sources */,
 				95BCC832B56A93C87B22521A /* CollectionPhotoPickerViewController.swift in Sources */,
 				43F7AEED85F43A3B7FFC5743 /* CollectionPicker.swift in Sources */,

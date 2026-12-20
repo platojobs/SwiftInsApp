@@ -131,6 +131,15 @@
 "collections.reorder" = "Reorder Photos";
 "collections.reorder.done" = "Done";
 "collections.reorder.hint" = "Press and hold a photo, then drag to reorder";
+"collections.cover" = "Cover";
+"collections.cover.title" = "Choose Cover";
+"collections.cover.auto" = "Automatic (first photo)";
+"collections.cover.selected" = "Selected";
+"collections.cover.notSelected" = "Not selected";
+"collections.cover.updated" = "Updated the cover for “%@”";
+"collections.cover.emptyToast" = "This collection has no photos yet";
+"collections.cover.empty.title" = "No Covers Yet";
+"collections.cover.empty.message" = "Add a few photos to this collection, then come back to pick a cover";
 "favorites.search.placeholder" = "Search favorites by author or Picsum ID";
 "favorites.search.empty.title" = "No Matching Favorites";
 "favorites.search.empty.message" = "Try another author name or Picsum ID";

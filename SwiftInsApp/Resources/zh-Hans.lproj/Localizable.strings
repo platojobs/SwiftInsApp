@@ -131,6 +131,15 @@
 "collections.reorder" = "调整顺序";
 "collections.reorder.done" = "完成";
 "collections.reorder.hint" = "长按并拖动图片即可调整顺序";
+"collections.cover" = "封面";
+"collections.cover.title" = "选择封面";
+"collections.cover.auto" = "自动（第一张）";
+"collections.cover.selected" = "已选中";
+"collections.cover.notSelected" = "未选中";
+"collections.cover.updated" = "已更新「%@」的封面";
+"collections.cover.emptyToast" = "收藏夹里还没有图片";
+"collections.cover.empty.title" = "还没有可选封面";
+"collections.cover.empty.message" = "先往收藏夹里加几张图片，再回来挑选封面";
 "favorites.search.placeholder" = "搜索收藏的作者或 Picsum ID";
 "favorites.search.empty.title" = "没有匹配的收藏";
 "favorites.search.empty.message" = "换一个作者名字或 Picsum ID 再试试";
