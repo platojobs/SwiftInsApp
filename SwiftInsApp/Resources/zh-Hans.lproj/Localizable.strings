@@ -140,6 +140,8 @@
 "collections.sort.title" = "排序";
 "collections.sort.recent" = "最近加入";
 "collections.sort.author" = "按作者名";
+"collections.group.toggle" = "按作者分组";
+"collections.group.unknown" = "未知作者";
 "collections.listSort.title" = "排序收藏夹";
 "collections.listSort.recent" = "最近创建";
 "collections.listSort.name" = "按名称";

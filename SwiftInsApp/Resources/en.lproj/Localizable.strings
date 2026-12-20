@@ -140,6 +140,8 @@
 "collections.sort.title" = "Sort";
 "collections.sort.recent" = "Recently Added";
 "collections.sort.author" = "Author Name";
+"collections.group.toggle" = "Group by Author";
+"collections.group.unknown" = "Unknown Author";
 "collections.listSort.title" = "Sort Collections";
 "collections.listSort.recent" = "Newest First";
 "collections.listSort.name" = "Name";

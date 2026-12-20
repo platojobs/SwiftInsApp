@@ -16,6 +16,10 @@ final class CollectionDetailViewController: BaseViewController {
     private let saveBanner = BatchSaveBannerView()
     private var cancellables = Set<AnyCancellable>()
     private var collection: PhotoCollection?
+    /// 是否按作者分组展示；分组后每个作者一个分区。
+    private var isGroupedByAuthor = false
+    /// 当前展示的分区：未分组时只有一个不带标题的分区。
+    private var sections: [FavoritesAuthorSection] = []
 
     private var isSelecting = false
     /// 拖动排序模式：只调整顺序，不进入多选，长按即可拖动。
@@ -91,10 +95,11 @@ final class CollectionDetailViewController: BaseViewController {
         FavoritesQuery.sort(FavoritesQuery.filter(photos, keyword: keyword), by: sortOrder)
     }
 
-    /// 「调整顺序」模式下才允许拖动，且要求当前是「最近加入」排序、没有搜索关键字。
+    /// 「调整顺序」模式下才允许拖动，且要求当前是「最近加入」排序、没有搜索关键字、未按作者分组。
     private var canReorderPhotos: Bool {
         isReordering
             && !isSelecting
+            && !isGroupedByAuthor
             && sortOrder == .recent
             && keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -102,6 +107,7 @@ final class CollectionDetailViewController: BaseViewController {
     /// 是否值得提供「调整顺序」入口：至少两张图片，且当前展示顺序与存储顺序一致。
     private var canStartReordering: Bool {
         !isSelecting
+            && !isGroupedByAuthor
             && sortOrder == .recent
             && keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && photos.count > 1
@@ -159,22 +165,43 @@ final class CollectionDetailViewController: BaseViewController {
     }
 
     private func updateSortMenu() {
+        let sortActions = FavoritesSortOrder.allCases.map { order in
+            UIAction(
+                title: localized(
+                    order == .recent ? "collections.sort.recent" : "collections.sort.author"
+                ),
+                state: order == sortOrder ? .on : .off
+            ) { [weak self] _ in
+                guard let self, order != self.sortOrder else { return }
+                self.sortOrder = order
+                self.updateSortMenu()
+                self.render()
+            }
+        }
+
+        let groupAction = UIAction(
+            title: localized("collections.group.toggle"),
+            image: UIImage(systemName: "person.2"),
+            state: isGroupedByAuthor ? .on : .off
+        ) { [weak self] _ in
+            self?.toggleGrouping()
+        }
+
         sortButton.menu = UIMenu(
             title: localized("collections.sort.title"),
-            children: FavoritesSortOrder.allCases.map { order in
-                UIAction(
-                    title: localized(
-                        order == .recent ? "collections.sort.recent" : "collections.sort.author"
-                    ),
-                    state: order == sortOrder ? .on : .off
-                ) { [weak self] _ in
-                    guard let self, order != self.sortOrder else { return }
-                    self.sortOrder = order
-                    self.updateSortMenu()
-                    self.render()
-                }
-            }
+            children: sortActions + [UIMenu(options: .displayInline, children: [groupAction])]
         )
+    }
+
+    /// 切换按作者分组：同步换掉网格布局（分区标题只在分组时显示），并退出拖动排序。
+    private func toggleGrouping() {
+        isGroupedByAuthor.toggle()
+        if isGroupedByAuthor {
+            isReordering = false
+        }
+        updateSortMenu()
+        collectionView.setCollectionViewLayout(currentGridLayout(), animated: false)
+        render()
     }
 
     private func updateNavigationItems() {
@@ -270,8 +297,16 @@ final class CollectionDetailViewController: BaseViewController {
 
     private func applyGridDensity(_ density: PhotoGridDensity) {
         collectionView.setCollectionViewLayout(
-            PhotoGridLayout.make(columns: density.columns),
+            PhotoGridLayout.make(columns: density.columns, showsSectionHeader: isGroupedByAuthor),
             animated: false
+        )
+    }
+
+    /// 当前生效的网格布局：列数跟随网格密度，分区标题只在按作者分组时显示。
+    private func currentGridLayout() -> UICollectionViewLayout {
+        PhotoGridLayout.make(
+            columns: GridDensityStore.shared.density.columns,
+            showsSectionHeader: isGroupedByAuthor
         )
     }
 
@@ -284,6 +319,11 @@ final class CollectionDetailViewController: BaseViewController {
         collectionView.dropDelegate = self
         collectionView.accessibilityIdentifier = "collection.photos"
         collectionView.register(PhotoCell.self, forCellWithReuseIdentifier: PhotoCell.reuseIdentifier)
+        collectionView.register(
+            CollectionAuthorHeaderView.self,
+            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+            withReuseIdentifier: CollectionAuthorHeaderView.reuseIdentifier
+        )
 
         view.addSubview(collectionView)
         view.addSubview(overlayView)
@@ -483,14 +523,32 @@ final class CollectionDetailViewController: BaseViewController {
         }
     }
 
-    private func refreshVisibleFavoriteStates() {        let shown = visiblePhotos
+    private func refreshVisibleFavoriteStates() {
         for indexPath in collectionView.indexPathsForVisibleItems {
             guard
-                shown.indices.contains(indexPath.item),
+                let photo = photo(at: indexPath),
                 let cell = collectionView.cellForItem(at: indexPath) as? PhotoCell
             else { continue }
-            cell.applyFavoriteState(favoritesStore.isFavorite(shown[indexPath.item].id))
+            cell.applyFavoriteState(favoritesStore.isFavorite(photo.id))
         }
+    }
+
+    /// 图片在分组后的网格里的位置；未分组时只有第 0 个分区。
+    private func indexPath(for photo: Photo) -> IndexPath? {
+        for (sectionIndex, section) in sections.enumerated() {
+            if let item = section.photos.firstIndex(where: { $0.id == photo.id }) {
+                return IndexPath(item: item, section: sectionIndex)
+            }
+        }
+        return nil
+    }
+
+    private func photo(at indexPath: IndexPath) -> Photo? {
+        guard
+            sections.indices.contains(indexPath.section),
+            sections[indexPath.section].photos.indices.contains(indexPath.item)
+        else { return nil }
+        return sections[indexPath.section].photos[indexPath.item]
     }
 
     private func render() {
@@ -502,6 +560,12 @@ final class CollectionDetailViewController: BaseViewController {
 
         title = collection.name
         let shown = visiblePhotos
+        sections = isGroupedByAuthor
+            ? FavoritesGrouping.sections(
+                for: shown,
+                unknownAuthor: localized("collections.group.unknown")
+            )
+            : [FavoritesAuthorSection(author: "", photos: shown)]
         selectedIDs.formIntersection(Set(shown.map(\.id)))
         if collection.photos.isEmpty && isSelecting {
             isSelecting = false
@@ -739,8 +803,8 @@ final class CollectionDetailViewController: BaseViewController {
         }
         UISelectionFeedbackGenerator().selectionChanged()
 
-        if let index = visiblePhotos.firstIndex(where: { $0.id == photo.id }) {
-            collectionView.reloadItems(at: [IndexPath(item: index, section: 0)])
+        if let indexPath = indexPath(for: photo) {
+            collectionView.reloadItems(at: [indexPath])
         }
         updateSelectionControls()
     }
@@ -831,26 +895,53 @@ extension CollectionDetailViewController: UISearchResultsUpdating {
 
 extension CollectionDetailViewController: UICollectionViewDataSource {
 
+    func numberOfSections(in collectionView: UICollectionView) -> Int {
+        sections.count
+    }
+
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        visiblePhotos.count
+        sections[section].photos.count
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        viewForSupplementaryElementOfKind kind: String,
+        at indexPath: IndexPath
+    ) -> UICollectionReusableView {
+        guard
+            kind == UICollectionView.elementKindSectionHeader,
+            isGroupedByAuthor,
+            sections.indices.contains(indexPath.section),
+            let header = collectionView.dequeueReusableSupplementaryView(
+                ofKind: kind,
+                withReuseIdentifier: CollectionAuthorHeaderView.reuseIdentifier,
+                for: indexPath
+            ) as? CollectionAuthorHeaderView
+        else {
+            return UICollectionReusableView()
+        }
+
+        let section = sections[indexPath.section]
+        header.configure(
+            title: localized("favorites.group.header", section.author, section.photos.count)
+        )
+        return header
     }
 
     func collectionView(
         _ collectionView: UICollectionView,
         cellForItemAt indexPath: IndexPath
     ) -> UICollectionViewCell {
-        let shown = visiblePhotos
         guard
             let cell = collectionView.dequeueReusableCell(
                 withReuseIdentifier: PhotoCell.reuseIdentifier,
                 for: indexPath
             ) as? PhotoCell,
-            shown.indices.contains(indexPath.item)
+            let photo = photo(at: indexPath)
         else {
             return UICollectionViewCell()
         }
 
-        let photo = shown[indexPath.item]
         cell.configure(with: photo, isFavorite: favoritesStore.isFavorite(photo.id))
         cell.setSelecting(isSelecting, selected: selectedIDs.contains(photo.id))
         cell.onFavoriteTapped = { [weak self] tapped in
@@ -865,10 +956,8 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        let shown = visiblePhotos
-        guard shown.indices.contains(indexPath.item) else { return }
+        guard let photo = photo(at: indexPath) else { return }
 
-        let photo = shown[indexPath.item]
         if isReordering {
             // 排序模式下点按不进入详情，避免误触打断拖动。
             return
@@ -883,7 +972,7 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
                 photo: photo,
                 favoritesStore: favoritesStore,
                 collectionsStore: store,
-                contextPhotos: shown
+                contextPhotos: visiblePhotos
             ),
             animated: true
         )
@@ -894,9 +983,7 @@ extension CollectionDetailViewController: UICollectionViewDelegate {
         contextMenuConfigurationForItemAt indexPath: IndexPath,
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
-        let shown = visiblePhotos
-        guard !isSelecting, !isReordering, shown.indices.contains(indexPath.item) else { return nil }
-        let photo = shown[indexPath.item]
+        guard !isSelecting, !isReordering, let photo = photo(at: indexPath) else { return nil }
 
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             let remove = UIAction(
@@ -968,5 +1055,42 @@ extension CollectionDetailViewController: UICollectionViewDropDelegate {
         store.move(photoID: photo.id, to: destination, in: collectionID)
         coordinator.drop(item.dragItem, toItemAt: IndexPath(item: destination, section: 0))
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+}
+
+/// 按作者分组时的分区标题：作者名 + 该组图片数。
+private final class CollectionAuthorHeaderView: UICollectionReusableView {
+
+    static let reuseIdentifier = "CollectionAuthorHeaderView"
+
+    private let titleLabel = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+
+        titleLabel.font = .appFont(
+            size: 17,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        titleLabel.accessibilityIdentifier = "collection.sectionHeader"
+
+        addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(16)
+            make.trailing.lessThanOrEqualToSuperview().offset(-16)
+            make.centerY.equalToSuperview()
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func configure(title: String) {
+        titleLabel.text = title
     }
 }
