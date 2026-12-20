@@ -2,6 +2,7 @@ import Combine
 import Kingfisher
 import SnapKit
 import UIKit
+import UniformTypeIdentifiers
 
 final class AboutViewController: BaseViewController {
 
@@ -15,20 +16,30 @@ final class AboutViewController: BaseViewController {
     private let offlineProgressLabel = UILabel()
     private let offlineEmptyLabel = UILabel()
     private let offlineFeedbackLabel = UILabel()
+    private let backupExportButton = UIButton(type: .system)
+    private let backupImportButton = UIButton(type: .system)
+    private let backupFeedbackLabel = UILabel()
     private var feedbackHideWorkItem: DispatchWorkItem?
     private var offlineFeedbackHideWorkItem: DispatchWorkItem?
+    private var backupFeedbackHideWorkItem: DispatchWorkItem?
     private var cancellables = Set<AnyCancellable>()
     private var favorites: [Photo] = []
 
     private let favoritesStore: any FavoritesStoring
+    private let collectionsStore: any CollectionsStoring
+    private let historyStore: any BrowsingHistoryStoring
     private let offlinePrefetcher: OfflinePrefetcher
 
     init(
         favoritesStore: (any FavoritesStoring)? = nil,
+        collectionsStore: (any CollectionsStoring)? = nil,
+        historyStore: (any BrowsingHistoryStoring)? = nil,
         offlinePrefetcher: OfflinePrefetcher? = nil
     ) {
         // 默认值在 init 内解析，避免在非隔离的默认参数里访问 MainActor 单例。
         self.favoritesStore = favoritesStore ?? FavoritesStore.shared
+        self.collectionsStore = collectionsStore ?? CollectionsStore.shared
+        self.historyStore = historyStore ?? BrowsingHistoryStore.shared
         self.offlinePrefetcher = offlinePrefetcher ?? .shared
         super.init(nibName: nil, bundle: nil)
     }
@@ -88,6 +99,8 @@ final class AboutViewController: BaseViewController {
         contentStack.addArrangedSubview(makeCacheCard())
 
         contentStack.addArrangedSubview(makeOfflineCard())
+
+        contentStack.addArrangedSubview(makeBackupCard())
 
         contentStack.addArrangedSubview(makeAppearanceCard())
 
@@ -593,6 +606,270 @@ final class AboutViewController: BaseViewController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
     }
 
+    /// 备份与恢复卡片：把收藏、收藏夹与浏览历史导出成 JSON 文件，换机或重装后再导入。
+    private func makeBackupCard() -> UIView {
+        let card = CardView()
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 12
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("backup.title")
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.setCustomSpacing(14, after: titleLabel)
+
+        let descriptionLabel = UILabel()
+        descriptionLabel.text = localized("backup.description")
+        descriptionLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        descriptionLabel.adjustsFontForContentSizeCategory = true
+        descriptionLabel.textColor = AppTheme.secondaryText
+        descriptionLabel.numberOfLines = 0
+        cardStack.addArrangedSubview(descriptionLabel)
+
+        configureBackupButton(
+            backupExportButton,
+            titleKey: "backup.export",
+            imageName: "square.and.arrow.up",
+            identifier: "backupExport",
+            action: #selector(exportBackup)
+        )
+        cardStack.addArrangedSubview(backupExportButton)
+        backupExportButton.snp.makeConstraints { make in
+            make.height.equalTo(44)
+        }
+
+        configureBackupButton(
+            backupImportButton,
+            titleKey: "backup.import",
+            imageName: "square.and.arrow.down",
+            identifier: "backupImport",
+            action: #selector(importBackup)
+        )
+        backupImportButton.isEnabled = true
+        cardStack.addArrangedSubview(backupImportButton)
+        backupImportButton.snp.makeConstraints { make in
+            make.height.equalTo(44)
+        }
+
+        backupFeedbackLabel.font = .appFont(
+            size: 13,
+            weight: .medium,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        backupFeedbackLabel.adjustsFontForContentSizeCategory = true
+        backupFeedbackLabel.textColor = AppTheme.accent
+        backupFeedbackLabel.numberOfLines = 0
+        backupFeedbackLabel.isHidden = true
+        backupFeedbackLabel.accessibilityIdentifier = "backupFeedback"
+        cardStack.addArrangedSubview(backupFeedbackLabel)
+
+        card.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+
+        return card
+    }
+
+    private func configureBackupButton(
+        _ button: UIButton,
+        titleKey: String,
+        imageName: String,
+        identifier: String,
+        action: Selector
+    ) {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.title = localized(titleKey)
+        configuration.image = UIImage(systemName: imageName)
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.cornerStyle = .medium
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 15,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
+            return outgoing
+        }
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
+            pointSize: 14,
+            weight: .semibold
+        )
+        button.configuration = configuration
+        button.accessibilityIdentifier = identifier
+        button.addTarget(self, action: action, for: .touchUpInside)
+    }
+
+    /// 导出：把当前三类本地数据打包成 JSON，再交给系统分享面板保存到「文件」或发送给他人。
+    @objc private func exportBackup() {
+        let snapshot = AppBackupSnapshot(
+            favorites: favoritesStore.favorites,
+            collections: collectionsStore.collections,
+            history: historyStore.entries
+        )
+
+        guard !snapshot.isEmpty else {
+            presentBackupAlert(
+                title: localized("backup.export"),
+                message: localized("backup.empty")
+            )
+            return
+        }
+
+        do {
+            let fileURL = try BackupCodec.writeFile(snapshot)
+            let activity = UIActivityViewController(
+                activityItems: [fileURL],
+                applicationActivities: nil
+            )
+            activity.popoverPresentationController?.sourceView = backupExportButton
+            activity.popoverPresentationController?.sourceRect = backupExportButton.bounds
+            activity.completionWithItemsHandler = { [weak self] _, completed, _, error in
+                guard completed, error == nil else { return }
+                self?.showBackupFeedback(
+                    localized(
+                        "backup.exported",
+                        snapshot.favorites.count,
+                        snapshot.collections.count,
+                        snapshot.history.count
+                    )
+                )
+            }
+            present(activity, animated: true)
+        } catch {
+            presentBackupAlert(
+                title: localized("backup.exportFailed"),
+                message: error.localizedDescription
+            )
+        }
+    }
+
+    /// 导入：选择 JSON 文件后先解析校验，再让用户决定合并还是覆盖。
+    @objc private func importBackup() {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json], asCopy: true)
+        picker.delegate = self
+        picker.allowsMultipleSelection = false
+        present(picker, animated: true)
+    }
+
+    private func handlePickedBackup(at url: URL) {
+        // 文件选择器返回的地址需要显式开启安全作用域访问。
+        let isAccessing = url.startAccessingSecurityScopedResource()
+        defer {
+            if isAccessing {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        guard let data = try? Data(contentsOf: url), !data.isEmpty else {
+            presentBackupAlert(
+                title: localized("backup.importFailed"),
+                message: BackupError.emptyFile.errorDescription
+            )
+            return
+        }
+
+        do {
+            let snapshot = try BackupCodec.decode(data)
+            confirmRestore(snapshot)
+        } catch {
+            presentBackupAlert(
+                title: localized("backup.importFailed"),
+                message: error.localizedDescription
+            )
+        }
+    }
+
+    private func confirmRestore(_ snapshot: AppBackupSnapshot) {
+        let exportedAt = Self.backupDateFormatter.string(from: snapshot.exportedAt)
+        let alert = UIAlertController(
+            title: localized("backup.confirm.title"),
+            message: localized(
+                "backup.confirm.message",
+                exportedAt,
+                snapshot.favorites.count,
+                snapshot.collections.count,
+                snapshot.history.count
+            ),
+            preferredStyle: .actionSheet
+        )
+
+        alert.addAction(UIAlertAction(title: localized("backup.strategy.merge"), style: .default) { [weak self] _ in
+            self?.restore(snapshot, strategy: .merge)
+        })
+        alert.addAction(UIAlertAction(title: localized("backup.strategy.replace"), style: .destructive) { [weak self] _ in
+            self?.restore(snapshot, strategy: .replace)
+        })
+        alert.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+
+        if let popover = alert.popoverPresentationController {
+            popover.sourceView = backupImportButton
+            popover.sourceRect = backupImportButton.bounds
+        }
+        present(alert, animated: true)
+    }
+
+    private func restore(_ snapshot: AppBackupSnapshot, strategy: BackupRestorer.Strategy) {
+        let summary = BackupRestorer.apply(
+            snapshot,
+            strategy: strategy,
+            favoritesStore: favoritesStore,
+            collectionsStore: collectionsStore,
+            historyStore: historyStore
+        )
+        showBackupFeedback(
+            localized(
+                "backup.restored",
+                summary.favorites,
+                summary.collections,
+                summary.history
+            )
+        )
+    }
+
+    private func presentBackupAlert(title: String, message: String?) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: localized("common.ok"), style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func showBackupFeedback(_ text: String) {
+        backupFeedbackHideWorkItem?.cancel()
+        backupFeedbackLabel.text = text
+        backupFeedbackLabel.isHidden = false
+
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.backupFeedbackLabel.isHidden = true
+        }
+        backupFeedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: workItem)
+    }
+
+    private static let backupDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
     /// 外观设置卡片：在跟随系统 / 浅色 / 深色之间切换，选择会立即生效并保存。
     private func makeAppearanceCard() -> UIView {
         let card = CardView()
@@ -790,5 +1067,16 @@ final class AboutViewController: BaseViewController {
     @objc private func openPrivacyPolicy() {
         guard let url = URL(string: "https://platojobs.github.io/SwiftInsApp/app-store/privacy-policy.html") else { return }
         UIApplication.shared.open(url)
+    }
+}
+
+extension AboutViewController: UIDocumentPickerDelegate {
+
+    func documentPicker(
+        _ controller: UIDocumentPickerViewController,
+        didPickDocumentsAt urls: [URL]
+    ) {
+        guard let url = urls.first else { return }
+        handlePickedBackup(at: url)
     }
 }
