@@ -204,6 +204,14 @@
 "wallpaper.share" = "Share";
 "wallpaper.saved" = "Saved to your photo library";
 
+/* Daily Picks */
+"dailyPicks.entry" = "Daily Picks";
+"dailyPicks.title" = "Daily Picks";
+"dailyPicks.subtitle" = "%@ · Daily Picks";
+"dailyPicks.shuffle" = "Shuffle";
+"dailyPicks.empty.title" = "No Picks Today";
+"dailyPicks.empty.message" = "Try another batch or come back later";
+
 /* Full Screen Viewer */
 "viewer.play" = "Play Slideshow";
 "viewer.pause" = "Pause Slideshow";

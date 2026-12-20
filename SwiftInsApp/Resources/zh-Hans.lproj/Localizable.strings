@@ -204,6 +204,14 @@
 "wallpaper.share" = "分享";
 "wallpaper.saved" = "已保存到相册";
 
+/* 今日精选 */
+"dailyPicks.entry" = "今日精选";
+"dailyPicks.title" = "今日精选";
+"dailyPicks.subtitle" = "%@ · 今日精选";
+"dailyPicks.shuffle" = "换一批";
+"dailyPicks.empty.title" = "今天还没有推荐";
+"dailyPicks.empty.message" = "换一批试试，或稍后再来看看";
+
 /* 全屏查看 */
 "viewer.play" = "播放幻灯片";
 "viewer.pause" = "暂停幻灯片";

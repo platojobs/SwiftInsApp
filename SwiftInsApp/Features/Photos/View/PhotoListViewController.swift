@@ -53,6 +53,13 @@ final class PhotoListViewController: BaseViewController {
         target: nil,
         action: nil
     )
+    /// 今日精选入口：以浮层形式打开每日推荐。
+    private lazy var dailyPicksItem = UIBarButtonItem(
+        image: UIImage(systemName: "sparkles"),
+        style: .plain,
+        target: self,
+        action: #selector(presentDailyPicks)
+    )
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -102,6 +109,9 @@ final class PhotoListViewController: BaseViewController {
         cancelButton.accessibilityIdentifier = "cancelGallerySelection"
         filterItem.accessibilityIdentifier = "photoFilter"
         filterItem.accessibilityLabel = localized("photos.filter.title")
+        dailyPicksItem.accessibilityIdentifier = "dailyPicks"
+        dailyPicksItem.accessibilityLabel = localized("dailyPicks.entry")
+        navigationItem.leftBarButtonItem = dailyPicksItem
         rebuildFilterMenu()
         updateNavigationItems()
     }
@@ -645,6 +655,17 @@ final class PhotoListViewController: BaseViewController {
                 in: self.view
             )
         }
+    }
+
+    /// 打开今日精选：以页卡形式展示，保留图库当前状态。
+    @objc private func presentDailyPicks() {
+        let controller = DailyPicksViewController(
+            favoritesStore: favoritesStore,
+            collectionsStore: collectionsStore
+        )
+        let navigation = UINavigationController(rootViewController: controller)
+        navigation.modalPresentationStyle = .pageSheet
+        present(navigation, animated: true)
     }
 
     @objc private func handleRefresh() {
