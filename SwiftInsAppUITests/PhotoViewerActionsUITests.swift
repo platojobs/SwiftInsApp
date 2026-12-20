@@ -37,6 +37,53 @@ final class PhotoViewerActionsUITests: XCTestCase {
         waitForLabel(favoriteButton, equals: "收藏")
     }
 
+    func testLongPressFavoritesFromViewer() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstPhoto = app.collectionViews.cells.element(boundBy: 0)
+        XCTAssertTrue(firstPhoto.waitForExistence(timeout: 60), "图库应加载出图片")
+        firstPhoto.tap()
+
+        let fullScreenButton = app.buttons["全屏查看"]
+        XCTAssertTrue(fullScreenButton.waitForExistence(timeout: 15), "详情页应可进入全屏查看")
+        fullScreenButton.tap()
+
+        let favoriteButton = app.buttons["viewer.favorite"]
+        XCTAssertTrue(favoriteButton.waitForExistence(timeout: 15), "查看器应提供收藏按钮")
+
+        // 上一次运行可能留下收藏状态，先恢复为未收藏，保证断言确定。
+        if favoriteButton.label == "取消收藏" {
+            favoriteButton.tap()
+            waitForLabel(favoriteButton, equals: "收藏")
+        }
+
+        let feedback = app.staticTexts["viewer.feedback"]
+        let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+
+        // 长按画面即可收藏，不必移到底部按钮；反馈只停留 2.5 秒，先验反馈再看按钮状态。
+        center.press(forDuration: 1.0)
+        waitForFeedback("已收藏", in: feedback)
+        waitForLabel(favoriteButton, equals: "取消收藏")
+
+        // 再长按一次取消收藏。
+        center.press(forDuration: 1.0)
+        waitForFeedback("已取消收藏", in: feedback)
+        waitForLabel(favoriteButton, equals: "收藏")
+    }
+
+    /// 长按反馈会自动消失，用带短超时的轮询断言，避免快照过期后取不到元素。
+    private func waitForFeedback(_ text: String, in element: XCUIElement, timeout: TimeInterval = 4) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if element.exists, element.label == text { return }
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+
+        let current = element.exists ? element.label : "无"
+        XCTFail("查看器应展示「\(text)」反馈，当前为「\(current)」")
+    }
+
     func testAddToCollectionFromViewer() {
         let app = XCUIApplication()
         app.launchArguments = ["-uitest-stub-service"]

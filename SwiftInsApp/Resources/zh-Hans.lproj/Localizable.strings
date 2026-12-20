@@ -197,6 +197,8 @@
 "viewer.interval.title" = "幻灯片间隔";
 "viewer.interval.seconds" = "%d 秒";
 "viewer.page.value" = "第 %d 张，共 %d 张";
+"viewer.favorited" = "已收藏";
+"viewer.unfavorited" = "已取消收藏";
 "viewer.strip.current" = "当前图片";
 
 /* 图片导出 */

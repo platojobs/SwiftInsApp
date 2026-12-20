@@ -3,7 +3,7 @@ import Kingfisher
 import SnapKit
 import UIKit
 
-/// 全屏图片查看器：支持左右翻页、幻灯片自动播放、收藏、保存 / 分享、双指缩放、双击放大 / 还原、下滑关闭。
+/// 全屏图片查看器：支持左右翻页、幻灯片自动播放、收藏、保存 / 分享、双指缩放、双击放大 / 还原、长按收藏、下滑关闭。
 final class PhotoViewerViewController: UIViewController {
 
     /// 幻灯片可选的每张停留时长（秒）。
@@ -524,6 +524,17 @@ final class PhotoViewerViewController: UIViewController {
         favoritesStore.toggle(photo)
     }
 
+    /// 长按画面直接收藏 / 取消收藏：给出更明确的触感与提示文案，省去移到底部按钮。
+    private func toggleFavoriteFromLongPress(_ photo: Photo) {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        favoritesStore.toggle(photo)
+        showFeedback(
+            localized(
+                favoritesStore.isFavorite(photo.id) ? "viewer.favorited" : "viewer.unfavorited"
+            )
+        )
+    }
+
     @objc private func savePhoto() {
         guard let photo = currentPhoto, beginExport() else { return }
         showFeedback(localized("detail.saving"))
@@ -619,9 +630,13 @@ final class PhotoViewerViewController: UIViewController {
 
     private func makePage(at index: Int) -> PhotoViewerPageViewController? {
         guard photos.indices.contains(index) else { return nil }
-        let page = PhotoViewerPageViewController(photo: photos[index])
+        let photo = photos[index]
+        let page = PhotoViewerPageViewController(photo: photo)
         page.onSingleTap = { [weak self] in
             self?.toggleChrome()
+        }
+        page.onLongPress = { [weak self] in
+            self?.toggleFavoriteFromLongPress(photo)
         }
         return page
     }
@@ -734,6 +749,8 @@ private final class PhotoViewerPageViewController: UIViewController {
 
     let photo: Photo
     var onSingleTap: (() -> Void)?
+    /// 长按画面：由外层处理收藏切换。
+    var onLongPress: (() -> Void)?
 
     private let scrollView = UIScrollView()
     private let imageView = UIImageView()
@@ -789,8 +806,19 @@ private final class PhotoViewerPageViewController: UIViewController {
         doubleTap.numberOfTapsRequired = 2
         scrollView.addGestureRecognizer(doubleTap)
 
+        // 长按收藏：与缩放、拖动手势并行识别，按住时的轻微位移不会打断识别。
+        let longPress = UILongPressGestureRecognizer(
+            target: self,
+            action: #selector(handleLongPress(_:))
+        )
+        longPress.minimumPressDuration = 0.4
+        longPress.delegate = self
+        scrollView.addGestureRecognizer(longPress)
+
+        // 单击要等长按失败再响应，否则长按松手时会把控件一起隐藏。
         let singleTap = UITapGestureRecognizer(target: self, action: #selector(handleSingleTap))
         singleTap.require(toFail: doubleTap)
+        singleTap.require(toFail: longPress)
         scrollView.addGestureRecognizer(singleTap)
 
         var retryConfiguration = UIButton.Configuration.filled()
@@ -816,6 +844,11 @@ private final class PhotoViewerPageViewController: UIViewController {
 
     @objc private func handleSingleTap() {
         onSingleTap?()
+    }
+
+    @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began else { return }
+        onLongPress?()
     }
 
     private func loadImage() {
@@ -854,6 +887,17 @@ private final class PhotoViewerPageViewController: UIViewController {
             height: size.height
         )
         scrollView.zoom(to: zoomRect, animated: true)
+    }
+}
+
+extension PhotoViewerPageViewController: UIGestureRecognizerDelegate {
+
+    /// 允许长按与滚动视图的拖动、缩放手势同时识别，避免按住时被缩放手势抢走。
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        true
     }
 }
 
