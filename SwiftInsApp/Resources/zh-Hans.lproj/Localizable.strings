@@ -343,3 +343,21 @@
 "backup.error.corrupted" = "备份文件无法解析，可能已损坏";
 "backup.error.version" = "备份格式版本 %d 不受支持，请更新 App 后重试";
 "backup.error.write" = "无法写入备份文件";
+
+/* 数据概览 */
+"stats.title" = "数据概览";
+"stats.description" = "汇总收藏、收藏夹与浏览历史的本地数据，随时了解自己的使用情况。";
+"stats.open" = "查看数据概览";
+"stats.empty.title" = "还没有数据";
+"stats.empty.message" = "收藏图片或浏览详情后，这里会汇总你的收藏、收藏夹与浏览记录。";
+"stats.section.overview" = "概览";
+"stats.favorites" = "收藏";
+"stats.collections" = "收藏夹";
+"stats.collectionPhotos" = "收藏夹内图片";
+"stats.history" = "浏览记录";
+"stats.section.authors" = "收藏作者";
+"stats.authors.count" = "共 %d 位作者";
+"stats.authors.empty" = "还没有收藏，收藏后这里会列出你最常收藏的作者";
+"stats.author.value" = "%d 张";
+"stats.section.ratios" = "收藏比例";
+"stats.ratio.value" = "%d 张 · %d%%";

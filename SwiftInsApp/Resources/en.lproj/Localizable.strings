@@ -343,3 +343,21 @@
 "backup.error.corrupted" = "The backup file couldn't be read. It may be damaged.";
 "backup.error.version" = "Backup format version %d isn't supported. Update the app and try again.";
 "backup.error.write" = "Couldn't write the backup file";
+
+/* Library stats */
+"stats.title" = "Library Stats";
+"stats.description" = "A summary of your favorites, collections, and browsing history.";
+"stats.open" = "View Library Stats";
+"stats.empty.title" = "No data yet";
+"stats.empty.message" = "Favorite a photo or open a detail page, and your activity will be summarized here.";
+"stats.section.overview" = "Overview";
+"stats.favorites" = "Favorites";
+"stats.collections" = "Collections";
+"stats.collectionPhotos" = "Photos in collections";
+"stats.history" = "History";
+"stats.section.authors" = "Top authors";
+"stats.authors.count" = "%d authors";
+"stats.authors.empty" = "Nothing favorited yet. Your most favorited authors will show up here.";
+"stats.author.value" = "%d photos";
+"stats.section.ratios" = "Favorite ratios";
+"stats.ratio.value" = "%d photos · %d%%";

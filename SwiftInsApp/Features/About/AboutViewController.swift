@@ -103,6 +103,8 @@ final class AboutViewController: BaseViewController {
         contentStack.addArrangedSubview(header)
         contentStack.setCustomSpacing(28, after: header)
 
+        contentStack.addArrangedSubview(makeStatsCard())
+
         contentStack.addArrangedSubview(makeCacheCard())
 
         contentStack.addArrangedSubview(makeOfflineCard())
@@ -210,6 +212,87 @@ final class AboutViewController: BaseViewController {
         }
 
         return container
+    }
+
+    /// 数据概览卡片：汇总收藏、收藏夹与浏览历史，点按进入概览页。
+    private func makeStatsCard() -> UIView {
+        let card = CardView()
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 12
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("stats.title")
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.setCustomSpacing(14, after: titleLabel)
+
+        let descriptionLabel = UILabel()
+        descriptionLabel.text = localized("stats.description")
+        descriptionLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        descriptionLabel.adjustsFontForContentSizeCategory = true
+        descriptionLabel.textColor = AppTheme.secondaryText
+        descriptionLabel.numberOfLines = 0
+        cardStack.addArrangedSubview(descriptionLabel)
+
+        var configuration = UIButton.Configuration.tinted()
+        configuration.title = localized("stats.open")
+        configuration.image = UIImage(systemName: "chart.bar.doc.horizontal")
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.cornerStyle = .medium
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 15,
+                weight: .semibold,
+                textStyle: .callout,
+                maximumPointSize: 20
+            )
+            return outgoing
+        }
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
+            pointSize: 14,
+            weight: .semibold
+        )
+
+        let button = UIButton(configuration: configuration)
+        button.contentHorizontalAlignment = .leading
+        button.accessibilityIdentifier = "openLibraryStats"
+        button.addTarget(self, action: #selector(openLibraryStats), for: .touchUpInside)
+        cardStack.addArrangedSubview(button)
+        button.snp.makeConstraints { make in
+            make.height.equalTo(44)
+        }
+
+        card.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+
+        return card
+    }
+
+    @objc private func openLibraryStats() {
+        let stats = LibraryStatsViewController(
+            favoritesStore: favoritesStore,
+            collectionsStore: collectionsStore,
+            historyStore: historyStore
+        )
+        navigationController?.pushViewController(stats, animated: true)
     }
 
     private func makeCacheCard() -> UIView {
