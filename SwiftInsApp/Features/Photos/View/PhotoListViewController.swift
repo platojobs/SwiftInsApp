@@ -24,6 +24,8 @@ final class PhotoListViewController: BaseViewController {
 
     private var isSelecting = false
     private var selectedIDs: Set<String> = []
+    /// 上一次「随机一张」挑中的图片，避免连续两次打开同一张。
+    private var lastSurpriseID: String?
     private var isSaving = false
     private var isSharing = false
     /// 拼贴合成进行中，避免与保存 / 分享重复触发。
@@ -63,6 +65,13 @@ final class PhotoListViewController: BaseViewController {
         style: .plain,
         target: self,
         action: #selector(presentDailyPicks)
+    )
+    /// 随机一张入口：从已加载的图片里挑一张直接进入详情。
+    private lazy var surpriseItem = UIBarButtonItem(
+        image: UIImage(systemName: "shuffle"),
+        style: .plain,
+        target: self,
+        action: #selector(presentSurprise)
     )
 
     private let collectionView = UICollectionView(
@@ -119,12 +128,17 @@ final class PhotoListViewController: BaseViewController {
         filterItem.accessibilityLabel = localized("photos.filter.title")
         dailyPicksItem.accessibilityIdentifier = "dailyPicks"
         dailyPicksItem.accessibilityLabel = localized("dailyPicks.entry")
-        navigationItem.leftBarButtonItem = dailyPicksItem
+        surpriseItem.accessibilityIdentifier = "surprisePhoto"
+        surpriseItem.accessibilityLabel = localized("photos.surprise")
+        navigationItem.leftBarButtonItems = [dailyPicksItem, surpriseItem]
         rebuildFilterMenu()
         updateNavigationItems()
     }
 
     private func updateNavigationItems() {
+        // 选择模式下先收起随机入口，避免误触离开当前多选。
+        surpriseItem.isEnabled = !isSelecting
+
         if isSelecting {
             navigationItem.rightBarButtonItems = [cancelButton]
         } else {
@@ -749,6 +763,35 @@ final class PhotoListViewController: BaseViewController {
         let navigation = UINavigationController(rootViewController: controller)
         navigation.modalPresentationStyle = .pageSheet
         present(navigation, animated: true)
+    }
+
+    /// 随机一张：从候选池里挑一张直接进入详情，连续两次不会挑到同一张。
+    @objc private func presentSurprise() {
+        guard !isSelecting else { return }
+
+        let pool = surprisePool()
+        guard let photo = SurprisePicker.pick(from: pool, excluding: lastSurpriseID) else {
+            toast.show(localized("photos.surprise.empty"), in: view)
+            return
+        }
+
+        lastSurpriseID = photo.id
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        navigationController?.pushViewController(
+            PhotoDetailViewController(
+                photo: photo,
+                favoritesStore: favoritesStore,
+                collectionsStore: collectionsStore,
+                contextPhotos: pool
+            ),
+            animated: true
+        )
+    }
+
+    /// 候选池：作者目录已加载时覆盖全站图片，否则退回图库已加载的图片。
+    private func surprisePool() -> [Photo] {
+        let catalog = AuthorCatalogStore.shared.allPhotos
+        return catalog.isEmpty ? viewModel.photos : catalog
     }
 
     @objc private func handleRefresh() {

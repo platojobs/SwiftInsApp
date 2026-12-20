@@ -48,6 +48,8 @@
 "photos.filter.clear" = "清除筛选";
 "photos.loadMore.retry" = "加载失败，点击重试";
 "photos.imageRetry" = "重新加载图片";
+"photos.surprise" = "随机一张";
+"photos.surprise.empty" = "还没有可以随机的图片，等图库加载完再试试";
 
 /* 搜索 */
 "search.placeholder" = "搜索作者或 Picsum ID";

@@ -48,6 +48,8 @@
 "photos.filter.clear" = "Clear Filter";
 "photos.loadMore.retry" = "Failed to load more. Tap to retry";
 "photos.imageRetry" = "Reload image";
+"photos.surprise" = "Surprise Me";
+"photos.surprise.empty" = "No photos to shuffle yet. Wait for the gallery to load and try again";
 
 /* Search */
 "search.placeholder" = "Search by author or Picsum ID";
