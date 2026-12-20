@@ -183,6 +183,14 @@
 "history.removed" = "Removed from history";
 "history.today" = "Today";
 "history.yesterday" = "Yesterday";
+"history.filter.title" = "Filter by Date";
+"history.filter.all" = "All History";
+"history.filter.today" = "Today";
+"history.filter.last7Days" = "Last 7 Days";
+"history.filter.last30Days" = "Last 30 Days";
+"history.filter.empty.title" = "No History in This Range";
+"history.filter.empty.message" = "Try another range, or view all history.";
+"history.filter.clear" = "View All History";
 
 /* Grid Layout */
 "grid.density.title" = "Grid Layout";

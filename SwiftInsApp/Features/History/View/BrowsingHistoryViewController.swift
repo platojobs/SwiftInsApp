@@ -16,12 +16,15 @@ final class BrowsingHistoryViewController: BaseViewController {
     private var allEntries: [BrowsingHistoryEntry] = []
     private var days: [BrowsingHistoryDay] = []
     private var keyword = ""
+    /// 当前生效的时间范围筛选，默认看全部记录。
+    private var dateFilter: BrowsingHistoryDateFilter = .all
     private let searchController = UISearchController(searchResultsController: nil)
 
     private var visibleEntries: [BrowsingHistoryEntry] {
+        let filtered = dateFilter.filter(allEntries)
         let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return allEntries }
-        return allEntries.filter {
+        guard !trimmed.isEmpty else { return filtered }
+        return filtered.filter {
             $0.photo.author.localizedCaseInsensitiveContains(trimmed)
                 || $0.photo.id.localizedCaseInsensitiveContains(trimmed)
         }
@@ -48,6 +51,13 @@ final class BrowsingHistoryViewController: BaseViewController {
         style: .plain,
         target: self,
         action: #selector(confirmClear)
+    )
+    /// 时间范围筛选：菜单里选今天 / 近 7 天 / 近 30 天或全部。
+    private lazy var filterButton = UIBarButtonItem(
+        image: UIImage(systemName: "calendar"),
+        style: .plain,
+        target: nil,
+        action: nil
     )
     private lazy var selectButton = UIBarButtonItem(
         title: localized("common.select"),
@@ -104,6 +114,9 @@ final class BrowsingHistoryViewController: BaseViewController {
         clearButton.accessibilityIdentifier = "clearHistory"
         selectButton.accessibilityIdentifier = "selectHistory"
         cancelButton.accessibilityIdentifier = "cancelHistorySelection"
+        filterButton.accessibilityIdentifier = "filterHistory"
+        filterButton.accessibilityLabel = localized("history.filter.title")
+        updateFilterMenu()
         updateNavigationItems()
     }
 
@@ -351,12 +364,7 @@ final class BrowsingHistoryViewController: BaseViewController {
 
     private func render(_ entries: [BrowsingHistoryEntry]) {
         allEntries = entries
-        let shown = keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? entries
-            : entries.filter {
-                $0.photo.author.localizedCaseInsensitiveContains(keyword)
-                    || $0.photo.id.localizedCaseInsensitiveContains(keyword)
-            }
+        let shown = visibleEntries
         days = BrowsingHistoryGrouping.group(shown)
 
         if entries.isEmpty && isSelecting {
@@ -379,15 +387,51 @@ final class BrowsingHistoryViewController: BaseViewController {
                     self?.tabBarController?.selectTab(titleKey: "tab.gallery")
                 }
             )
-        } else if shown.isEmpty {
+        } else if shown.isEmpty && !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             overlayView.showEmpty(
                 title: localized("search.empty.title"),
                 message: localized("search.empty.message"),
                 icon: "magnifyingglass"
             )
+        } else if shown.isEmpty {
+            // 关键词为空却筛不出记录，说明是时间范围把记录都排除了。
+            overlayView.showEmpty(
+                title: localized("history.filter.empty.title"),
+                message: localized("history.filter.empty.message"),
+                icon: "calendar",
+                actionTitle: localized("history.filter.clear"),
+                onAction: { [weak self] in
+                    self?.applyDateFilter(.all)
+                }
+            )
         } else {
             overlayView.hide()
         }
+    }
+
+    private func updateFilterMenu() {
+        filterButton.menu = UIMenu(
+            title: localized("history.filter.title"),
+            children: BrowsingHistoryDateFilter.allCases.map { filter in
+                UIAction(
+                    title: localized(filter.titleKey),
+                    state: filter == dateFilter ? .on : .off
+                ) { [weak self] _ in
+                    self?.applyDateFilter(filter)
+                }
+            }
+        )
+        filterButton.image = UIImage(
+            systemName: dateFilter == .all ? "calendar" : "calendar.badge.clock"
+        )
+        filterButton.accessibilityValue = localized(dateFilter.titleKey)
+    }
+
+    private func applyDateFilter(_ filter: BrowsingHistoryDateFilter) {
+        guard filter != dateFilter else { return }
+        dateFilter = filter
+        updateFilterMenu()
+        render(allEntries)
     }
 
     private func updateNavigationItems() {
@@ -405,7 +449,7 @@ final class BrowsingHistoryViewController: BaseViewController {
         } else if allEntries.isEmpty {
             navigationItem.rightBarButtonItems = [densityMenu.item]
         } else {
-            navigationItem.rightBarButtonItems = [densityMenu.item, clearButton, selectButton]
+            navigationItem.rightBarButtonItems = [densityMenu.item, filterButton, clearButton, selectButton]
         }
     }
 
