@@ -1,11 +1,14 @@
 import Combine
 import UIKit
+import UserNotifications
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
 
     private var cancellables = Set<AnyCancellable>()
+    /// 通知代理需要强引用，否则点按提醒时收不到回调。
+    private let notificationDelegate = AppNotificationDelegate()
 
     func scene(
         _ scene: UIScene,
@@ -20,6 +23,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
 
         AppAppearanceStore.apply()
+
+        // 点按每日精选提醒时回到今日精选，前台收到提醒也展示横幅。
+        UNUserNotificationCenter.current().delegate = notificationDelegate
 
         // 开启「自动缓存新收藏」后，新收藏的图片会立刻落到本机缓存，断网也能看。
         FavoritesStore.shared.onPhotoFavorited = { photo in

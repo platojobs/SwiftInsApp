@@ -34,6 +34,11 @@ enum AppEnvironment {
         ProcessInfo.processInfo.arguments.contains("-uitest-offline")
     }
 
+    /// UI 测试用启动参数：用替身替换系统通知，避免权限弹窗打断用例。
+    static var usesStubNotifications: Bool {
+        ProcessInfo.processInfo.arguments.contains("-uitest-stub-notifications")
+    }
+
     static func makePhotoService() -> any PhotoServiceProtocol {
         usesStubPhotoService ? UITestPhotoService() : PhotoService()
     }

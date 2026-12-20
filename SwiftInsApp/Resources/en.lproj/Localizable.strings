@@ -235,6 +235,14 @@
 "appLock.touchID" = "Touch ID";
 "appLock.opticID" = "Optic ID";
 "appLock.passcode" = "your passcode";
+"reminder.title" = "Daily Picks Reminder";
+"reminder.description" = "Sends a local reminder every day at 9:00. Opening it takes you straight to Daily Picks.";
+"reminder.switch.title" = "Remind me daily";
+"reminder.enabled" = "Daily Picks reminder is on";
+"reminder.disabled" = "Daily Picks reminder is off";
+"reminder.failed" = "Couldn't turn on the reminder. Check notification permission and try again.";
+"reminder.notification.title" = "Today's picks are ready";
+"reminder.notification.body" = "Open SwiftIns to see today's picks.";
 
 /* Daily Picks */
 "dailyPicks.entry" = "Daily Picks";

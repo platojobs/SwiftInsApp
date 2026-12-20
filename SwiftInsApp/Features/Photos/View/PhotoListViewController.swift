@@ -674,7 +674,7 @@ final class PhotoListViewController: BaseViewController {
     }
 
     /// 打开今日精选：以页卡形式展示，保留图库当前状态。
-    @objc private func presentDailyPicks() {
+    @objc func presentDailyPicks() {
         let controller = DailyPicksViewController(
             favoritesStore: favoritesStore,
             collectionsStore: collectionsStore

@@ -39,6 +39,7 @@ final class MainTabBarController: UITabBarController {
         selectedIndex = 0
         bindFavoritesBadge()
         bindConnectivity()
+        bindDailyPicksRequests()
     }
 
     private func makePhotosTab() -> UIViewController {
@@ -149,6 +150,27 @@ final class MainTabBarController: UITabBarController {
                 self?.offlineBanner.isHidden = !isOffline
             }
             .store(in: &cancellables)
+    }
+
+    /// 点按每日精选提醒后回到图库并弹出今日精选；冷启动的请求在这里补齐。
+    private func bindDailyPicksRequests() {
+        NotificationCenter.default.publisher(for: DailyPicksLauncher.requestNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.openDailyPicksIfNeeded()
+            }
+            .store(in: &cancellables)
+
+        openDailyPicksIfNeeded()
+    }
+
+    private func openDailyPicksIfNeeded() {
+        guard DailyPicksLauncher.shared.consume() else { return }
+        selectedIndex = 0
+
+        guard let navigation = viewControllers?.first as? UINavigationController else { return }
+        navigation.popToRootViewController(animated: false)
+        (navigation.viewControllers.first as? PhotoListViewController)?.presentDailyPicks()
     }
 
     private func configureAppearance() {

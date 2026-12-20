@@ -235,6 +235,14 @@
 "appLock.touchID" = "触控 ID";
 "appLock.opticID" = "光学 ID";
 "appLock.passcode" = "设备密码";
+"reminder.title" = "每日精选提醒";
+"reminder.description" = "开启后每天 9:00 在本地推送一条提醒，点开直接回到今日精选。";
+"reminder.switch.title" = "每天提醒我";
+"reminder.enabled" = "已开启每日精选提醒";
+"reminder.disabled" = "已关闭每日精选提醒";
+"reminder.failed" = "未能开启提醒，请检查系统通知权限后重试";
+"reminder.notification.title" = "今日精选已更新";
+"reminder.notification.body" = "打开 SwiftIns 看看今天的精选图片吧";
 
 /* 今日精选 */
 "dailyPicks.entry" = "今日精选";

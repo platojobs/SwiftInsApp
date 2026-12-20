@@ -22,10 +22,13 @@ final class AboutViewController: BaseViewController {
     private let backupFeedbackLabel = UILabel()
     private let appLockSwitch = UISwitch()
     private let appLockFeedbackLabel = UILabel()
+    private let reminderSwitch = UISwitch()
+    private let reminderFeedbackLabel = UILabel()
     private var feedbackHideWorkItem: DispatchWorkItem?
     private var offlineFeedbackHideWorkItem: DispatchWorkItem?
     private var backupFeedbackHideWorkItem: DispatchWorkItem?
     private var appLockFeedbackHideWorkItem: DispatchWorkItem?
+    private var reminderFeedbackHideWorkItem: DispatchWorkItem?
     private var cancellables = Set<AnyCancellable>()
     private var favorites: [Photo] = []
 
@@ -111,6 +114,8 @@ final class AboutViewController: BaseViewController {
         contentStack.addArrangedSubview(makeLanguageCard())
 
         contentStack.addArrangedSubview(makeAppLockCard())
+
+        contentStack.addArrangedSubview(makeReminderCard())
 
         contentStack.addArrangedSubview(makeCard(title: localized("about.architecture"), rows: [
             (localized("about.architectureMode"), "MVVM + Repository"),
@@ -1058,6 +1063,117 @@ final class AboutViewController: BaseViewController {
             self?.appLockFeedbackLabel.isHidden = true
         }
         appLockFeedbackHideWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
+    }
+
+    /// 每日精选提醒卡片：开启后每天 9:00 在本地推送一条提醒，点开直接回到今日精选。
+    private func makeReminderCard() -> UIView {
+        let card = CardView()
+
+        let cardStack = UIStackView()
+        cardStack.axis = .vertical
+        cardStack.spacing = 12
+
+        let titleLabel = UILabel()
+        titleLabel.text = localized("reminder.title")
+        titleLabel.font = .appFont(
+            size: 16,
+            weight: .semibold,
+            textStyle: .headline,
+            maximumPointSize: 22
+        )
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = AppTheme.primaryText
+        cardStack.addArrangedSubview(titleLabel)
+        cardStack.setCustomSpacing(14, after: titleLabel)
+
+        let descriptionLabel = UILabel()
+        descriptionLabel.text = localized("reminder.description")
+        descriptionLabel.font = .appFont(
+            size: 13,
+            textStyle: .footnote,
+            maximumPointSize: 18
+        )
+        descriptionLabel.adjustsFontForContentSizeCategory = true
+        descriptionLabel.textColor = AppTheme.secondaryText
+        descriptionLabel.numberOfLines = 0
+        cardStack.addArrangedSubview(descriptionLabel)
+
+        let rowTitle = UILabel()
+        rowTitle.text = localized("reminder.switch.title")
+        rowTitle.font = .appFont(
+            size: 14,
+            weight: .medium,
+            textStyle: .subheadline,
+            maximumPointSize: 20
+        )
+        rowTitle.adjustsFontForContentSizeCategory = true
+        rowTitle.textColor = AppTheme.primaryText
+        rowTitle.numberOfLines = 0
+
+        reminderSwitch.isOn = DailyPicksReminder.shared.isEnabled
+        reminderSwitch.onTintColor = AppTheme.accent
+        reminderSwitch.accessibilityIdentifier = "dailyPicksReminderSwitch"
+        reminderSwitch.accessibilityLabel = localized("reminder.switch.title")
+        reminderSwitch.setContentHuggingPriority(.required, for: .horizontal)
+        reminderSwitch.setContentCompressionResistancePriority(.required, for: .horizontal)
+        reminderSwitch.addTarget(self, action: #selector(handleReminderToggled), for: .valueChanged)
+
+        let row = UIStackView(arrangedSubviews: [rowTitle, reminderSwitch])
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 12
+        cardStack.addArrangedSubview(row)
+
+        reminderFeedbackLabel.font = .appFont(
+            size: 12,
+            textStyle: .caption1,
+            maximumPointSize: 16
+        )
+        reminderFeedbackLabel.adjustsFontForContentSizeCategory = true
+        reminderFeedbackLabel.textColor = AppTheme.secondaryText
+        reminderFeedbackLabel.numberOfLines = 0
+        reminderFeedbackLabel.isHidden = true
+        reminderFeedbackLabel.accessibilityIdentifier = "reminderFeedback"
+        cardStack.addArrangedSubview(reminderFeedbackLabel)
+
+        card.addSubview(cardStack)
+        cardStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(16)
+        }
+
+        return card
+    }
+
+    @objc private func handleReminderToggled() {
+        guard reminderSwitch.isOn else {
+            DailyPicksReminder.shared.disable()
+            showReminderFeedback(localized("reminder.disabled"))
+            return
+        }
+
+        // 开启要先申请通知权限和创建提醒，期间锁住开关避免重复触发。
+        reminderSwitch.isEnabled = false
+        Task { [weak self] in
+            let enabled = await DailyPicksReminder.shared.enable()
+            guard let self else { return }
+            self.reminderSwitch.isEnabled = true
+            self.reminderSwitch.isOn = enabled
+            self.showReminderFeedback(
+                localized(enabled ? "reminder.enabled" : "reminder.failed")
+            )
+        }
+    }
+
+    private func showReminderFeedback(_ text: String) {
+        reminderFeedbackHideWorkItem?.cancel()
+        reminderFeedbackLabel.text = text
+        reminderFeedbackLabel.isHidden = false
+
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.reminderFeedbackLabel.isHidden = true
+        }
+        reminderFeedbackHideWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
     }
 
