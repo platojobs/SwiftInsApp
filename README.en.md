@@ -23,6 +23,7 @@ A pure Swift iOS app skeleton: programmatic UIKit UI, MVVM + Repository layering
 - **Backup & restore**: the About tab exports your favorites, collections, and browsing history as a single JSON file you can save to Files or send anywhere, and restores it after switching devices or reinstalling. Restoring lets you merge into the current data or replace it, then reports how many favorites, collections, and history entries were restored. The file carries a format version, and empty, damaged, or too-new files are rejected with a clear message.
 - **About**: app version, architecture notes, dependency list, image cache size and clearing, offline browsing cache, plus links to the repository and privacy policy.
 - **Appearance**: follows system Dark Mode by default, and the About tab can switch between Follow System, Light, and Dark with the choice applied instantly and remembered across launches; a consistent accent color and a bundled app icon.
+- **Languages**: the About tab switches the interface between Follow System, Simplified Chinese, and English. The UI rebuilds instantly on the current tab, the choice is stored on the device and survives relaunches, and Follow System picks Chinese or English from the device's preferred language, falling back to Chinese for unsupported languages.
 - **Privacy Lock**: the About tab can turn on Privacy Lock, which verifies Face ID, Touch ID, or the passcode once when enabling. Afterwards the app shows a lock screen whenever you come back to it, restores the content only after a successful verification, keeps the lock screen and lets you retry on failure, and turns off immediately when disabled. The setting is stored on the device.
 
 ## Tech stack
@@ -53,6 +54,7 @@ SwiftInsApp/
 │   ├── Networking/         # PhotoAPI, NetworkClient, MoyaNetworkClient, NetworkError
 │   ├── Storage/            # local persistence such as FavoritesStore and FollowedAuthorsStore
 │   ├── Security/           # privacy lock settings and biometric / passcode wrapper
+│   ├── Localization/       # in-app language preference and the localized lookup entry
 │   ├── Theme/              # AppTheme, UIColor+Hex
 │   └── UI/                 # CardView, StateOverlayView, PhotoGridLayout, PhotoGridDensity
 ├── Features/
@@ -101,7 +103,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI tests (launch the app and exercise search, favorites search and batch save, collection organization and batch actions, gallery long-press shortcuts, daily picks, following authors, the privacy lock entry, history grouping and batch actions, grid density, save-to-library, detail swiping, the full-screen viewer, paging, the slideshow, viewer rotation, and its actions):
+Run the UI tests (launch the app and exercise search, favorites search and batch save, collection organization and batch actions, gallery long-press shortcuts, daily picks, following authors, the privacy lock entry, the in-app language switch, history grouping and batch actions, grid density, save-to-library, detail swiping, the full-screen viewer, paging, the slideshow, viewer rotation, and its actions):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
