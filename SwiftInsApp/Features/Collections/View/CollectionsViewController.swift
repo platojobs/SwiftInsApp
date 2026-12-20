@@ -245,6 +245,43 @@ final class CollectionsViewController: BaseViewController {
         }
     }
 
+    /// 选择合并目标：列出除当前收藏夹以外的收藏夹。
+    private func presentMerge(_ collection: PhotoCollection) {
+        let targets = store.collections.filter { $0.id != collection.id }
+        guard !targets.isEmpty else {
+            toast.show(localized("collections.merge.empty"), in: view)
+            return
+        }
+
+        let sheet = UIAlertController(
+            title: localized("collections.merge.title"),
+            message: localized("collections.merge.message", collection.name),
+            preferredStyle: .actionSheet
+        )
+        targets.forEach { target in
+            sheet.addAction(UIAlertAction(title: target.name, style: .default) { [weak self] _ in
+                self?.merge(collection, into: target)
+            })
+        }
+        sheet.addAction(UIAlertAction(title: localized("common.cancel"), style: .cancel))
+        present(sheet, animated: true)
+    }
+
+    /// 合并收藏夹：图片去重后并入目标并删除来源，提示条上提供撤销。
+    private func merge(_ source: PhotoCollection, into target: PhotoCollection) {
+        let snapshot = store.collections
+        store.merge(id: source.id, into: target.id)
+
+        toast.show(
+            localized("collections.merged", source.name, target.name),
+            in: view,
+            actionTitle: localized("common.undo"),
+            duration: 5
+        ) { [weak self] in
+            self?.store.restore(snapshot)
+        }
+    }
+
     /// 弹出封面选择面板：从收藏夹里的图片中挑一张，或恢复「自动（第一张）」。
     private func presentCover(_ collection: PhotoCollection) {
         guard !collection.photos.isEmpty else {
@@ -348,7 +385,7 @@ extension CollectionsViewController: UITableViewDelegate {
         return UISwipeActionsConfiguration(actions: [delete, rename])
     }
 
-    /// 长按收藏夹行弹出快捷菜单：换一张封面，或直接重命名。
+    /// 长按收藏夹行弹出快捷菜单：换一张封面、合并到其他收藏夹，或直接重命名。
     func tableView(
         _ tableView: UITableView,
         contextMenuConfigurationForRowAt indexPath: IndexPath,
@@ -367,6 +404,13 @@ extension CollectionsViewController: UITableViewDelegate {
                 self.presentCover(collection)
             }
 
+            let merge = UIAction(
+                title: localized("collections.merge"),
+                image: UIImage(systemName: "arrow.triangle.merge")
+            ) { _ in
+                self.presentMerge(collection)
+            }
+
             let rename = UIAction(
                 title: localized("collections.rename"),
                 image: UIImage(systemName: "pencil")
@@ -374,7 +418,7 @@ extension CollectionsViewController: UITableViewDelegate {
                 self.presentRename(collection)
             }
 
-            return UIMenu(children: [cover, rename])
+            return UIMenu(children: [cover, merge, rename])
         }
     }
 }

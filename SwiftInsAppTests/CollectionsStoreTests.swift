@@ -157,6 +157,41 @@ final class CollectionsStoreTests: XCTestCase {
         XCTAssertNil(collections.first?.coverPhoto)
     }
 
+    func testMergeAppendsUniquePhotosAndDeletesSource() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        let target = store.create(name: "目标")
+        let source = store.create(name: "来源")
+        let shared = Self.makePhoto(id: "1")
+
+        store.add(shared, to: target.id)
+        [shared, Self.makePhoto(id: "2")].forEach { store.add($0, to: source.id) }
+
+        store.merge(id: source.id, into: target.id)
+
+        XCTAssertEqual(store.collections.count, 1)
+        XCTAssertEqual(store.collections.first?.name, "目标")
+        XCTAssertEqual(
+            store.collections.first?.photos.map(\.id),
+            ["1", "2"],
+            "重复图片只保留一份，新图片按来源顺序追加"
+        )
+        XCTAssertFalse(store.collections.contains { $0.id == source.id }, "来源收藏夹应被删除")
+    }
+
+    func testMergeIntoItselfAndUnknownIDsKeepCollections() {
+        let store = CollectionsStore(fileURL: Self.makeTempFileURL())
+        let collection = store.create(name: "旅行")
+        store.add(Self.makePhoto(id: "1"), to: collection.id)
+
+        store.merge(id: collection.id, into: collection.id)
+        XCTAssertEqual(store.collections.count, 1, "不能把收藏夹合并到自己")
+
+        store.merge(id: "missing", into: collection.id)
+        store.merge(id: collection.id, into: "missing")
+        XCTAssertEqual(store.collections.count, 1, "未知收藏夹不应改变现有数据")
+        XCTAssertEqual(store.collections.first?.photos.map(\.id), ["1"])
+    }
+
     private static func makeTempFileURL() -> URL {
         FileManager.default.temporaryDirectory
             .appendingPathComponent("collections-tests-\(UUID().uuidString)", isDirectory: true)

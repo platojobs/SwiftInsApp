@@ -109,6 +109,11 @@
 "collections.delete" = "删除收藏夹";
 "collections.deleteConfirm" = "删除后收藏夹内的图片不会取消收藏。";
 "collections.deleted" = "已删除收藏夹「%@」";
+"collections.merge" = "合并到…";
+"collections.merge.title" = "合并收藏夹";
+"collections.merge.message" = "把「%@」里的图片并入另一个收藏夹，原收藏夹会被删除";
+"collections.merge.empty" = "还没有其他收藏夹可以合并";
+"collections.merged" = "已将「%@」合并到「%@」";
 "collections.namePlaceholder" = "收藏夹名称";
 "collections.createAction" = "创建";
 "collections.saveAction" = "保存";

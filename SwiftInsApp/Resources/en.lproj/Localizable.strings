@@ -109,6 +109,11 @@
 "collections.delete" = "Delete Collection";
 "collections.deleteConfirm" = "Photos remain in favorites after deleting a collection.";
 "collections.deleted" = "Deleted \"%@\"";
+"collections.merge" = "Merge Into…";
+"collections.merge.title" = "Merge Collection";
+"collections.merge.message" = "Move the photos from \"%@\" into another collection and delete the original";
+"collections.merge.empty" = "No other collection to merge into";
+"collections.merged" = "Merged \"%@\" into \"%@\"";
 "collections.namePlaceholder" = "Collection name";
 "collections.createAction" = "Create";
 "collections.saveAction" = "Save";

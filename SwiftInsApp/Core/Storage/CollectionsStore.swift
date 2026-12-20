@@ -46,6 +46,9 @@ protocol CollectionsStoring: AnyObject {
     /// 把图片移动到集合内的新位置，供拖动排序使用。
     func move(photoID: String, to index: Int, in collectionID: String)
 
+    /// 把 sourceID 收藏夹的图片并入 targetID 收藏夹，并删除 sourceID 收藏夹。
+    func merge(id sourceID: String, into targetID: String)
+
     /// 设置自定义封面；传入 nil 表示恢复「自动（第一张）」。
     func setCover(photoID: String?, in collectionID: String)
 
@@ -166,6 +169,23 @@ final class CollectionsStore: CollectionsStoring {
 
         var updated = collections
         updated[collectionIndex].photos = photos
+        apply(updated)
+    }
+
+    /// 把 sourceID 收藏夹的图片并入 targetID 收藏夹（去重后追加），并删除 sourceID 收藏夹。
+    func merge(id sourceID: String, into targetID: String) {
+        guard sourceID != targetID else { return }
+        guard
+            let source = collections.first(where: { $0.id == sourceID }),
+            let targetIndex = collections.firstIndex(where: { $0.id == targetID })
+        else {
+            return
+        }
+
+        var updated = collections
+        let existingIDs = Set(updated[targetIndex].photos.map(\.id))
+        updated[targetIndex].photos += source.photos.filter { !existingIDs.contains($0.id) }
+        updated.removeAll { $0.id == sourceID }
         apply(updated)
     }
 
