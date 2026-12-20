@@ -8,19 +8,28 @@ final class AuthorsViewController: BaseViewController {
 
     private let viewModel: AuthorsViewModel
     private let favoritesStore: any FavoritesStoring
+    private let collectionsStore: any CollectionsStoring
     private var cancellables = Set<AnyCancellable>()
 
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let overlayView = StateOverlayView()
     private let refreshControl = UIRefreshControl()
     private let searchController = UISearchController(searchResultsController: nil)
+    private lazy var followedItem = UIBarButtonItem(
+        title: localized("authors.followed.entry"),
+        style: .plain,
+        target: self,
+        action: #selector(openFollowedAuthors)
+    )
 
     init(
         viewModel: AuthorsViewModel? = nil,
-        favoritesStore: (any FavoritesStoring)? = nil
+        favoritesStore: (any FavoritesStoring)? = nil,
+        collectionsStore: any CollectionsStoring = CollectionsStore.shared
     ) {
         self.viewModel = viewModel ?? AuthorsViewModel()
         self.favoritesStore = favoritesStore ?? FavoritesStore.shared
+        self.collectionsStore = collectionsStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -50,6 +59,8 @@ final class AuthorsViewController: BaseViewController {
 
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
+        followedItem.accessibilityIdentifier = "authors.followed"
+        navigationItem.rightBarButtonItem = followedItem
         definesPresentationContext = true
     }
 
@@ -143,7 +154,19 @@ final class AuthorsViewController: BaseViewController {
             AuthorPhotosViewController(
                 author: summary.name,
                 photos: viewModel.photos(forAuthor: summary.name),
-                favoritesStore: favoritesStore
+                favoritesStore: favoritesStore,
+                collectionsStore: collectionsStore
+            ),
+            animated: true
+        )
+    }
+
+    /// 打开关注的作者：从这里可以直接回到作者目录继续关注其他人。
+    @objc private func openFollowedAuthors() {
+        navigationController?.pushViewController(
+            FollowedAuthorsViewController(
+                favoritesStore: favoritesStore,
+                collectionsStore: collectionsStore
             ),
             animated: true
         )

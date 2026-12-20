@@ -86,6 +86,17 @@
 "authors.search.empty.title" = "没有匹配的作者";
 "authors.search.empty.message" = "换个关键词再试试";
 "authors.loadFailed" = "作者目录加载失败";
+"authors.followed.title" = "关注的作者";
+"authors.followed.entry" = "关注";
+"authors.follow" = "关注作者";
+"authors.unfollow" = "取消关注";
+"authors.followed.state" = "已关注";
+"authors.notFollowed.state" = "未关注";
+"authors.followed.toast" = "已关注 %@";
+"authors.unfollowed.toast" = "已取消关注 %@";
+"authors.followed.empty.title" = "还没有关注的作者";
+"authors.followed.empty.message" = "在作者作品页点按关注，之后就能在这里快速找到他们";
+"authors.followed.browse" = "去作者目录";
 
 /* 收藏 */
 "favorites.empty.title" = "还没有收藏";

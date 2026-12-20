@@ -9,6 +9,7 @@ final class AuthorPhotosViewController: BaseViewController {
     private let photos: [Photo]
     private let favoritesStore: any FavoritesStoring
     private let collectionsStore: any CollectionsStoring
+    private let followedAuthorsStore: any FollowedAuthorsStoring
     private let exportService: any PhotoExporting
     private let exporter: FavoritesBatchExporter
     private var cancellables = Set<AnyCancellable>()
@@ -47,6 +48,13 @@ final class AuthorPhotosViewController: BaseViewController {
         target: self,
         action: #selector(toggleSelectionMode)
     )
+    /// 关注按钮：关注后变成实心标记，方便在关注的作者列表里再次找到该作者。
+    private lazy var followButton = UIBarButtonItem(
+        image: UIImage(systemName: "person.crop.circle.badge.plus"),
+        style: .plain,
+        target: self,
+        action: #selector(toggleFollow)
+    )
 
     private let collectionView = UICollectionView(
         frame: .zero,
@@ -62,12 +70,14 @@ final class AuthorPhotosViewController: BaseViewController {
         photos: [Photo],
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
         collectionsStore: any CollectionsStoring = CollectionsStore.shared,
+        followedAuthorsStore: any FollowedAuthorsStoring = FollowedAuthorsStore.shared,
         exportService: any PhotoExporting = PhotoExportService()
     ) {
         self.author = author
         self.photos = photos
         self.favoritesStore = favoritesStore
         self.collectionsStore = collectionsStore
+        self.followedAuthorsStore = followedAuthorsStore
         self.exportService = exportService
         self.exporter = FavoritesBatchExporter(exportService: exportService)
         super.init(nibName: nil, bundle: nil)
@@ -84,6 +94,7 @@ final class AuthorPhotosViewController: BaseViewController {
         setupViews()
         setupSelectionBar()
         bindFavorites()
+        bindFollowState()
         bindSaveQueue()
         renderContent()
         updateSelectionControls()
@@ -92,17 +103,52 @@ final class AuthorPhotosViewController: BaseViewController {
     private func setupNavigation() {
         selectButton.accessibilityIdentifier = "selectAuthorPhotos"
         cancelButton.accessibilityIdentifier = "cancelAuthorSelection"
+        followButton.accessibilityIdentifier = "author.follow"
         updateNavigationItems()
+        updateFollowButton()
     }
 
     private func updateNavigationItems() {
         if isSelecting {
             navigationItem.rightBarButtonItems = [cancelButton]
         } else if photos.isEmpty {
-            navigationItem.rightBarButtonItems = [densityMenu.item]
+            navigationItem.rightBarButtonItems = [followButton, densityMenu.item]
         } else {
-            navigationItem.rightBarButtonItems = [densityMenu.item, selectButton]
+            navigationItem.rightBarButtonItems = [followButton, densityMenu.item, selectButton]
         }
+    }
+
+    /// 关注按钮状态：关注后换成实心标记，VoiceOver 也能读出当前是否已关注。
+    private func updateFollowButton() {
+        let isFollowing = followedAuthorsStore.isFollowing(author)
+        followButton.image = UIImage(
+            systemName: isFollowing
+                ? "person.crop.circle.badge.checkmark"
+                : "person.crop.circle.badge.plus"
+        )
+        followButton.accessibilityLabel = localized(isFollowing ? "authors.unfollow" : "authors.follow")
+        followButton.accessibilityValue = localized(
+            isFollowing ? "authors.followed.state" : "authors.notFollowed.state"
+        )
+    }
+
+    private func bindFollowState() {
+        followedAuthorsStore.authorsPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateFollowButton()
+            }
+            .store(in: &cancellables)
+    }
+
+    @objc private func toggleFollow() {
+        let isFollowing = followedAuthorsStore.isFollowing(author)
+        followedAuthorsStore.toggle(author)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        toast.show(
+            localized(isFollowing ? "authors.unfollowed.toast" : "authors.followed.toast", author),
+            in: view
+        )
     }
 
     private func applyGridDensity(_ density: PhotoGridDensity) {

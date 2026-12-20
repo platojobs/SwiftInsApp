@@ -86,6 +86,17 @@
 "authors.search.empty.title" = "No Matching Authors";
 "authors.search.empty.message" = "Try another keyword";
 "authors.loadFailed" = "Could not load the authors";
+"authors.followed.title" = "Following";
+"authors.followed.entry" = "Following";
+"authors.follow" = "Follow Author";
+"authors.unfollow" = "Unfollow";
+"authors.followed.state" = "Following";
+"authors.notFollowed.state" = "Not following";
+"authors.followed.toast" = "Following %@";
+"authors.unfollowed.toast" = "Unfollowed %@";
+"authors.followed.empty.title" = "Not Following Anyone Yet";
+"authors.followed.empty.message" = "Tap Follow on an author page and they will show up here";
+"authors.followed.browse" = "Browse Authors";
 
 /* Favorites */
 "favorites.empty.title" = "No Favorites Yet";
