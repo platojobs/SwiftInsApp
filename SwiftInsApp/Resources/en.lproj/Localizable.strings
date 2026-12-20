@@ -133,6 +133,10 @@
 "collections.sort.title" = "Sort";
 "collections.sort.recent" = "Recently Added";
 "collections.sort.author" = "Author Name";
+"collections.listSort.title" = "Sort Collections";
+"collections.listSort.recent" = "Newest First";
+"collections.listSort.name" = "Name";
+"collections.listSort.photos" = "Photo Count";
 "collections.picker.title" = "Add from Favorites";
 "collections.picker.done" = "Done";
 "collections.picker.doneCount" = "Add (%d)";

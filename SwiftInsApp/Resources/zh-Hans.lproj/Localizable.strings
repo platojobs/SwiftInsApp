@@ -133,6 +133,10 @@
 "collections.sort.title" = "排序";
 "collections.sort.recent" = "最近加入";
 "collections.sort.author" = "按作者名";
+"collections.listSort.title" = "排序收藏夹";
+"collections.listSort.recent" = "最近创建";
+"collections.listSort.name" = "按名称";
+"collections.listSort.photos" = "图片数量";
 "collections.picker.title" = "从收藏添加";
 "collections.picker.done" = "完成";
 "collections.picker.doneCount" = "添加 (%d)";

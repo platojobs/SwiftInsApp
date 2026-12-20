@@ -8,6 +8,7 @@ final class CollectionsViewController: BaseViewController {
 
     private let store: any CollectionsStoring
     private let favoritesStore: any FavoritesStoring
+    private let sortStore: CollectionsSortStore
     private var cancellables = Set<AnyCancellable>()
     private var collections: [PhotoCollection] = []
     private var allCollections: [PhotoCollection] = []
@@ -24,13 +25,21 @@ final class CollectionsViewController: BaseViewController {
         target: self,
         action: #selector(presentCreateCollection)
     )
+    private lazy var sortButton = UIBarButtonItem(
+        image: UIImage(systemName: "arrow.up.arrow.down"),
+        style: .plain,
+        target: nil,
+        action: nil
+    )
 
     init(
         store: any CollectionsStoring = CollectionsStore.shared,
-        favoritesStore: any FavoritesStoring = FavoritesStore.shared
+        favoritesStore: any FavoritesStoring = FavoritesStore.shared,
+        sortStore: CollectionsSortStore? = nil
     ) {
         self.store = store
         self.favoritesStore = favoritesStore
+        self.sortStore = sortStore ?? .shared
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -45,6 +54,7 @@ final class CollectionsViewController: BaseViewController {
         setupSearch()
         setupViews()
         bindStore()
+        bindSort()
         render(store.collections)
     }
 
@@ -62,7 +72,36 @@ final class CollectionsViewController: BaseViewController {
     private func setupNavigation() {
         createButton.accessibilityIdentifier = "createCollection"
         createButton.accessibilityLabel = localized("collections.create")
-        navigationItem.rightBarButtonItem = createButton
+        sortButton.accessibilityIdentifier = "sortCollections"
+        sortButton.accessibilityLabel = localized("collections.listSort.title")
+        updateSortMenu()
+        navigationItem.rightBarButtonItems = [createButton, sortButton]
+    }
+
+    /// 排序菜单：三种排序方式，当前生效项打勾。
+    private func updateSortMenu() {
+        sortButton.menu = UIMenu(
+            title: localized("collections.listSort.title"),
+            children: CollectionsSortOrder.allCases.map { order in
+                UIAction(
+                    title: localized(order.titleKey),
+                    state: order == sortStore.order ? .on : .off
+                ) { [weak self] _ in
+                    self?.sortStore.set(order)
+                }
+            }
+        )
+    }
+
+    private func bindSort() {
+        sortStore.orderPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.updateSortMenu()
+                self.render(self.allCollections)
+            }
+            .store(in: &cancellables)
     }
 
     private func setupViews() {
@@ -96,10 +135,11 @@ final class CollectionsViewController: BaseViewController {
 
     private func render(_ collections: [PhotoCollection]) {
         allCollections = collections
-        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-        self.collections = trimmed.isEmpty
-            ? collections
-            : collections.filter { $0.name.localizedCaseInsensitiveContains(trimmed) }
+        let filtered = CollectionsQuery.filter(collections, keyword: keyword)
+        self.collections = CollectionsQuery.sort(filtered, by: sortStore.order)
+
+        // 只有一个收藏夹时排序没有意义，禁掉入口避免误解。
+        sortButton.isEnabled = allCollections.count > 1
 
         updateSearchVisibility()
         tableView.reloadData()
