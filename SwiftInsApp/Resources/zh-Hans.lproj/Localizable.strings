@@ -275,6 +275,16 @@
 "export.permissionDenied" = "没有相册写入权限，请在设置中允许 SwiftIns 添加照片";
 "export.saveFailed" = "保存到相册失败，请稍后重试";
 
+/* 拼贴 */
+"collage.action" = "拼贴";
+"collage.title" = "拼贴预览";
+"collage.preparing" = "正在生成拼贴 %d/%d";
+"collage.failed" = "拼贴生成失败，请检查网络后重试";
+"collage.previewHint" = "已把 %d 张图片合成一张拼贴，可保存到相册或分享";
+"collage.save" = "保存到相册";
+"collage.share" = "分享拼贴";
+"collage.saved" = "已保存拼贴到相册";
+
 /* 网络 */
 "network.statusCode" = "服务返回异常状态码：%ld";
 "network.emptyData" = "服务返回了空数据";

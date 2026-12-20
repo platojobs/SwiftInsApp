@@ -275,6 +275,16 @@
 "export.permissionDenied" = "SwiftIns doesn't have permission to add photos. Allow it in Settings.";
 "export.saveFailed" = "Couldn't save to your library. Try again later.";
 
+/* Collage */
+"collage.action" = "Collage";
+"collage.title" = "Collage Preview";
+"collage.preparing" = "Building collage %d/%d";
+"collage.failed" = "Couldn't build the collage. Check your network and try again.";
+"collage.previewHint" = "%d photos combined into one collage you can save or share";
+"collage.save" = "Save to Library";
+"collage.share" = "Share Collage";
+"collage.saved" = "Collage saved to your library";
+
 /* Networking */
 "network.statusCode" = "The server returned an unexpected status code: %ld";
 "network.emptyData" = "The server returned no data";

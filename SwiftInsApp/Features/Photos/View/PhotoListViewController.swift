@@ -26,13 +26,16 @@ final class PhotoListViewController: BaseViewController {
     private var selectedIDs: Set<String> = []
     private var isSaving = false
     private var isSharing = false
-    /// 保存或分享进行中时，禁掉其余选择模式操作，避免重复点击。
-    private var isBusy: Bool { isSaving || isSharing }
+    /// 拼贴合成进行中，避免与保存 / 分享重复触发。
+    private var isMakingCollage = false
+    /// 保存、分享或合成拼贴进行中时，禁掉其余选择模式操作，避免重复点击。
+    private var isBusy: Bool { isSaving || isSharing || isMakingCollage }
 
     private let selectionBar = UIView()
     private let selectAllButton = UIButton(type: .system)
     private let saveButton = UIButton(type: .system)
     private let shareButton = UIButton(type: .system)
+    private let collageButton = UIButton(type: .system)
     private let addToCollectionButton = UIButton(type: .system)
 
     private lazy var selectButton = UIBarButtonItem(
@@ -282,7 +285,22 @@ final class PhotoListViewController: BaseViewController {
         )
         selectionBar.addSubview(addToCollectionButton)
 
-        let actionStack = UIStackView(arrangedSubviews: [saveButton, shareButton, addToCollectionButton])
+        var collageConfiguration = UIButton.Configuration.plain()
+        collageConfiguration.image = UIImage(
+            systemName: "square.grid.2x2",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+        )
+        collageConfiguration.baseForegroundColor = AppTheme.accent
+        collageConfiguration.contentInsets = .zero
+        collageButton.configuration = collageConfiguration
+        collageButton.accessibilityIdentifier = "makeCollage"
+        collageButton.accessibilityLabel = localized("collage.action")
+        collageButton.addTarget(self, action: #selector(makeCollage), for: .touchUpInside)
+        selectionBar.addSubview(collageButton)
+
+        let actionStack = UIStackView(
+            arrangedSubviews: [saveButton, shareButton, collageButton, addToCollectionButton]
+        )
         actionStack.axis = .horizontal
         actionStack.alignment = .center
         actionStack.spacing = 20
@@ -313,6 +331,10 @@ final class PhotoListViewController: BaseViewController {
         }
 
         addToCollectionButton.snp.makeConstraints { make in
+            make.width.height.equalTo(32)
+        }
+
+        collageButton.snp.makeConstraints { make in
             make.width.height.equalTo(32)
         }
     }
@@ -594,6 +616,8 @@ final class PhotoListViewController: BaseViewController {
         saveButton.isEnabled = !selectedIDs.isEmpty && !isBusy
         shareButton.isEnabled = !selectedIDs.isEmpty && !isBusy
         addToCollectionButton.isEnabled = !selectedIDs.isEmpty && !isBusy
+        // 拼贴至少需要两张图片。
+        collageButton.isEnabled = selectedIDs.count >= 2 && !isBusy
 
         selectionBar.isHidden = !isSelecting
         updateFooterInset()
@@ -670,6 +694,49 @@ final class PhotoListViewController: BaseViewController {
                 localized("collections.addedCount", photos.count, collection.name),
                 in: self.view
             )
+        }
+    }
+
+    /// 拼贴：把选中的图片下载后合成为一张，再进入预览页保存或分享。
+    @objc private func makeCollage() {
+        guard !isBusy else { return }
+        let photos = Array(selectedPhotos.prefix(PhotoCollageComposer.maxPhotoCount))
+        guard photos.count >= 2 else { return }
+
+        isMakingCollage = true
+        updateSelectionControls()
+        toast.show(localized("collage.preparing", 0, photos.count), in: view, duration: 30)
+
+        Task { [weak self] in
+            guard let self else { return }
+            var images: [UIImage] = []
+
+            do {
+                for (index, photo) in photos.enumerated() {
+                    self.toast.show(
+                        localized("collage.preparing", index + 1, photos.count),
+                        in: self.view,
+                        duration: 30
+                    )
+                    images.append(try await self.exportService.downloadOriginal(for: photo))
+                }
+            } catch {
+                self.isMakingCollage = false
+                self.updateSelectionControls()
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                self.toast.show(localized("collage.failed"), in: self.view)
+                return
+            }
+
+            self.isMakingCollage = false
+            self.updateSelectionControls()
+            self.toast.isHidden = true
+
+            let preview = CollagePreviewViewController(
+                images: images,
+                exportService: self.exportService
+            )
+            self.navigationController?.pushViewController(preview, animated: true)
         }
     }
 
