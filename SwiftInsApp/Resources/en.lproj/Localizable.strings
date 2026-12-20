@@ -305,6 +305,7 @@
 "about.clearCache.confirm" = "Clear";
 "about.clearCache.done" = "Cache Cleared";
 "offline.title" = "Offline Browsing";
+"offline.banner" = "No network connection. Cached content is still available.";
 "offline.description" = "Cache your favorites on this device so they stay viewable in the favorites tab, detail screen, and viewer without a network.";
 "offline.start" = "Cache All Favorites";
 "offline.cancel" = "Cancel";

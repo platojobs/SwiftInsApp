@@ -8,6 +8,7 @@ final class PhotoListViewController: BaseViewController {
     private let favoritesStore: any FavoritesStoring
     private let collectionsStore: any CollectionsStoring
     private let exportService: any PhotoExporting
+    private let connectivity: ConnectivityStore
     private let exporter: FavoritesBatchExporter
     private var cancellables = Set<AnyCancellable>()
     private let toast = FeedbackToast()
@@ -77,12 +78,15 @@ final class PhotoListViewController: BaseViewController {
         viewModel: PhotoListViewModel? = nil,
         favoritesStore: any FavoritesStoring = FavoritesStore.shared,
         collectionsStore: any CollectionsStoring = CollectionsStore.shared,
-        exportService: any PhotoExporting = PhotoExportService()
+        exportService: any PhotoExporting = PhotoExportService(),
+        connectivity: ConnectivityStore? = nil
     ) {
         self.viewModel = viewModel ?? PhotoListViewModel()
         self.favoritesStore = favoritesStore
         self.collectionsStore = collectionsStore
         self.exportService = exportService
+        // 默认值在 init 内解析，避免在非隔离的默认参数里访问 MainActor 单例。
+        self.connectivity = connectivity ?? .shared
         self.exporter = FavoritesBatchExporter(exportService: exportService)
         super.init(nibName: nil, bundle: nil)
     }
@@ -99,6 +103,7 @@ final class PhotoListViewController: BaseViewController {
         bindViewModel()
         bindFavorites()
         bindSaveQueue()
+        bindConnectivity()
         viewModel.loadInitial()
     }
 
@@ -441,6 +446,17 @@ final class PhotoListViewController: BaseViewController {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.refreshVisibleFavoriteStates()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// 断网导致加载失败时，网络恢复后自动重新加载，省去用户手动重试。
+    private func bindConnectivity() {
+        connectivity.$isOffline
+            .receive(on: RunLoop.main)
+            .sink { [weak self] isOffline in
+                guard let self, !isOffline, case .failed = self.viewModel.state else { return }
+                self.viewModel.reload()
             }
             .store(in: &cancellables)
     }

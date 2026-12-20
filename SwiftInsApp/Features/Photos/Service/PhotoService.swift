@@ -29,6 +29,11 @@ enum AppEnvironment {
         ProcessInfo.processInfo.arguments.contains("-uitest-stub-service")
     }
 
+    /// UI 测试用启动参数：直接以离线状态启动，验证断网提示。
+    static var forcesOffline: Bool {
+        ProcessInfo.processInfo.arguments.contains("-uitest-offline")
+    }
+
     static func makePhotoService() -> any PhotoServiceProtocol {
         usesStubPhotoService ? UITestPhotoService() : PhotoService()
     }
