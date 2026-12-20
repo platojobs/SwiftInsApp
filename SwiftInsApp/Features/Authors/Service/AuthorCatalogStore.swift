@@ -22,6 +22,8 @@ final class AuthorCatalogStore {
     private(set) var authors: [PhotoAuthorSummary] = []
     /// 作者名到其全部作品，供作者作品页展示。
     private(set) var photosByAuthor: [String: [Photo]] = [:]
+    /// 目录里的全部图片，供相似图片推荐按比例与尺寸挑选。
+    private(set) var allPhotos: [Photo] = []
 
     private let service: any PhotoServiceProtocol
     private let pageSize: Int
@@ -68,6 +70,7 @@ final class AuthorCatalogStore {
         activeTask = nil
         authors = []
         photosByAuthor = [:]
+        allPhotos = []
         state = .notLoaded
         await startLoading()
     }
@@ -118,6 +121,7 @@ final class AuthorCatalogStore {
     }
 
     private func apply(_ photos: [Photo]) {
+        allPhotos = photos
         let grouped = Dictionary(grouping: photos, by: \.author)
         photosByAuthor = grouped
 

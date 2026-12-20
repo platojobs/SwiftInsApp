@@ -2,22 +2,25 @@ import Kingfisher
 import SnapKit
 import UIKit
 
-/// 详情页底部的「该作者其他作品」横滑区：点按缩略图即可在当前详情页切换到那张图片。
+/// 详情页底部的横滑作品区：点按缩略图即可在当前详情页切换到那张图片。
+/// 「该作者其他作品」与「相似图片」共用这套布局，用 identifier 区分两块的辅助功能标识。
 final class AuthorWorksCarousel: UIView {
 
     var onSelect: ((Photo) -> Void)?
 
     private let titleLabel = UILabel()
     private let collectionView: UICollectionView
+    private let itemIdentifier: String
     private var photos: [Photo] = []
 
-    init(title: String) {
+    init(title: String, identifier: String = "detail.authorWorks") {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
         layout.itemSize = CGSize(width: 104, height: 84)
         layout.minimumLineSpacing = 10
         layout.sectionInset = .zero
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        itemIdentifier = "\(identifier).item"
 
         super.init(frame: .zero)
 
@@ -40,7 +43,7 @@ final class AuthorWorksCarousel: UIView {
             AuthorWorkCell.self,
             forCellWithReuseIdentifier: AuthorWorkCell.reuseIdentifier
         )
-        collectionView.accessibilityIdentifier = "detail.authorWorks"
+        collectionView.accessibilityIdentifier = identifier
 
         let stackView = UIStackView(arrangedSubviews: [titleLabel, collectionView])
         stackView.axis = .vertical
@@ -86,6 +89,7 @@ extension AuthorWorksCarousel: UICollectionViewDataSource {
             for: indexPath
         )
         if let cell = cell as? AuthorWorkCell, photos.indices.contains(indexPath.item) {
+            cell.accessibilityIdentifier = itemIdentifier
             cell.apply(photo: photos[indexPath.item])
         }
         return cell
@@ -124,7 +128,6 @@ private final class AuthorWorkCell: UICollectionViewCell {
 
         isAccessibilityElement = true
         accessibilityTraits = .button
-        accessibilityIdentifier = "detail.authorWork"
     }
 
     required init?(coder: NSCoder) {

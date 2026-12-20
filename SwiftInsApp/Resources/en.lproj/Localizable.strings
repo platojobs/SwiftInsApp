@@ -201,6 +201,7 @@
 "detail.fullScreen" = "Full Screen";
 "detail.loadFallback" = "Couldn't load details. Showing information from the list.";
 "detail.moreFromAuthor" = "More from this author";
+"detail.similarPhotos" = "Similar Photos";
 
 /* Wallpaper */
 "wallpaper.entry" = "Set as Wallpaper";

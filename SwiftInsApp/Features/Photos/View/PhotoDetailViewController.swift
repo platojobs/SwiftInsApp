@@ -22,6 +22,11 @@ final class PhotoDetailViewController: BaseViewController {
     private let contentView = UIView()
     private let contentStack = UIStackView()
     private let authorWorks = AuthorWorksCarousel(title: localized("detail.moreFromAuthor"))
+    /// 相似图片：按比例、尺寸与作者从目录里挑出的相近作品。
+    private let similarPhotos = AuthorWorksCarousel(
+        title: localized("detail.similarPhotos"),
+        identifier: "detail.similarPhotos"
+    )
     private let catalogStore: AuthorCatalogStore
     private let infoCard = CardView()
     private let authorButton = UIButton(type: .system)
@@ -89,7 +94,7 @@ final class PhotoDetailViewController: BaseViewController {
         bindFavorites()
         render(viewModel.photo)
         historyStore.record(viewModel.photo)
-        loadAuthorWorks()
+        loadCatalogSections()
 
         Task { [weak self] in
             await self?.viewModel.load()
@@ -354,8 +359,11 @@ final class PhotoDetailViewController: BaseViewController {
         authorWorks.onSelect = { [weak self] photo in
             self?.display(photo)
         }
+        similarPhotos.onSelect = { [weak self] photo in
+            self?.display(photo)
+        }
 
-        [imageView, infoCard, actionStack, linkStack, feedbackLabel, authorWorks]
+        [imageView, infoCard, actionStack, linkStack, feedbackLabel, authorWorks, similarPhotos]
             .forEach(contentStack.addArrangedSubview)
 
         scrollView.alwaysBounceVertical = true
@@ -449,8 +457,11 @@ final class PhotoDetailViewController: BaseViewController {
         }
 
         // 从横滑作品条上开始的滑动交给它自己处理，不切换详情页图片。
-        if !authorWorks.isHidden,
-           authorWorks.bounds.contains(authorWorks.convert(panStartPoint, from: view)) {
+        let startPoint = panStartPoint
+        let startedInCarousel = [authorWorks, similarPhotos].contains { carousel in
+            !carousel.isHidden && carousel.bounds.contains(carousel.convert(startPoint, from: view))
+        }
+        if startedInCarousel {
             return
         }
 
@@ -480,22 +491,25 @@ final class PhotoDetailViewController: BaseViewController {
 
         // 从底部作品条跳过来时回到顶部，先看到大图。
         scrollView.setContentOffset(.zero, animated: true)
-        renderAuthorWorks()
+        renderCatalogSections()
 
         Task { [weak self] in
             await self?.viewModel.load()
         }
     }
 
-    /// 加载作者目录并渲染「该作者其他作品」；目录只在首次加载时请求，之后直接复用内存缓存。
-    private func loadAuthorWorks() {
-        let author = viewModel.photo.author
+    /// 加载作者目录并按当前图片渲染「该作者其他作品」与「相似图片」；目录只在首次加载时请求。
+    private func loadCatalogSections() {
         Task { [weak self] in
             guard let self else { return }
             await self.catalogStore.loadIfNeeded()
-            guard self.viewModel.photo.author == author else { return }
-            self.renderAuthorWorks()
+            self.renderCatalogSections()
         }
+    }
+
+    private func renderCatalogSections() {
+        renderAuthorWorks()
+        renderSimilarPhotos()
     }
 
     /// 列出该作者在目录中的其他作品（排除当前这张），最多 12 张。
@@ -505,6 +519,16 @@ final class PhotoDetailViewController: BaseViewController {
             .filter { $0.id != current.id }
             .prefix(12)
         authorWorks.update(photos: Array(others))
+    }
+
+    /// 从全量目录里挑出与当前图片比例、尺寸或作者相近的作品，最多 12 张。
+    private func renderSimilarPhotos() {
+        let similar = SimilarPhotoRecommender.recommend(
+            for: viewModel.photo,
+            from: catalogStore.allPhotos,
+            limit: 12
+        )
+        similarPhotos.update(photos: similar)
     }
 
     private func bindViewModel() {
