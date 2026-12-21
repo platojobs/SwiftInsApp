@@ -9,6 +9,7 @@ final class PhotoOrientationFilterUITests: XCTestCase {
 
     func testFilterGalleryByOrientation() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let firstCell = app.collectionViews.cells.element(boundBy: 0)

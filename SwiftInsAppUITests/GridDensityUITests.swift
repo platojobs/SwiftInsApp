@@ -9,6 +9,7 @@ final class GridDensityUITests: XCTestCase {
 
     func testSwitchingGridDensityChangesCellWidthAndPersists() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let firstPhoto = app.collectionViews.cells.element(boundBy: 0)
@@ -26,6 +27,7 @@ final class GridDensityUITests: XCTestCase {
 
         // 重启 App 后应保持三列，验证偏好已持久化。
         app.terminate()
+        app.launchArguments.append("-uitest-keep-data")
         app.launch()
 
         let relaunchedPhoto = app.collectionViews.cells.element(boundBy: 0)

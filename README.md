@@ -118,7 +118,7 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
   -only-testing:SwiftInsAppTests
 ```
 
-运行 UI 测试（真实启动 App，覆盖搜索、收藏搜索与批量保存、收藏夹整理与批量管理、收藏夹按作者分组、图库比例筛选、图库与收藏选择同作者、图库长按快捷操作、今日精选、关注作者、隐私锁入口、多语言切换、断网提示、每日精选提醒、数据概览、浏览历史分组与批量管理、历史时间范围筛选、历史只看已收藏、拼贴合成、主色板、复制图片信息、网格密度、保存到相册、壁纸生成、详情滑动与相似图片、全屏查看、翻页、幻灯片、查看器横屏与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
+运行 UI 测试（真实启动 App，覆盖搜索、收藏搜索与批量保存、收藏夹整理与批量管理、收藏夹按作者分组、图库比例筛选、图库与收藏选择同作者、图库长按快捷操作、今日精选、关注作者、隐私锁入口、多语言切换、英文界面核心链路、断网提示、每日精选提醒、数据概览、浏览历史分组与批量管理、历史时间范围筛选、历史只看已收藏、拼贴合成、主色板、复制图片信息、网格密度、保存到相册、壁纸生成、详情滑动与相似图片、全屏查看、翻页、幻灯片、查看器横屏与查看器操作等链路；搜索相关用例通过 `-uitest-stub-service` 注入本地固定目录，不依赖真实网络，结果稳定可复现）：
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
@@ -126,6 +126,8 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
   -only-testing:SwiftInsAppUITests
 ```
+
+UI 测试默认从干净状态开始：带任意 `-uitest-` 启动参数时，App 会在启动阶段清空收藏、收藏夹、浏览历史、关注作者与全部偏好，并把本地数据放在独立的 `SwiftInsAppUITests` 目录，因此单独跑某条用例与跑全量结果一致，也不会污染本机数据；需要验证「重启后仍然保留」的用例，第二次启动追加 `-uitest-keep-data` 即可。
 
 ## 工程约定
 

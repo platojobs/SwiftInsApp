@@ -9,6 +9,7 @@ final class BrowsingHistoryUITests: XCTestCase {
 
     func testViewedPhotoAppearsInHistoryAndCanBeCleared() {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let historyTab = app.tabBars.buttons["历史"]

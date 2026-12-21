@@ -109,7 +109,7 @@ xcodebuild -project SwiftInsApp.xcodeproj \
 
 SPM dependencies resolve automatically on the first build. `SwiftInsApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is committed to pin versions.
 
-Run the UI tests (launch the app and exercise search, favorites search and batch save, collection organization and batch actions, gallery long-press shortcuts, daily picks, following authors, the privacy lock entry, the in-app language switch, the offline banner, the Daily Picks reminder, library stats, history grouping and batch actions, history date filtering, collage composition, dominant-color palette, grid density, save-to-library, detail swiping and similar photos, the full-screen viewer, paging, the slideshow, viewer rotation, and its actions):
+Run the UI tests (launch the app and exercise search, favorites search and batch save, collection organization and batch actions, gallery long-press shortcuts, daily picks, following authors, the privacy lock entry, the in-app language switch, the English core flows (gallery to detail and viewer, search, favorites, history), the offline banner, the Daily Picks reminder, library stats, history grouping and batch actions, history date filtering, collage composition, dominant-color palette, grid density, save-to-library, detail swiping and similar photos, the full-screen viewer, paging, the slideshow, viewer rotation, and its actions):
 
 ```bash
 xcodebuild test -project SwiftInsApp.xcodeproj \
@@ -117,6 +117,8 @@ xcodebuild test -project SwiftInsApp.xcodeproj \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
   -only-testing:SwiftInsAppUITests
 ```
+
+UI tests start from a clean slate: any `-uitest-` launch argument makes the app wipe favorites, collections, browsing history, followed authors, and every preference at launch, storing its data in a separate `SwiftInsAppUITests` directory, so a single test and the full suite behave the same and your own data stays untouched. Tests that verify something survives a relaunch append `-uitest-keep-data` to the second launch.
 
 ## Conventions
 

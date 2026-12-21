@@ -92,12 +92,6 @@ final class FollowedAuthorsStore: FollowedAuthorsStoring {
     }
 
     private static func makeDefaultFileURL() -> URL {
-        let base = FileManager.default.urls(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask
-        )[0]
-        return base
-            .appendingPathComponent("SwiftInsApp", isDirectory: true)
-            .appendingPathComponent("followedAuthors.json")
+        AppDataEnvironment.storageDirectory.appendingPathComponent("followedAuthors.json")
     }
 }

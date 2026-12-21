@@ -9,6 +9,7 @@ final class AppLockUITests: XCTestCase {
 
     func testAboutPageOffersPrivacyLockSwitch() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         app.tabBars.buttons.element(boundBy: 4).tap()

@@ -9,6 +9,7 @@ final class PhotoViewerPagingUITests: XCTestCase {
 
     func testSwipeBetweenPhotosUpdatesPageIndicator() {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let firstPhoto = app.collectionViews.cells.element(boundBy: 0)
@@ -32,6 +33,7 @@ final class PhotoViewerPagingUITests: XCTestCase {
 
     func testPagingRecordsBrowsingHistory() {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let historyTab = app.tabBars.buttons["历史"]
@@ -71,6 +73,7 @@ final class PhotoViewerPagingUITests: XCTestCase {
 
     func testClosingViewerSyncsLastPagedPhotoToDetail() {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let firstPhoto = app.collectionViews.cells.element(boundBy: 0)

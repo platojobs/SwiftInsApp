@@ -28,6 +28,8 @@ final class PhotoSearchHistoryUITests: XCTestCase {
         )
 
         app.terminate()
+        // 第二次启动保留数据，验证搜索历史确实写入了本机。
+        app.launchArguments.append("-uitest-keep-data")
         app.launch()
 
         let relaunchedSearchTab = app.tabBars.buttons["搜索"]

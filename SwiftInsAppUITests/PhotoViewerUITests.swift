@@ -45,6 +45,7 @@ final class PhotoViewerUITests: XCTestCase {
     /// 系统辅助功能大字号下，图库、详情与查看器的关键控件仍应可见可点。
     func testCoreFlowAtAccessibilityTextSize() {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launchArguments += [
             "-UIPreferredContentSizeCategoryName",
             "UICTContentSizeCategoryAccessibilityXL"
@@ -75,6 +76,7 @@ final class PhotoViewerUITests: XCTestCase {
 
     private func launchToDetail() -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let firstPhoto = app.collectionViews.cells.element(boundBy: 0)

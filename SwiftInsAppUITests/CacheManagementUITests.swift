@@ -9,6 +9,7 @@ final class CacheManagementUITests: XCTestCase {
 
     func testClearCacheFromAbout() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let aboutTab = app.tabBars.buttons.element(boundBy: 4)

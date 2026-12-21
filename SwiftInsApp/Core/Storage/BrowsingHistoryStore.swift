@@ -119,12 +119,6 @@ final class BrowsingHistoryStore: BrowsingHistoryStoring {
     }
 
     private static func makeDefaultFileURL() -> URL {
-        let base = FileManager.default.urls(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask
-        )[0]
-        return base
-            .appendingPathComponent("SwiftInsApp", isDirectory: true)
-            .appendingPathComponent("browsing-history.json")
+        AppDataEnvironment.storageDirectory.appendingPathComponent("browsing-history.json")
     }
 }

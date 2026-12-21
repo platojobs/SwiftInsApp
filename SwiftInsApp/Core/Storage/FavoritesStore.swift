@@ -117,12 +117,6 @@ final class FavoritesStore: FavoritesStoring {
     }
 
     private static func makeDefaultFileURL() -> URL {
-        let base = FileManager.default.urls(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask
-        )[0]
-        return base
-            .appendingPathComponent("SwiftInsApp", isDirectory: true)
-            .appendingPathComponent("favorites.json")
+        AppDataEnvironment.storageDirectory.appendingPathComponent("favorites.json")
     }
 }

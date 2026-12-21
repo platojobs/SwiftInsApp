@@ -9,6 +9,7 @@ final class HistoryBatchUITests: XCTestCase {
 
     func testSelectAllBatchSaveAndDeleteHistory() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let historyTab = app.tabBars.buttons["历史"]

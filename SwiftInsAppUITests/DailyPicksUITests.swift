@@ -9,6 +9,7 @@ final class DailyPicksUITests: XCTestCase {
 
     func testOpenDailyPicksShuffleAndOpenDetail() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         XCTAssertTrue(

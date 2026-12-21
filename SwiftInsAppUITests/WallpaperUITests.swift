@@ -9,6 +9,7 @@ final class WallpaperUITests: XCTestCase {
 
     func testComposeWallpaperFromDetail() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let firstPhoto = app.collectionViews.cells.element(boundBy: 0)

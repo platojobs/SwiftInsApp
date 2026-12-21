@@ -9,6 +9,7 @@ final class FavoritesBatchSaveUITests: XCTestCase {
 
     func testSavingSelectedFavoritesShowsResult() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-clean-data"]
         app.launch()
 
         let favoritesTab = app.tabBars.buttons.element(boundBy: 2)
