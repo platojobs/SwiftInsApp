@@ -71,9 +71,11 @@ SwiftIns 是一款极简的图片浏览 App：打开即进入双列图库，没�
 
 | 字段 | 值 |
 | --- | --- |
-| 版本号 | `1.0.0`（`MARKETING_VERSION`） |
-| 构建号 | `1`（`CURRENT_PROJECT_VERSION`） |
-| 此版本的新增内容 | `首个版本：图库与两列 / 三列网格、搜索、收藏（含搜索 / 排序 / 批量保存与分享）、收藏夹、按日期分组的浏览历史、全屏查看与幻灯片、保存分享。` |
+| 版本号 | `1.1.0`（`MARKETING_VERSION`） |
+| 构建号 | `2`（`CURRENT_PROJECT_VERSION`） |
+| 此版本的新增内容 | `新增今日精选与每日提醒、关注作者、拼贴、设为壁纸、数据概览、隐私锁与应用内语言切换；搜索结果可直接点选匹配作者，收藏夹支持合并。` |
+
+逐条更新日志见 [release-notes.md](release-notes.md)。
 
 ## App 审核备注（App Review Information，选填但建议填写）
 
