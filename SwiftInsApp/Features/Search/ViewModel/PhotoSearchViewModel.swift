@@ -25,14 +25,19 @@ final class PhotoSearchViewModel {
     @Published private(set) var sortOption: PhotoSortOption = .relevance
     /// 目录聚合出的热门作者，按作品数排序，供搜索页空闲态展示。
     @Published private(set) var authors: [PhotoAuthorSummary] = []
+    /// 与当前关键词匹配的作者，供结果页顶部的快捷入口展示。
+    @Published private(set) var suggestedAuthors: [PhotoAuthorSummary] = []
 
     private let maxDisplayedAuthors = 12
+    private let maxSuggestedAuthors = 6
 
     private let service: any PhotoServiceProtocol
     private let catalogPageSize: Int
     private let debounceMilliseconds: Int
 
     private var catalog: [Photo] = []
+    /// 目录聚合出的全部作者，供「匹配作者」快捷入口使用。
+    private var allAuthors: [PhotoAuthorSummary] = []
     private var nextCatalogPage = 1
     private var hasMoreCatalog = true
     private var catalogTask: Task<Void, Never>?
@@ -63,6 +68,8 @@ final class PhotoSearchViewModel {
     func updateQuery(_ text: String) {
         query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         searchTask?.cancel()
+        // 匹配作者不依赖搜索防抖，输入变化后立即刷新顶部快捷入口。
+        updateSuggestedAuthors()
 
         guard !query.isEmpty else {
             // 关键词清空后若还开着比例筛选，继续展示「只看某一比例」的目录结果。
@@ -203,7 +210,18 @@ final class PhotoSearchViewModel {
         .sorted { lhs, rhs in
             lhs.photoCount == rhs.photoCount ? lhs.name < rhs.name : lhs.photoCount > rhs.photoCount
         }
+        allAuthors = summaries
         authors = Array(summaries.prefix(maxDisplayedAuthors))
+        updateSuggestedAuthors()
+    }
+
+    /// 根据当前关键词刷新「匹配作者」，目录继续加载时也会同步更新。
+    private func updateSuggestedAuthors() {
+        suggestedAuthors = PhotoAuthorSuggestions.matching(
+            keyword: query,
+            authors: allAuthors,
+            limit: maxSuggestedAuthors
+        )
     }
 }
 

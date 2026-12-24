@@ -63,6 +63,12 @@ final class PhotoSearchViewController: BaseViewController {
     private let searchController = UISearchController(searchResultsController: nil)
     /// 搜索栏下方的筛选 / 排序条，待搜索态隐藏。
     private let filterBar = UIStackView()
+    /// 结果页顶部的「匹配作者」快捷入口，随关键词变化刷新。
+    private let suggestionsScroll = UIScrollView()
+    private let suggestionsStack = UIStackView()
+    private var suggestionsHeightConstraint: Constraint?
+    private var currentSuggestions: [PhotoAuthorSummary] = []
+    private let suggestionsBarHeight: CGFloat = 52
     private let filterButton = UIButton(type: .system)
     private let sortButton = UIButton(type: .system)
     private var filterBarHeightConstraint: Constraint?
@@ -282,8 +288,10 @@ final class PhotoSearchViewController: BaseViewController {
         idleStack.addArrangedSubview(authorsEntryContainer)
 
         setupFilterBar()
+        setupSuggestionsBar()
 
         view.addSubview(filterBar)
+        view.addSubview(suggestionsScroll)
         view.addSubview(collectionView)
         view.addSubview(overlayView)
         view.addSubview(idleStack)
@@ -294,13 +302,19 @@ final class PhotoSearchViewController: BaseViewController {
             filterBarHeightConstraint = make.height.equalTo(0).constraint
         }
 
-        collectionView.snp.makeConstraints { make in
+        suggestionsScroll.snp.makeConstraints { make in
             make.top.equalTo(filterBar.snp.bottom)
+            make.leading.trailing.equalToSuperview()
+            suggestionsHeightConstraint = make.height.equalTo(0).constraint
+        }
+
+        collectionView.snp.makeConstraints { make in
+            make.top.equalTo(suggestionsScroll.snp.bottom)
             make.leading.trailing.bottom.equalToSuperview()
         }
 
         overlayView.snp.makeConstraints { make in
-            make.top.equalTo(filterBar.snp.bottom)
+            make.top.equalTo(suggestionsScroll.snp.bottom)
             make.leading.trailing.bottom.equalToSuperview()
         }
 
@@ -368,6 +382,65 @@ final class PhotoSearchViewController: BaseViewController {
 
         refreshFilterButton()
         refreshSortButton()
+    }
+
+    /// 结果页顶部的「匹配作者」横向快捷入口，没有匹配作者时高度收为 0。
+    private func setupSuggestionsBar() {
+        suggestionsScroll.showsHorizontalScrollIndicator = false
+        suggestionsScroll.alwaysBounceHorizontal = true
+        suggestionsScroll.isHidden = true
+        suggestionsScroll.accessibilityIdentifier = "search.authorSuggestions"
+
+        suggestionsStack.axis = .horizontal
+        suggestionsStack.spacing = 8
+        suggestionsStack.alignment = .center
+
+        suggestionsScroll.addSubview(suggestionsStack)
+        suggestionsStack.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(16)
+            make.top.bottom.equalToSuperview()
+            make.height.equalToSuperview()
+        }
+    }
+
+    private func updateSuggestionsBar(_ authors: [PhotoAuthorSummary]) {
+        currentSuggestions = authors
+        suggestionsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        authors.forEach { suggestionsStack.addArrangedSubview(makeSuggestionButton($0)) }
+        refreshSuggestionsBarVisibility()
+    }
+
+    private func makeSuggestionButton(_ summary: PhotoAuthorSummary) -> UIButton {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.title = summary.name
+        configuration.image = UIImage(systemName: "person.fill")
+        configuration.imagePadding = 6
+        configuration.cornerStyle = .capsule
+        configuration.baseForegroundColor = AppTheme.accent
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .appFont(
+                size: 14,
+                weight: .semibold,
+                textStyle: .subheadline,
+                maximumPointSize: 19
+            )
+            return outgoing
+        }
+
+        let button = UIButton(configuration: configuration)
+        button.accessibilityIdentifier = "search.authorSuggestion"
+        button.addAction(UIAction { [weak self] _ in
+            self?.openAuthorPhotos(summary)
+        }, for: .touchUpInside)
+        return button
+    }
+
+    /// 没有匹配作者或处于选择模式时隐藏快捷入口，把空间还给网格。
+    private func refreshSuggestionsBarVisibility() {
+        let shows = !currentSuggestions.isEmpty && !isSelecting
+        suggestionsScroll.isHidden = !shows
+        suggestionsHeightConstraint?.update(offset: shows ? suggestionsBarHeight : 0)
     }
 
     private func configureMenuButton(_ button: UIButton, identifier: String, imageName: String) {
@@ -501,6 +574,13 @@ final class PhotoSearchViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
+        viewModel.$suggestedAuthors
+            .receive(on: RunLoop.main)
+            .sink { [weak self] authors in
+                self?.updateSuggestionsBar(authors)
+            }
+            .store(in: &cancellables)
+
         viewModel.$sortOption
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -520,6 +600,7 @@ final class PhotoSearchViewController: BaseViewController {
         selectedIDs.removeAll()
         updateNavigationItems()
         updateSelectionControls()
+        refreshSuggestionsBarVisibility()
         collectionView.reloadData()
     }
 
