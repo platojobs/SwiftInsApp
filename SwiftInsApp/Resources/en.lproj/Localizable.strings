@@ -212,6 +212,9 @@
 "history.favoritesOnly" = "Favorites Only";
 "history.favoritesOnly.empty.title" = "No Favorited History";
 "history.favoritesOnly.empty.message" = "Favorite photos you browsed, then only those records show up here.";
+"history.group.toggle" = "Group by Author";
+"history.group.unknown" = "Unknown Author";
+"history.group.header" = "%@ · %d photos";
 
 /* Grid Layout */
 "grid.density.title" = "Grid Layout";

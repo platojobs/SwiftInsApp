@@ -2,6 +2,12 @@ import Combine
 import SnapKit
 import UIKit
 
+/// 历史网格的分区：标题来自自然日（今天 / 昨天 / 具体日期）或作者名与图片数。
+private struct HistorySection {
+    let title: String
+    let entries: [BrowsingHistoryEntry]
+}
+
 /// 浏览历史页：按自然日分组展示浏览过的图片，支持下钻详情、单条移除，以及选择模式下的批量保存与批量删除。
 final class BrowsingHistoryViewController: BaseViewController {
 
@@ -14,12 +20,15 @@ final class BrowsingHistoryViewController: BaseViewController {
     private let saveBanner = BatchSaveBannerView()
     private var cancellables = Set<AnyCancellable>()
     private var allEntries: [BrowsingHistoryEntry] = []
-    private var days: [BrowsingHistoryDay] = []
+    /// 当前展示的分区：默认按自然日，打开「按作者分组」后改为每个作者一个分区。
+    private var sections: [HistorySection] = []
     private var keyword = ""
     /// 当前生效的时间范围筛选，默认看全部记录。
     private var dateFilter: BrowsingHistoryDateFilter = .all
     /// 是否只看已收藏的记录，默认关闭。
     private var favoritesOnly = false
+    /// 是否按作者分组，默认关闭。
+    private var isGroupedByAuthor = false
     private let searchController = UISearchController(searchResultsController: nil)
 
     private var visibleEntries: [BrowsingHistoryEntry] {
@@ -355,25 +364,47 @@ final class BrowsingHistoryViewController: BaseViewController {
 
     private func photo(at indexPath: IndexPath) -> Photo? {
         guard
-            days.indices.contains(indexPath.section),
-            days[indexPath.section].entries.indices.contains(indexPath.item)
+            sections.indices.contains(indexPath.section),
+            sections[indexPath.section].entries.indices.contains(indexPath.item)
         else { return nil }
-        return days[indexPath.section].entries[indexPath.item].photo
+        return sections[indexPath.section].entries[indexPath.item].photo
     }
 
     private func indexPath(for photoID: String) -> IndexPath? {
-        for (section, day) in days.enumerated() {
-            if let item = day.entries.firstIndex(where: { $0.photo.id == photoID }) {
-                return IndexPath(item: item, section: section)
+        for (section, item) in sections.enumerated() {
+            if let row = item.entries.firstIndex(where: { $0.photo.id == photoID }) {
+                return IndexPath(item: row, section: section)
             }
         }
         return nil
     }
 
+    /// 按当前分组方式生成分区：默认按自然日，分组时改为按作者并显示作者与图片数。
+    private func makeSections(for entries: [BrowsingHistoryEntry]) -> [HistorySection] {
+        guard isGroupedByAuthor else {
+            return BrowsingHistoryGrouping.group(entries).map { day in
+                HistorySection(
+                    title: BrowsingHistoryGrouping.title(for: day.date),
+                    entries: day.entries
+                )
+            }
+        }
+
+        return BrowsingHistoryGrouping.groupByAuthor(
+            entries,
+            unknownAuthor: localized("history.group.unknown")
+        ).map { group in
+            HistorySection(
+                title: localized("history.group.header", group.author, group.entries.count),
+                entries: group.entries
+            )
+        }
+    }
+
     private func render(_ entries: [BrowsingHistoryEntry]) {
         allEntries = entries
         let shown = visibleEntries
-        days = BrowsingHistoryGrouping.group(shown)
+        sections = makeSections(for: shown)
 
         if entries.isEmpty && isSelecting {
             isSelecting = false
@@ -446,23 +477,46 @@ final class BrowsingHistoryViewController: BaseViewController {
             self?.toggleFavoritesOnly()
         }
 
+        let groupingAction = UIAction(
+            title: localized("history.group.toggle"),
+            image: UIImage(systemName: "person.2"),
+            state: isGroupedByAuthor ? .on : .off
+        ) { [weak self] _ in
+            self?.toggleGrouping()
+        }
+
         filterButton.menu = UIMenu(
             title: localized("history.filter.title"),
             children: [
                 UIMenu(options: .displayInline, children: dateActions),
-                UIMenu(options: .displayInline, children: [favoritesAction])
+                UIMenu(options: .displayInline, children: [favoritesAction]),
+                UIMenu(options: .displayInline, children: [groupingAction])
             ]
         )
         filterButton.image = UIImage(
-            systemName: dateFilter == .all && !favoritesOnly ? "calendar" : "calendar.badge.clock"
+            systemName: dateFilter == .all && !favoritesOnly && !isGroupedByAuthor
+                ? "calendar"
+                : "calendar.badge.clock"
         )
         filterButton.accessibilityValue = localized(dateFilter.titleKey)
         updateFilterPrompt()
     }
 
-    /// 「只看已收藏」生效时在标题下方提示，避免误以为历史记录变少了。
+    /// 筛选或分组生效时在标题下方提示，避免误以为历史记录变少了或日期消失了。
     private func updateFilterPrompt() {
-        navigationItem.prompt = favoritesOnly ? localized("history.favoritesOnly") : nil
+        if favoritesOnly {
+            navigationItem.prompt = localized("history.favoritesOnly")
+        } else if isGroupedByAuthor {
+            navigationItem.prompt = localized("history.group.toggle")
+        } else {
+            navigationItem.prompt = nil
+        }
+    }
+
+    private func toggleGrouping() {
+        isGroupedByAuthor.toggle()
+        updateFilterMenu()
+        render(allEntries)
     }
 
     private func applyDateFilter(_ filter: BrowsingHistoryDateFilter) {
@@ -721,11 +775,11 @@ extension BrowsingHistoryViewController: UISearchResultsUpdating {
 extension BrowsingHistoryViewController: UICollectionViewDataSource {
 
     func numberOfSections(in collectionView: UICollectionView) -> Int {
-        days.count
+        sections.count
     }
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        days[section].entries.count
+        sections[section].entries.count
     }
 
     func collectionView(
@@ -735,6 +789,7 @@ extension BrowsingHistoryViewController: UICollectionViewDataSource {
     ) -> UICollectionReusableView {
         guard
             kind == UICollectionView.elementKindSectionHeader,
+            sections.indices.contains(indexPath.section),
             let header = collectionView.dequeueReusableSupplementaryView(
                 ofKind: kind,
                 withReuseIdentifier: HistorySectionHeaderView.reuseIdentifier,
@@ -744,7 +799,7 @@ extension BrowsingHistoryViewController: UICollectionViewDataSource {
             return UICollectionReusableView()
         }
 
-        header.configure(title: BrowsingHistoryGrouping.title(for: days[indexPath.section].date))
+        header.configure(title: sections[indexPath.section].title)
         return header
     }
 
@@ -783,7 +838,7 @@ extension BrowsingHistoryViewController: UICollectionViewDelegate {
             return
         }
 
-        let contextPhotos = days.flatMap { $0.entries.map(\.photo) }
+        let contextPhotos = sections.flatMap { $0.entries.map(\.photo) }
         navigationController?.pushViewController(
             PhotoDetailViewController(
                 photo: photo,

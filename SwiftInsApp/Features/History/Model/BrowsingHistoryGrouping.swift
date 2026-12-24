@@ -6,8 +6,45 @@ struct BrowsingHistoryDay {
     let entries: [BrowsingHistoryEntry]
 }
 
+/// 历史页中的一个作者分区，只在「按作者分组」时使用。
+struct BrowsingHistoryAuthorGroup {
+    let author: String
+    let entries: [BrowsingHistoryEntry]
+}
+
 /// 浏览历史的分组与日期标题规则，抽成纯函数便于单元测试。
 enum BrowsingHistoryGrouping {
+
+    /// 按作者分组：分组顺序与组内顺序沿用输入顺序，作者名忽略首尾空白。
+    static func groupByAuthor(
+        _ entries: [BrowsingHistoryEntry],
+        unknownAuthor: String
+    ) -> [BrowsingHistoryAuthorGroup] {
+        var groups: [BrowsingHistoryAuthorGroup] = []
+        var indexByAuthor: [String: Int] = [:]
+
+        for entry in entries {
+            let trimmed = entry.photo.author.trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = trimmed.lowercased()
+
+            if let index = indexByAuthor[key] {
+                groups[index] = BrowsingHistoryAuthorGroup(
+                    author: groups[index].author,
+                    entries: groups[index].entries + [entry]
+                )
+            } else {
+                indexByAuthor[key] = groups.count
+                groups.append(
+                    BrowsingHistoryAuthorGroup(
+                        author: trimmed.isEmpty ? unknownAuthor : trimmed,
+                        entries: [entry]
+                    )
+                )
+            }
+        }
+
+        return groups
+    }
 
     /// 按自然日分组：最近浏览的日期在前，同一天内保持最近浏览在前。
     static func group(

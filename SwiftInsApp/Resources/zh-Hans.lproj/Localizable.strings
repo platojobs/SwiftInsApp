@@ -212,6 +212,9 @@
 "history.favoritesOnly" = "只看已收藏";
 "history.favoritesOnly.empty.title" = "没有已收藏的浏览记录";
 "history.favoritesOnly.empty.message" = "收藏浏览过的图片后，就能在这里只看已收藏的记录";
+"history.group.toggle" = "按作者分组";
+"history.group.unknown" = "未知作者";
+"history.group.header" = "%@ · %d 张";
 
 /* 网格显示 */
 "grid.density.title" = "网格显示";
